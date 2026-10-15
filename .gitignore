@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Hailo runtime logs
+hailort.log
+**/logs/
+
+# Large or generated data (kept on the Pi / in OneDrive)
+*.mp4
+**/testdata/
+**/snapshots/
+object-detection/code/results/
+
+# OS / editor
+.DS_Store
+.vscode/

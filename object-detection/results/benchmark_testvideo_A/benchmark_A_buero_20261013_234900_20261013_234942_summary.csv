@@ -1,0 +1,4 @@
+model,type,frames,inference_ms_mean,inference_ms_median,inference_ms_p95,preprocess_ms_mean,throughput_fps,results_per_frame,top_labels,temp_start_c,temp_end_c,threshold
+resnet_v1_50_h10.hef,classification,900,4.77,4.75,4.88,5.08,101.5,3,iron (483); hair spray (88); dumbbell (30); ice lolly (23); teapot (23),52.4,52.9,0.5
+yolov11m_h10.hef,detection,900,27.21,27.22,27.48,3.31,32.8,3.25,potted plant (900); person (875); clock (693); vase (183); banana (160),52.9,50.7,0.5
+yolov8m_h10.hef,detection,900,26.18,26.18,26.52,3.04,34.2,2.41,potted plant (900); person (894); banana (172); cup (126); cell phone (38),50.7,52.9,0.5
