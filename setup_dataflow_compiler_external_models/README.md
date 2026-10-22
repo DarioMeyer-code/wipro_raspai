@@ -1,148 +1,148 @@
-# Setup: Hailo Dataflow Compiler für externe Modelle (Hailo-10H)
+# Setup: Hailo Dataflow Compiler for External Models (Hailo-10H)
 
-Diese Anleitung beschreibt, wie wir den **Hailo Dataflow Compiler (DFC)** eingerichtet haben, um **eigene Modelle, die nicht im Hailo Model Zoo enthalten sind**, für den Hailo-10H auf dem Raspberry Pi zu kompilieren. Dokumentiert sind alle Schritte, auch die Fehler, die unterwegs aufgetreten sind, und wie wir sie behoben haben.
-
----
-
-## Inhaltsverzeichnis
-
-1. [Überblick: Was macht was?](#1-überblick-was-macht-was)
-2. [Entscheidungen und Begründung](#2-entscheidungen-und-begründung)
-3. [Unser Setup (Versionen)](#3-unser-setup-versionen)
-4. [Offizielle Dokumentation und Downloads](#4-offizielle-dokumentation-und-downloads)
-5. [Schritt-für-Schritt-Anleitung](#5-schritt-für-schritt-anleitung)
-6. [Finales Dockerfile](#6-finales-dockerfile)
-7. [Probleme und Lösungen](#7-probleme-und-lösungen)
-8. [Unterschiede je nach Host-System](#8-unterschiede-je-nach-host-system)
-9. [Täglicher Gebrauch](#9-täglicher-gebrauch)
-10. [Nächste Schritte: Modell kompilieren](#10-nächste-schritte-modell-kompilieren)
+This guide describes how we set up the **Hailo Dataflow Compiler (DFC)** to compile **custom models that are not part of the Hailo Model Zoo** for the Hailo-10H on the Raspberry Pi. It covers every step, including the errors we ran into along the way and how we fixed them.
 
 ---
 
-## 1. Überblick: Was macht was?
+## Table of Contents
 
-| Komponente | Aufgabe | Wo läuft sie? |
+1. [Overview: What Does What?](#1-overview-what-does-what)
+2. [Decisions and Rationale](#2-decisions-and-rationale)
+3. [Our Setup (Versions)](#3-our-setup-versions)
+4. [Official Documentation and Downloads](#4-official-documentation-and-downloads)
+5. [Step-by-Step Guide](#5-step-by-step-guide)
+6. [Final Dockerfile](#6-final-dockerfile)
+7. [Problems and Solutions](#7-problems-and-solutions)
+8. [Differences Depending on the Host System](#8-differences-depending-on-the-host-system)
+9. [Everyday Use](#9-everyday-use)
+10. [Next Steps: Compiling a Model](#10-next-steps-compiling-a-model)
+
+---
+
+## 1. Overview: What Does What?
+
+| Component | Purpose | Where does it run? |
 |---|---|---|
-| **Dataflow Compiler (DFC)** | Wandelt ein fertiges Modell (ONNX/TFLite) in eine `.hef`-Datei für den Hailo-Chip um: **Parse → Optimize (Quantisierung) → Compile** | x86_64-PC (bei uns im Docker-Container) |
-| **HailoRT** | Laufzeitumgebung, die `.hef`-Dateien auf dem Chip ausführt | Raspberry Pi mit Hailo-10H |
-| **Hailo Model Zoo** | Vortrainierte Modelle mit bereits fertigen `.hef`-Dateien | – (Download) |
-| **Hailo AI Software Suite** | Bündel aus DFC, HailoRT, Model Zoo und Beispiel-Apps in aufeinander abgestimmten Versionen | x86_64-PC |
+| **Dataflow Compiler (DFC)** | Converts a trained model (ONNX/TFLite) into a `.hef` file for the Hailo chip: **Parse → Optimize (quantization) → Compile** | x86_64 PC (in our case inside a Docker container) |
+| **HailoRT** | Runtime that executes `.hef` files on the chip | Raspberry Pi with Hailo-10H |
+| **Hailo Model Zoo** | Pre-trained models with ready-made `.hef` files | – (download) |
+| **Hailo AI Software Suite** | Bundle of DFC, HailoRT, Model Zoo and example apps in matching versions | x86_64 PC |
 
 **Workflow:**
 
 ```
-Eigenes Modell (ONNX/TFLite)
+Custom model (ONNX/TFLite)
         │
-        ▼   [PC, Docker-Container mit DFC]
+        ▼   [PC, Docker container with DFC]
   hailo parser   → .har
-  hailo optimize → .har (quantisiert, mit Kalibrierungsdaten)
+  hailo optimize → .har (quantized, using calibration data)
   hailo compiler → .hef
         │
-        ▼   [Raspberry Pi mit Hailo-10H]
-  HailoRT führt die .hef aus
+        ▼   [Raspberry Pi with Hailo-10H]
+  HailoRT runs the .hef
 ```
 
-> **Wichtig:** Für Modelle aus dem Hailo Model Zoo braucht man den DFC **nicht**. Dort gibt es fertige `.hef`-Dateien. Den DFC brauchen wir nur, weil wir **eigene Modelle** verwenden wollen.
+> **Important:** Models from the Hailo Model Zoo do **not** need the DFC, since ready-made `.hef` files are available there. We only need the DFC because we want to use **our own models**.
 
 ---
 
-## 2. Entscheidungen und Begründung
+## 2. Decisions and Rationale
 
-### Warum Docker?
+### Why Docker?
 
-- Hailo unterstützt offiziell nur **Ubuntu** (der DFC User Guide beschreibt Ubuntu + venv + `pip install` des Wheels).
-- Unser Rechner läuft mit **Garuda Linux** (Arch-basiert). Das wird nicht offiziell unterstützt.
-- Garuda bringt eine neuere Python-Version mit, und die Abhängigkeiten heissen unter Arch teilweise anders.
-- **Lösung:** Ein Docker-Container mit Ubuntu 24.04. Darin bilden wir **genau das im User Guide beschriebene Ubuntu-Setup** nach. Der Container hat sein eigenes Python, das Host-Python spielt keine Rolle.
+- Hailo officially supports only **Ubuntu** (the DFC User Guide describes Ubuntu + venv + `pip install` of the wheel).
+- Our machine runs **Garuda Linux** (Arch-based), which is not officially supported.
+- Garuda ships a newer Python version, and some dependencies have different package names on Arch.
+- **Solution:** A Docker container running Ubuntu 24.04. Inside it we reproduce **exactly the Ubuntu setup described in the User Guide**. The container has its own Python, so the host Python is irrelevant.
 
-> Hinweis: Die Anleitung zum eigenen Docker-Image stammt **nicht** von Hailo. Hailo bietet ein offizielles Docker-Image nur als Teil der *AI Software Suite* an, und die gibt es **nur für Hailo-8**. Unser Dockerfile setzt die Installationsanleitung aus dem DFC User Guide in einem Container um.
+> Note: The instructions for building our own Docker image do **not** come from Hailo. Hailo only provides an official Docker image as part of the *AI Software Suite*, and that is available **for Hailo-8 only**. Our Dockerfile implements the installation instructions from the DFC User Guide inside a container.
 
-### Warum nicht die Hailo AI Software Suite?
+### Why not the Hailo AI Software Suite?
 
-- Die Variante **"Hailo AI Software Suite – Docker"** gibt es nur für **Hailo-8** (DFC 3.x / HailoRT 4.x).
-- Wir haben einen **Hailo-10H** (HailoRT 5.x) und brauchen deshalb den **DFC 5.x**.
-- Die "normale" Suite ist ein Installer für Ubuntu und auf Garuda problematisch.
-- **Deshalb:** Nur das **DFC-Wheel** (`.whl`) herunterladen und selbst in ein Ubuntu-Image installieren.
+- The **"Hailo AI Software Suite – Docker"** variant exists only for **Hailo-8** (DFC 3.x / HailoRT 4.x).
+- We have a **Hailo-10H** (HailoRT 5.x) and therefore need **DFC 5.x**.
+- The "regular" suite is an installer for Ubuntu and causes trouble on Garuda.
+- **Therefore:** Download only the **DFC wheel** (`.whl`) and install it into an Ubuntu image ourselves.
 
-### Warum muss das Wheel manuell heruntergeladen werden?
+### Why does the wheel have to be downloaded manually?
 
-Der DFC ist **nicht auf PyPI** verfügbar, sondern nur über die Hailo Developer Zone (Login nötig, lizenziert). `pip` kann ihn deshalb nicht automatisch laden. Die **Abhängigkeiten** des Wheels (TensorFlow, ONNX, onnxsim usw.) lädt `pip` dagegen automatisch von PyPI.
+The DFC is **not available on PyPI**. It is only distributed through the Hailo Developer Zone (login required, licensed). `pip` therefore cannot fetch it automatically. The wheel's **dependencies** (TensorFlow, ONNX, onnxsim, etc.), on the other hand, are fetched automatically from PyPI.
 
-> Die `.whl`-Datei **nicht in ein öffentliches Git-Repo** einchecken, weil sie unter der Hailo-Lizenz steht.
+> Do **not** commit the `.whl` file to a public Git repository, since it is covered by Hailo's license.
 
 ---
 
-## 3. Unser Setup (Versionen)
+## 3. Our Setup (Versions)
 
-### Host-System
+### Host System
 
-| Komponente | Wert |
+| Component | Value |
 |---|---|
-| OS | Garuda Linux (Arch-basiert), Kernel `6.19.11-zen1-1-zen` |
-| CPU | Intel Core i7-4790 @ 3.60 GHz, 8 Threads, x86_64 |
+| OS | Garuda Linux (Arch-based), kernel `6.19.11-zen1-1-zen` |
+| CPU | Intel Core i7-4790 @ 3.60 GHz, 8 threads, x86_64 |
 | RAM | 31 GB |
 | GPU | NVIDIA GeForce GTX 1070 (Pascal, 8 GB VRAM) |
-| NVIDIA-Treiber | 580.142 |
-| Docker | aus den Arch-Repos (`pacman`) |
-| NVIDIA Container Toolkit | aus den Arch-Repos (`pacman`) |
+| NVIDIA driver | 580.142 |
+| Docker | from the Arch repos (`pacman`) |
+| NVIDIA Container Toolkit | from the Arch repos (`pacman`) |
 
-### Im Container
+### Inside the Container
 
-| Komponente | Version |
+| Component | Version |
 |---|---|
-| Basisimage | `nvidia/cuda:12.5.1-devel-ubuntu24.04` |
+| Base image | `nvidia/cuda:12.5.1-devel-ubuntu24.04` |
 | Ubuntu | 24.04 |
-| Python | 3.12 (Standard in Ubuntu 24.04) |
+| Python | 3.12 (default in Ubuntu 24.04) |
 | CUDA | 12.5.1 |
 | cuDNN | 9.10.2.21 |
-| Hailo DFC | 5.1.0 (`py312`-Wheel) |
+| Hailo DFC | 5.1.0 (`py312` wheel) |
 
-### Zielsystem
+### Target System
 
-| Komponente | Version |
+| Component | Version |
 |---|---|
-| Raspberry Pi mit Hailo-10H | – |
+| Raspberry Pi with Hailo-10H | – |
 | HailoRT | 5.1.1 |
 
-> **Versionen abgleichen:** Die DFC-Version muss zur HailoRT-Version auf dem Pi passen (Hailo-10H → DFC 5.x, Hailo-8/8L → DFC 3.x). DFC 5.1.0 und HailoRT 5.1.1 gehören zur selben Linie 5.1. Die genaue Kompatibilität steht in den Release Notes. HailoRT-Version auf dem Pi prüfen mit:
+> **Match the versions:** The DFC version must match the HailoRT version on the Pi (Hailo-10H → DFC 5.x, Hailo-8/8L → DFC 3.x). DFC 5.1.0 and HailoRT 5.1.1 belong to the same 5.1 line. The exact compatibility is listed in the release notes. Check the HailoRT version on the Pi with:
 > ```bash
 > hailortcli --version
 > ```
 
-### GPU-Anforderungen laut DFC 5.1.0 User Guide
+### GPU Requirements According to the DFC 5.1.0 User Guide
 
-- NVIDIA Pascal/Turing/Ampere-Architektur (z. B. Titan X Pascal, GTX 1080 Ti, RTX 2080 Ti, RTX A4000) → **GTX 1070 (Pascal) ist unterstützt**
-- GPU-Treiber 555+ → **580.142 ✔**
+- NVIDIA Pascal/Turing/Ampere architecture (e.g. Titan X Pascal, GTX 1080 Ti, RTX 2080 Ti, RTX A4000) → **GTX 1070 (Pascal) is supported**
+- GPU driver 555+ → **580.142 ✔**
 - CUDA 12.5.1
 - cuDNN 9.10
 
-> **Achtung Pascal:** Laut NVIDIA ist die Treiberreihe **580** die letzte, die Pascal-Karten unterstützt. Bei Systemupdates darauf achten, dass der Treiber **nicht** auf eine neuere Reihe aktualisiert wird (unter Arch z. B. auf das Paket `nvidia-580xx-dkms` aus dem AUR wechseln), sonst funktioniert die GTX 1070 danach nicht mehr.
+> **Pascal warning:** According to NVIDIA, the **580** driver branch is the last one that supports Pascal cards. During system updates, make sure the driver is **not** upgraded to a newer branch (on Arch, e.g. switch to the `nvidia-580xx-dkms` package from the AUR), otherwise the GTX 1070 will stop working.
 
 ---
 
-## 4. Offizielle Dokumentation und Downloads
+## 4. Official Documentation and Downloads
 
-| Ressource | Link |
+| Resource | Link |
 |---|---|
-| Hailo Developer Zone (Login, kostenlos) | https://hailo.ai/developer-zone/ |
-| Dokumentation (DFC User Guide, HailoRT User Guide usw.) | https://hailo.ai/developer-zone/documentation/ |
-| Software-Downloads (DFC-Wheel) | https://hailo.ai/developer-zone/software-downloads/ |
+| Hailo Developer Zone (login, free) | https://hailo.ai/developer-zone/ |
+| Documentation (DFC User Guide, HailoRT User Guide, etc.) | https://hailo.ai/developer-zone/documentation/ |
+| Software downloads (DFC wheel) | https://hailo.ai/developer-zone/software-downloads/ |
 | Hailo Model Zoo (GitHub) | https://github.com/hailo-ai/hailo_model_zoo |
 | Hailo Community Forum | https://community.hailo.ai/ |
-| NVIDIA Container Toolkit – Installationsanleitung | https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html |
-| NVIDIA CUDA Docker-Images | https://hub.docker.com/r/nvidia/cuda |
+| NVIDIA Container Toolkit – installation guide | https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html |
+| NVIDIA CUDA Docker images | https://hub.docker.com/r/nvidia/cuda |
 
-**Relevante Teile im DFC User Guide** (in der Developer Zone unter *Documentation* → *Dataflow Compiler*, **passende Version wählen, bei uns 5.1.0**):
+**Relevant parts of the DFC User Guide** (in the Developer Zone under *Documentation* → *Dataflow Compiler*; **select the matching version, in our case 5.1.0**):
 
-- *System Requirements*: unterstützte OS-, Python-, GPU-, CUDA- und cuDNN-Versionen
-- *Installation*: Ubuntu + venv + `pip install` des Wheels (das bilden wir im Dockerfile nach)
-- Kapitel zu *Parsing*, *Model Optimization* und *Compilation*: für die nächsten Schritte
+- *System Requirements*: supported OS, Python, GPU, CUDA and cuDNN versions
+- *Installation*: Ubuntu + venv + `pip install` of the wheel (this is what our Dockerfile reproduces)
+- Chapters on *Parsing*, *Model Optimization* and *Compilation*: for the next steps
 
-> Die Download-Links zu den PDF-Guides in der Developer Zone sind signiert und laufen ab. Deshalb hier nur der Weg über die Developer Zone und keine Direktlinks.
+> The download links for the PDF guides in the Developer Zone are signed and expire. That is why only the path through the Developer Zone is given here, not direct links.
 >
-> **Darauf achten, den Guide zur installierten Version zu verwenden.** Wir haben zuerst versehentlich den Guide zu DFC 5.4.0 angeschaut, installiert ist aber 5.1.0. Die Anforderungen können sich zwischen Versionen unterscheiden.
+> **Make sure to use the guide for the installed version.** We initially looked at the guide for DFC 5.4.0 by mistake, while 5.1.0 is installed. Requirements can differ between versions.
 
-### Relevante Forenbeiträge (GPU-Erkennung)
+### Relevant Forum Threads (GPU Detection)
 
 - https://community.hailo.ai/t/info-no-gpu-chosen-and-no-suitable-gpu-found-falling-back-to-cpu/16809
 - https://community.hailo.ai/t/no-gpu-found-dataflow-compiler-v3-32-0/16989
@@ -150,20 +150,20 @@ Der DFC ist **nicht auf PyPI** verfügbar, sondern nur über die Hailo Developer
 
 ---
 
-## 5. Schritt-für-Schritt-Anleitung
+## 5. Step-by-Step Guide
 
-Die Befehle sind für **Garuda/Arch**. Für Ubuntu als Host siehe [Kapitel 8](#8-unterschiede-je-nach-host-system). Alles **innerhalb des Containers** ist auf jedem Host identisch.
+The commands are for **Garuda/Arch**. For Ubuntu as the host, see [Chapter 8](#8-differences-depending-on-the-host-system). Everything **inside the container** is identical on any host.
 
-### Schritt 0: GPU prüfen
+### Step 0: Check the GPU
 
 ```bash
-lspci | grep -iE 'vga|3d'   # Welche Grafikkarte?
-nvidia-smi                  # Läuft der NVIDIA-Treiber? Welche Version?
+lspci | grep -iE 'vga|3d'   # Which graphics card?
+nvidia-smi                  # Is the NVIDIA driver running? Which version?
 ```
 
-Erwartet: Eine NVIDIA-Karte wird angezeigt, und `nvidia-smi` zeigt eine Treiberversion ≥ 555.
+Expected: An NVIDIA card is listed, and `nvidia-smi` shows a driver version ≥ 555.
 
-### Schritt 1: Docker installieren
+### Step 1: Install Docker
 
 ```bash
 sudo pacman -S docker
@@ -171,134 +171,134 @@ sudo systemctl enable --now docker
 sudo usermod -aG docker $USER
 ```
 
-Danach **ab- und wieder anmelden**, damit `docker` ohne `sudo` läuft. Test:
+Then **log out and back in** so that `docker` works without `sudo`. Test:
 
 ```bash
 docker run --rm hello-world
 ```
 
-### Schritt 2: NVIDIA Container Toolkit installieren
+### Step 2: Install the NVIDIA Container Toolkit
 
-Damit kann Docker die GPU an Container durchreichen.
+This lets Docker pass the GPU through to containers.
 
 ```bash
-garuda-update                 # oder: sudo pacman -Syu  (siehe Problem 7.1)
+garuda-update                 # or: sudo pacman -Syu  (see problem 7.1)
 sudo pacman -S nvidia-container-toolkit
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
 ```
 
-Test, ob ein Container die GPU sieht:
+Test whether a container can see the GPU:
 
 ```bash
 docker run --rm --gpus all ubuntu nvidia-smi
 ```
 
-Erwartet: Dieselbe Tabelle wie bei `nvidia-smi` auf dem Host.
+Expected: The same table as `nvidia-smi` on the host.
 
-### Schritt 3: DFC-Wheel herunterladen
+### Step 3: Download the DFC Wheel
 
-1. Unter https://hailo.ai/developer-zone/software-downloads/ anmelden.
-2. Produkt **Hailo-10H** wählen.
-3. **"Hailo Dataflow Compiler – Python package (whl)"** herunterladen:
-   - Version passend zu HailoRT auf dem Pi (bei uns **5.1.0** für HailoRT 5.1.1)
-   - Architektur **x86_64** (x64 und x86_64 sind dasselbe)
-   - Python-Version im Dateinamen beachten (bei uns **py3.12**). Daran richtet sich die Ubuntu-Version im Basisimage (Ubuntu 24.04 hat Python 3.12).
+1. Log in at https://hailo.ai/developer-zone/software-downloads/.
+2. Select the product **Hailo-10H**.
+3. Download **"Hailo Dataflow Compiler – Python package (whl)"**:
+   - Version matching HailoRT on the Pi (in our case **5.1.0** for HailoRT 5.1.1)
+   - Architecture **x86_64** (x64 and x86_64 are the same thing)
+   - Note the Python version in the file name (in our case **py3.12**). It determines the Ubuntu version of the base image (Ubuntu 24.04 ships Python 3.12).
 
-### Schritt 4: Projektordner anlegen
+### Step 4: Create the Project Folder
 
 ```bash
 mkdir -p ~/hailo/work && cd ~/hailo
 mv ~/Downloads/hailo_dataflow_compiler-5.1.0-*.whl .
 ```
 
-Struktur:
+Structure:
 
 ```
 ~/hailo/
 ├── Dockerfile
 ├── hailo_dataflow_compiler-5.1.0-...-linux_x86_64.whl
-└── work/          ← wird in den Container unter /work eingebunden
-                     (Modelle, Kalibrierungsdaten, .har/.hef)
+└── work/          ← mounted into the container at /work
+                     (models, calibration data, .har/.hef)
 ```
 
-### Schritt 5: Dockerfile anlegen
+### Step 5: Create the Dockerfile
 
-Datei `~/hailo/Dockerfile` mit dem Inhalt aus [Kapitel 6](#6-finales-dockerfile) erstellen.
+Create the file `~/hailo/Dockerfile` with the content from [Chapter 6](#6-final-dockerfile).
 
-### Schritt 6: Image bauen
+### Step 6: Build the Image
 
 ```bash
 cd ~/hailo
 docker build -t hailo-dfc:5.1.0 .
 ```
 
-- Der erste Build dauert lange (ca. 10 bis 20 Minuten), weil `onnxsim` für Python 3.12 aus dem Quellcode kompiliert wird.
-- Am Ende muss `Successfully tagged hailo-dfc:5.1.0` erscheinen. **Erst dann** den Container starten. Sonst startet man ein altes Image (siehe Problem 7.6).
-- Docker speichert jeden Schritt als Layer. Spätere Änderungen **weiter unten** im Dockerfile bauen nur ab dieser Stelle neu.
+- The first build takes a long time (about 10 to 20 minutes) because `onnxsim` is compiled from source for Python 3.12.
+- It must end with `Successfully tagged hailo-dfc:5.1.0`. **Only then** start the container. Otherwise you start an old image (see problem 7.6).
+- Docker stores each step as a layer. Later changes **further down** in the Dockerfile only rebuild from that point onwards.
 
-**Was der Build macht:**
+**What the build does:**
 
-1. Basisimage `nvidia/cuda:12.5.1-devel-ubuntu24.04` laden (Ubuntu + CUDA 12.5.1 + `nvcc`)
-2. Systempakete per `apt-get` installieren: Python 3.12, graphviz, Build-Tools, cuDNN 9.10
-3. venv unter `/opt/hailo` anlegen
-4. DFC-Wheel samt Abhängigkeiten installieren (dabei wird `onnxsim` kompiliert) und das Wheel danach löschen
-5. Fehlende Python-Pakete nachinstallieren (`setuptools<81`, `typeguard<3`)
-6. Umgebungsvariable `CUDA_VISIBLE_DEVICES=0` setzen (GPU-Fix)
+1. Pull the base image `nvidia/cuda:12.5.1-devel-ubuntu24.04` (Ubuntu + CUDA 12.5.1 + `nvcc`)
+2. Install system packages via `apt-get`: Python 3.12, graphviz, build tools, cuDNN 9.10
+3. Create a venv at `/opt/hailo`
+4. Install the DFC wheel and its dependencies (this compiles `onnxsim`), then delete the wheel
+5. Install missing Python packages (`setuptools<81`, `typeguard<3`)
+6. Set the environment variable `CUDA_VISIBLE_DEVICES=0` (GPU fix)
 
-### Schritt 7: Container starten
+### Step 7: Start the Container
 
 ```bash
 docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0
 ```
 
-| Option | Bedeutung |
+| Option | Meaning |
 |---|---|
-| `-it` | Interaktive Shell im Container |
-| `--rm` | Der Container wird beim Beenden gelöscht. Das Image bleibt, ebenso alles in `~/hailo/work`. |
-| `--gpus all` | Der Container darf die GPU nutzen. |
-| `-v ~/hailo/work:/work` | Der Host-Ordner ist im Container unter `/work` verfügbar. |
+| `-it` | Interactive shell inside the container |
+| `--rm` | The container is deleted on exit. The image remains, and so does everything in `~/hailo/work`. |
+| `--gpus all` | The container may use the GPU. |
+| `-v ~/hailo/work:/work` | The host folder is available inside the container at `/work`. |
 
-> Alles, was **nicht** in `/work` liegt, ist nach dem Beenden weg (wegen `--rm`). Modelle und Ergebnisse deshalb immer in `/work` ablegen.
+> Anything **not** stored in `/work` is gone after exiting (because of `--rm`). Always keep models and results in `/work`.
 
-Beim Start erscheint das NVIDIA-Banner mit `CUDA Version 12.5.1`. Daran erkennt man, dass das richtige Image läuft.
+On startup, the NVIDIA banner shows `CUDA Version 12.5.1`. That confirms the correct image is running.
 
-### Schritt 8: Installation prüfen (im Container)
+### Step 8: Verify the Installation (inside the container)
 
 ```bash
 nvcc --version
-# erwartet: Cuda compilation tools, release 12.5, V12.5.82
+# expected: Cuda compilation tools, release 12.5, V12.5.82
 
 nvidia-smi
-# erwartet: GTX 1070 wird angezeigt
+# expected: GTX 1070 is listed
 
 pip show hailo-dataflow-compiler | grep Version
-# erwartet: Version: 5.1.0
+# expected: Version: 5.1.0
 
 hailo -h
-# erwartet: Hilfe mit parser, optimize, compiler, ...
-# und KEINE Meldung "No GPU chosen and no suitable GPU found"
+# expected: help text listing parser, optimize, compiler, ...
+# and NO message "No GPU chosen and no suitable GPU found"
 
 python -c "import hailo_model_optimization, tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
-# erwartet: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
+# expected: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
 ```
 
-Die letzte Prüfung importiert `hailo_model_optimization`. Dabei führt der DFC eine Test-Faltung (Conv2D) aus, die cuDNN lädt. Läuft das ohne Fehler, passen CUDA und cuDNN zusammen.
+The last check imports `hailo_model_optimization`. On import, the DFC runs a test convolution (Conv2D) that loads cuDNN. If this runs without errors, CUDA and cuDNN are compatible.
 
-Normal und **kein Fehler** im Output von `hailo -h`:
+Normal output from `hailo -h`, **not errors**:
 
-- `HailoRT Version: Not Installed`: HailoRT läuft auf dem Pi, nicht auf dem PC.
-- `PCIe: No Hailo PCIe device was found`: Der Chip steckt im Pi, nicht im PC.
-- `UserWarning: pkg_resources is deprecated`: Nur eine Warnung (siehe Problem 7.3).
-- TensorFlow-Meldungen wie `Unable to register cuDNN/cuFFT/cuBLAS factory`: harmlos.
+- `HailoRT Version: Not Installed`: HailoRT runs on the Pi, not on the PC.
+- `PCIe: No Hailo PCIe device was found`: The chip is in the Pi, not in the PC.
+- `UserWarning: pkg_resources is deprecated`: Just a warning (see problem 7.3).
+- TensorFlow messages such as `Unable to register cuDNN/cuFFT/cuBLAS factory`: harmless.
 
 ---
 
-## 6. Finales Dockerfile
+## 6. Final Dockerfile
 
 ```dockerfile
-# Ubuntu 24.04 (Python 3.12) mit CUDA 12.5.1 inkl. nvcc,
-# entspricht den GPU-Anforderungen des DFC 5.1.0 User Guide
+# Ubuntu 24.04 (Python 3.12) with CUDA 12.5.1 incl. nvcc,
+# matching the GPU requirements of the DFC 5.1.0 User Guide
 FROM nvidia/cuda:12.5.1-devel-ubuntu24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -311,112 +311,112 @@ RUN apt-get update && apt-get install -y \
         libcudnn9-dev-cuda-12=9.10.2.21-1 \
     && rm -rf /var/lib/apt/lists/*
 
-# venv, weil Ubuntu 24.04 kein globales pip install erlaubt (PEP 668)
+# venv, because Ubuntu 24.04 does not allow a global pip install (PEP 668)
 RUN python3 -m venv /opt/hailo
 ENV PATH=/opt/hailo/bin:$PATH
 
-# Hailo DFC installieren (Wheel muss neben dem Dockerfile liegen)
+# Install the Hailo DFC (the wheel must be next to the Dockerfile)
 COPY hailo_dataflow_compiler-*.whl /tmp/
 RUN pip install --upgrade pip \
     && pip install /tmp/hailo_dataflow_compiler-*.whl \
     && rm /tmp/*.whl
 
-# Fehlende/inkompatible Abhängigkeiten des DFC-Wheels
+# Missing/incompatible dependencies of the DFC wheel
 RUN pip install "setuptools<81" "typeguard<3"
 
-# GPU fest vorgeben, weil die automatische GPU-Auswahl des DFC fehlschlägt
+# Pin the GPU, because the DFC's automatic GPU selection fails
 ENV CUDA_VISIBLE_DEVICES=0
 
 WORKDIR /work
 CMD ["bash"]
 ```
 
-**Erklärung pro Teil:**
+**Explanation per part:**
 
-| Teil | Zweck | Quelle |
+| Part | Purpose | Source |
 |---|---|---|
-| `nvidia/cuda:12.5.1-devel-ubuntu24.04` | Ubuntu 24.04 mit CUDA 12.5.1. Die `devel`-Variante enthält `nvcc`. | DFC User Guide (CUDA 12.5.1) |
-| `python3 python3-venv python3-dev python3-pip` | Python 3.12 mit venv und Headern | DFC User Guide |
-| `graphviz libgraphviz-dev` | Für die Modell-Visualisierung | DFC User Guide |
-| `build-essential cmake ninja-build git` | Zum Kompilieren von `onnxsim` (kein fertiges Wheel für Python 3.12) | Problem 7.2 |
-| `libcudnn9-*=9.10.2.21-1` | cuDNN 9.10, inklusive Headers mit fixierter Version | DFC User Guide, Problem 7.5 |
-| `python3 -m venv /opt/hailo` | Virtuelles Environment | DFC User Guide |
-| `pip install …whl` | DFC samt Abhängigkeiten | DFC User Guide |
-| `setuptools<81` | Stellt `pkg_resources` bereit | Problem 7.3 |
-| `typeguard<3` | Fehlende Abhängigkeit des DFC | Problem 7.4 |
-| `CUDA_VISIBLE_DEVICES=0` | Umgeht die fehlschlagende GPU-Auswahl | Problem 7.7 |
+| `nvidia/cuda:12.5.1-devel-ubuntu24.04` | Ubuntu 24.04 with CUDA 12.5.1. The `devel` variant includes `nvcc`. | DFC User Guide (CUDA 12.5.1) |
+| `python3 python3-venv python3-dev python3-pip` | Python 3.12 with venv and headers | DFC User Guide |
+| `graphviz libgraphviz-dev` | For model visualization | DFC User Guide |
+| `build-essential cmake ninja-build git` | To compile `onnxsim` (no prebuilt wheel for Python 3.12) | Problem 7.2 |
+| `libcudnn9-*=9.10.2.21-1` | cuDNN 9.10, including headers with a pinned version | DFC User Guide, problem 7.5 |
+| `python3 -m venv /opt/hailo` | Virtual environment | DFC User Guide |
+| `pip install …whl` | DFC and its dependencies | DFC User Guide |
+| `setuptools<81` | Provides `pkg_resources` | Problem 7.3 |
+| `typeguard<3` | Missing DFC dependency | Problem 7.4 |
+| `CUDA_VISIBLE_DEVICES=0` | Bypasses the failing GPU selection | Problem 7.7 |
 
 ---
 
-## 7. Probleme und Lösungen
+## 7. Problems and Solutions
 
 ### 7.1 `pacman -S nvidia-container-toolkit` → "failed to download"
 
-**Ursache:** Die lokale Paketliste bzw. die Mirrors waren veraltet.
+**Cause:** The local package database or mirrors were outdated.
 
-**Lösung:** Zuerst das System aktualisieren, dann installieren:
+**Solution:** Update the system first, then install:
 
 ```bash
-garuda-update          # oder: sudo pacman -Syu
+garuda-update          # or: sudo pacman -Syu
 sudo pacman -S nvidia-container-toolkit
 ```
 
-> Die Befehle aus der Hailo-Doku (`curl … | gpg …`, `apt-get install nvidia-container-toolkit`) sind **nur für Ubuntu/Debian** und funktionieren auf Arch/Garuda nicht. Von dort übernommen werden nur `nvidia-ctk runtime configure --runtime=docker` und `systemctl restart docker`.
+> The commands from the Hailo documentation (`curl … | gpg …`, `apt-get install nvidia-container-toolkit`) are **for Ubuntu/Debian only** and do not work on Arch/Garuda. Only `nvidia-ctk runtime configure --runtime=docker` and `systemctl restart docker` carry over.
 >
-> Beim Update prüfen, ob der NVIDIA-Treiber auf eine Reihe über 580 aktualisiert wird (Pascal-Support, siehe Kapitel 3).
+> During the update, check whether the NVIDIA driver is being upgraded to a branch above 580 (Pascal support, see Chapter 3).
 
-### 7.2 Image-Build: `Could not find "cmake" executable!` beim Paket `onnxsim`
+### 7.2 Image build: `Could not find "cmake" executable!` for the `onnxsim` package
 
 ```
 AssertionError: Could not find "cmake" executable!
 ERROR: Failed to build 'onnxsim' when getting requirements to build wheel
 ```
 
-**Ursache:** Für die DFC-Abhängigkeit `onnxsim` gibt es kein fertiges Wheel für Python 3.12. `pip` baut sie deshalb aus dem Quellcode, und dafür fehlt `cmake` im Image.
+**Cause:** There is no prebuilt wheel of the DFC dependency `onnxsim` for Python 3.12. `pip` therefore builds it from source, and `cmake` is missing from the image.
 
-**Lösung:** Build-Tools in die `apt-get`-Zeile aufnehmen:
+**Solution:** Add build tools to the `apt-get` line:
 
 ```dockerfile
 cmake ninja-build git
 ```
 
-> Die Python-Version auf dem Host spielt dabei **keine Rolle**. Der Build läuft vollständig im Container.
+> The Python version on the host plays **no role** here. The build runs entirely inside the container.
 
 ### 7.3 `hailo -h` → `ModuleNotFoundError: No module named 'pkg_resources'`
 
-**Ursache:** `pkg_resources` gehört zu `setuptools`. Ein venv unter Python 3.12 enthält `setuptools` nicht mehr automatisch, und neuere setuptools-Versionen (ab 81) entfernen `pkg_resources`.
+**Cause:** `pkg_resources` is part of `setuptools`. A Python 3.12 venv no longer includes `setuptools` automatically, and newer setuptools versions (81 and up) remove `pkg_resources`.
 
-**Lösung:**
+**Solution:**
 
 ```dockerfile
 RUN pip install "setuptools<81"
 ```
 
-Danach erscheint nur noch eine harmlose `UserWarning: pkg_resources is deprecated`.
+After this, only a harmless `UserWarning: pkg_resources is deprecated` remains.
 
 ### 7.4 `hailo -h` → `ModuleNotFoundError: No module named 'typeguard'`
 
-**Ursache:** Das DFC-Wheel deklariert diese Abhängigkeit nicht vollständig.
+**Cause:** The DFC wheel does not declare this dependency completely.
 
-**Lösung:**
+**Solution:**
 
 ```dockerfile
 RUN pip install "typeguard<3"
 ```
 
-(`<3`, weil der DFC das ältere `@typechecked`-Verhalten erwartet. Falls es damit Probleme gibt, `typeguard` ohne Versionsbeschränkung versuchen.)
+(`<3` because the DFC expects the older `@typechecked` behavior. If that causes problems, try `typeguard` without a version constraint.)
 
-**Vorgehen beim Finden fehlender Pakete:** Statt für jedes Paket neu zu bauen, im laufenden Container testen:
+**How to find missing packages:** Instead of rebuilding for every package, test inside the running container:
 
 ```bash
-pip check                 # zeigt fehlende/inkompatible Abhängigkeiten
-pip install <paket>       # fehlendes Paket nachinstallieren
-hailo -h                  # wiederholen, bis es durchläuft
+pip check                 # lists missing/incompatible dependencies
+pip install <package>     # install the missing package
+hailo -h                  # repeat until it runs
 ```
 
-Danach alle gefundenen Pakete ins Dockerfile übernehmen und neu bauen. Wichtig: Neue Pakete in einer **eigenen `RUN`-Zeile unterhalb** der Wheel-Installation ergänzen, damit Docker den Cache nutzt und `onnxsim` nicht neu kompiliert werden muss.
+Then add all packages you found to the Dockerfile and rebuild. Important: Add new packages in a **separate `RUN` line below** the wheel installation, so that Docker reuses the cache and `onnxsim` does not have to be recompiled.
 
-### 7.5 Image-Build: cuDNN `unmet dependencies` / `held broken packages`
+### 7.5 Image build: cuDNN `unmet dependencies` / `held broken packages`
 
 ```
 libcudnn9-dev-cuda-12 : Depends: libcudnn9-headers-cuda-12 (= 9.10.2.21-1)
@@ -424,9 +424,9 @@ libcudnn9-dev-cuda-12 : Depends: libcudnn9-headers-cuda-12 (= 9.10.2.21-1)
 E: Unable to correct problems, you have held broken packages.
 ```
 
-**Ursache:** `libcudnn9-dev-cuda-12` verlangt die Headers in **exakt derselben Version**. Apt wählt für die Headers aber automatisch die neueste Version.
+**Cause:** `libcudnn9-dev-cuda-12` requires the headers in **exactly the same version**. However, apt automatically picks the newest version for the headers.
 
-**Lösung:** Die Headers ebenfalls explizit mit Version angeben:
+**Solution:** Specify the headers explicitly with the version as well:
 
 ```dockerfile
 libcudnn9-cuda-12=9.10.2.21-1 \
@@ -434,40 +434,40 @@ libcudnn9-headers-cuda-12=9.10.2.21-1 \
 libcudnn9-dev-cuda-12=9.10.2.21-1 \
 ```
 
-Verfügbare Versionen anzeigen (im Container):
+Show available versions (inside the container):
 
 ```bash
 apt-cache madison libcudnn9-cuda-12
 ```
 
-### 7.6 Nach fehlgeschlagenem Build läuft der Container mit dem alten Image
+### 7.6 After a failed build, the container runs with the old image
 
-**Symptom:** Nach dem Start erscheint `CUDA Version 12.6.3` statt 12.5.1, und `nvcc` fehlt.
+**Symptom:** On startup, `CUDA Version 12.6.3` appears instead of 12.5.1, and `nvcc` is missing.
 
-**Ursache:** Der `docker build` war fehlgeschlagen. Das Tag `hailo-dfc:5.1.0` zeigte deshalb noch auf das alte Image.
+**Cause:** The `docker build` had failed, so the tag `hailo-dfc:5.1.0` still pointed to the old image.
 
-**Lösung:** Vor dem Start prüfen, dass der Build mit `Successfully tagged hailo-dfc:5.1.0` endet. Das NVIDIA-Banner beim Containerstart zeigt die CUDA-Version des Images.
+**Solution:** Before starting, check that the build ends with `Successfully tagged hailo-dfc:5.1.0`. The NVIDIA banner on container startup shows the image's CUDA version.
 
-### 7.7 DFC findet die GPU nicht: "No GPU chosen and no suitable GPU found, falling back to CPU."
+### 7.7 DFC does not find the GPU: "No GPU chosen and no suitable GPU found, falling back to CPU."
 
-**Symptom:** TensorFlow erkennt die GPU (`GPU:0`), `nvidia-smi` funktioniert im Container, die GPU erfüllt die Anforderungen. Trotzdem meldet der DFC:
+**Symptom:** TensorFlow detects the GPU (`GPU:0`), `nvidia-smi` works inside the container, and the GPU meets the requirements. Still, the DFC reports:
 
 ```
 [info] No GPU chosen and no suitable GPU found, falling back to CPU.
 ```
 
-**Warum das wichtig ist:** Ohne erkannte GPU setzt der DFC die Optimierungsstufe auf 0. Die Quantisierung wird dann nicht auf Genauigkeit optimiert, und es wird keine Kompression verwendet. Kompilieren funktioniert, aber das Modell wird ungenauer.
+**Why this matters:** Without a detected GPU, the DFC sets the optimization level to 0. Quantization is then not optimized for accuracy, and no compression is used. Compilation still works, but the model becomes less accurate.
 
-**Erster Versuch: CUDA- und cuDNN-Versionen anpassen.** Unser erstes Image nutzte `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04` (CUDA 12.6, cuDNN 9, kein `nvcc`). Gemäss User Guide auf exakt **CUDA 12.5.1 und cuDNN 9.10** umgestellt (`-devel`-Image + cuDNN per apt). Ergebnis: Die Versionen stimmten, die Meldung blieb aber bestehen.
+**First attempt: adjust CUDA and cuDNN versions.** Our first image used `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04` (CUDA 12.6, cuDNN 9, no `nvcc`). We switched to exactly **CUDA 12.5.1 and cuDNN 9.10** as required by the User Guide (`-devel` image + cuDNN via apt). Result: the versions matched, but the message persisted.
 
-**Analyse im DFC-Code:** Die Meldung stammt aus:
+**Analysis in the DFC code:** The message comes from:
 
 ```bash
 grep -rln "no suitable GPU" /opt/hailo/lib/python3.12/site-packages
 # → hailo_model_optimization/__init__.py
 ```
 
-Der relevante Code-Ausschnitt:
+The relevant code excerpt:
 
 ```python
 # GPU selection logic before importing TensorFlow
@@ -480,17 +480,17 @@ if "CUDA_VISIBLE_DEVICES" not in os.environ:
         logger.info("No GPU chosen and no suitable GPU found, falling back to CPU.")
 ```
 
-- Die automatische Auswahl (`select_least_used_gpu` aus `acceleras/utils/nvidia_smi_gpu_selector.py`) läuft **nur**, wenn `CUDA_VISIBLE_DEVICES` nicht gesetzt ist.
-- Schlägt sie fehl, setzt der DFC `CUDA_VISIBLE_DEVICES=99` (eine nicht existierende GPU), und alles läuft auf der CPU.
-- Vermutete Ursache für das Scheitern: Die GTX 1070 betreibt gleichzeitig den Desktop (ca. 1 GB VRAM belegt) und gilt deshalb nicht als "frei genug". Nicht abschliessend geprüft, für den Fix aber nicht relevant.
+- The automatic selection (`select_least_used_gpu` from `acceleras/utils/nvidia_smi_gpu_selector.py`) **only** runs if `CUDA_VISIBLE_DEVICES` is not set.
+- If it fails, the DFC sets `CUDA_VISIBLE_DEVICES=99` (a non-existent GPU), and everything runs on the CPU.
+- Suspected reason for the failure: The GTX 1070 also drives the desktop (about 1 GB of VRAM in use) and is therefore not considered "free enough". Not verified conclusively, but irrelevant for the fix.
 
-**Lösung:** `CUDA_VISIBLE_DEVICES` selbst auf die GPU setzen. Dann wird die automatische Auswahl übersprungen:
+**Solution:** Set `CUDA_VISIBLE_DEVICES` to the GPU ourselves. The automatic selection is then skipped:
 
 ```dockerfile
 ENV CUDA_VISIBLE_DEVICES=0
 ```
 
-Test ohne Rebuild (im Container):
+Test without a rebuild (inside the container):
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 hailo -h
@@ -498,31 +498,31 @@ CUDA_VISIBLE_DEVICES=0 python -c "import hailo_model_optimization, tensorflow as
 # → [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
 ```
 
-> Wer mehrere GPUs hat, setzt den passenden Index (gemäss `nvidia-smi`). Alternativ kann man die Variable beim Start setzen statt im Image: `docker run -e CUDA_VISIBLE_DEVICES=0 …`
+> With multiple GPUs, set the appropriate index (as shown by `nvidia-smi`). Alternatively, set the variable at startup instead of in the image: `docker run -e CUDA_VISIBLE_DEVICES=0 …`
 
-### 7.8 Missverständnisse am Anfang (zur Einordnung)
+### 7.8 Early Misunderstandings (for context)
 
-- **"x64 vs. x86":** Das Wheel `…linux_x86_64.whl` passt auf jeden 64-Bit-Intel/AMD-PC. x64, x86_64 und AMD64 bezeichnen dasselbe. Nicht passend wäre es auf ARM (Raspberry Pi, Apple Silicon).
-- **Hailo-8 vs. Hailo-10H:** HailoRT 5.x bedeutet Hailo-10H, dafür braucht es DFC 5.x. Pakete für Hailo-8 (DFC 3.x, die Suite als Docker) passen nicht.
-- **Host-Python:** Das Python des Hosts ist für den Container irrelevant. Der Container bringt sein eigenes Python mit.
+- **"x64 vs. x86":** The wheel `…linux_x86_64.whl` works on any 64-bit Intel/AMD PC. x64, x86_64 and AMD64 all refer to the same thing. It would not work on ARM (Raspberry Pi, Apple Silicon).
+- **Hailo-8 vs. Hailo-10H:** HailoRT 5.x means Hailo-10H, which requires DFC 5.x. Packages for Hailo-8 (DFC 3.x, the Docker suite) do not fit.
+- **Host Python:** The host's Python is irrelevant for the container. The container brings its own Python.
 
 ---
 
-## 8. Unterschiede je nach Host-System
+## 8. Differences Depending on the Host System
 
-**Innerhalb des Containers ist alles identisch**, unabhängig vom Host. Das Dockerfile, der Build und alle Befehle in Kapitel 5 ab Schritt 3 funktionieren gleich. Nur die Einrichtung des Hosts (Docker + NVIDIA Container Toolkit) unterscheidet sich.
+**Everything inside the container is identical**, regardless of the host. The Dockerfile, the build and all commands in Chapter 5 from Step 3 onward work the same way. Only the host setup (Docker + NVIDIA Container Toolkit) differs.
 
-| Schritt | Garuda / Arch (unser Setup) | Ubuntu / Debian |
+| Step | Garuda / Arch (our setup) | Ubuntu / Debian |
 |---|---|---|
-| System aktualisieren | `garuda-update` bzw. `sudo pacman -Syu` | `sudo apt update && sudo apt upgrade` |
-| Docker installieren | `sudo pacman -S docker` | `sudo apt install docker.io` (oder Docker CE gemäss [Docker-Doku](https://docs.docker.com/engine/install/ubuntu/)) |
-| Docker starten | `sudo systemctl enable --now docker` | gleich |
-| Benutzer zur Gruppe `docker` | `sudo usermod -aG docker $USER` | gleich |
-| NVIDIA Container Toolkit | `sudo pacman -S nvidia-container-toolkit` | NVIDIA-Repo hinzufügen + `sudo apt-get install -y nvidia-container-toolkit` (siehe unten) |
-| Docker-Runtime konfigurieren | `sudo nvidia-ctk runtime configure --runtime=docker` + `sudo systemctl restart docker` | gleich |
-| NVIDIA-Treiber (Pascal) | Reihe 580 behalten (`nvidia-580xx-dkms`, AUR) | Treiber ≥ 555 und ≤ 580er-Reihe für Pascal, z. B. `nvidia-driver-580` |
+| Update the system | `garuda-update` or `sudo pacman -Syu` | `sudo apt update && sudo apt upgrade` |
+| Install Docker | `sudo pacman -S docker` | `sudo apt install docker.io` (or Docker CE per the [Docker docs](https://docs.docker.com/engine/install/ubuntu/)) |
+| Start Docker | `sudo systemctl enable --now docker` | same |
+| Add user to the `docker` group | `sudo usermod -aG docker $USER` | same |
+| NVIDIA Container Toolkit | `sudo pacman -S nvidia-container-toolkit` | Add the NVIDIA repo + `sudo apt-get install -y nvidia-container-toolkit` (see below) |
+| Configure the Docker runtime | `sudo nvidia-ctk runtime configure --runtime=docker` + `sudo systemctl restart docker` | same |
+| NVIDIA driver (Pascal) | Stay on the 580 branch (`nvidia-580xx-dkms`, AUR) | Driver ≥ 555 and no newer than the 580 branch for Pascal, e.g. `nvidia-driver-580` |
 
-**NVIDIA Container Toolkit auf Ubuntu** (aus der Hailo-Doku bzw. der [NVIDIA-Anleitung](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)):
+**NVIDIA Container Toolkit on Ubuntu** (from the Hailo documentation and the [NVIDIA guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)):
 
 ```bash
 curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | \
@@ -537,53 +537,53 @@ sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
 ```
 
-**Ohne Docker direkt auf Ubuntu:** Auf einem echten Ubuntu 24.04 kann man auch ohne Docker arbeiten, so wie im User Guide beschrieben (venv + `pip install` des Wheels). Dann müssen CUDA 12.5.1 und cuDNN 9.10 auf dem Host installiert sein. Die Fixes aus 7.3, 7.4 und 7.7 (setuptools, typeguard, `CUDA_VISIBLE_DEVICES`) gelten dort genauso.
+**Directly on Ubuntu without Docker:** On a native Ubuntu 24.04, you can also work without Docker, as described in the User Guide (venv + `pip install` of the wheel). In that case, CUDA 12.5.1 and cuDNN 9.10 must be installed on the host. The fixes from 7.3, 7.4 and 7.7 (setuptools, typeguard, `CUDA_VISIBLE_DEVICES`) apply there as well.
 
-**Ohne NVIDIA-GPU:** Den Teil zum Container Toolkit weglassen und den Container ohne `--gpus all` starten. Der DFC funktioniert dann auf der CPU, die Optimierung läuft aber nur mit Stufe 0 (siehe 7.7).
+**Without an NVIDIA GPU:** Skip the Container Toolkit part and start the container without `--gpus all`. The DFC then works on the CPU, but optimization only runs at level 0 (see 7.7).
 
-**Windows/WSL2:** Laut Hailo-Forum wird die GPU unter WSL2 vom DFC nicht unterstützt.
+**Windows/WSL2:** According to the Hailo forum, the DFC does not support the GPU under WSL2.
 
 ---
 
-## 9. Täglicher Gebrauch
+## 9. Everyday Use
 
 ```bash
-# Container starten
+# Start the container
 docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0
 
-# Im Container arbeiten (Dateien in /work = ~/hailo/work auf dem Host)
+# Work inside the container (files in /work = ~/hailo/work on the host)
 hailo -h
 
-# Container verlassen
+# Leave the container
 exit
 ```
 
-**Neue DFC-Version einsetzen:**
+**Switching to a new DFC version:**
 
-1. Neues Wheel in `~/hailo/` legen und das alte entfernen.
-2. Im User Guide der neuen Version die *System Requirements* prüfen (CUDA/cuDNN/Python) und das Basisimage bzw. die cuDNN-Version im Dockerfile anpassen.
-3. Mit neuem Tag bauen, z. B. `docker build -t hailo-dfc:5.x.y .`
-4. Prüfen, ob die neue DFC-Version zur HailoRT-Version auf dem Pi passt.
+1. Put the new wheel in `~/hailo/` and remove the old one.
+2. Check the *System Requirements* in the User Guide of the new version (CUDA/cuDNN/Python) and adjust the base image or the cuDNN version in the Dockerfile accordingly.
+3. Build with a new tag, e.g. `docker build -t hailo-dfc:5.x.y .`
+4. Check that the new DFC version matches the HailoRT version on the Pi.
 
-**Images verwalten:**
+**Managing images:**
 
 ```bash
-docker images                    # vorhandene Images anzeigen
-docker image rm hailo-dfc:alt    # altes Image löschen
-docker system prune              # ungenutzte Layer/Container aufräumen
+docker images                    # list existing images
+docker image rm hailo-dfc:old    # delete an old image
+docker system prune              # clean up unused layers/containers
 ```
 
 ---
 
-## 10. Nächste Schritte: Modell kompilieren
+## 10. Next Steps: Compiling a Model
 
-Die Umgebung ist bereit. Für ein eigenes Modell sieht der Ablauf so aus (Details im DFC User Guide):
+The environment is ready. For a custom model, the workflow looks like this (details in the DFC User Guide):
 
-1. **Export:** PyTorch-Modelle zuerst nach ONNX exportieren (`torch.onnx.export`).
-2. **Parse:** `hailo parser onnx <modell>.onnx …` → `.har`
-3. **Optimize:** `hailo optimize <modell>.har --calib-set-path <kalibrierungsdaten> …`
-   - Braucht **Kalibrierungsdaten**: typischerweise einige hundert repräsentative Eingabebilder
-4. **Compile:** `hailo compiler <modell>_optimized.har …` → `.hef`
-5. Die `.hef` auf den Raspberry Pi kopieren und mit HailoRT 5.1.1 ausführen.
+1. **Export:** Export PyTorch models to ONNX first (`torch.onnx.export`).
+2. **Parse:** `hailo parser onnx <model>.onnx …` → `.har`
+3. **Optimize:** `hailo optimize <model>.har --calib-set-path <calibration-data> …`
+   - Requires **calibration data**: typically a few hundred representative input images
+4. **Compile:** `hailo compiler <model>_optimized.har …` → `.hef`
+5. Copy the `.hef` to the Raspberry Pi and run it with HailoRT 5.1.1.
 
-Die genauen Optionen (z. B. `--hw-arch` für Hailo-10H, Start- und End-Nodes beim Parsen) dokumentieren wir hier, sobald wir das erste Modell erfolgreich durchgebracht haben.
+We will document the exact options (e.g. `--hw-arch` for Hailo-10H, start and end nodes when parsing) here once we have successfully compiled the first model.
