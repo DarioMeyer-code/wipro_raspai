@@ -6,7 +6,7 @@ Prerequisite: the general setup from the [root README](../README.md#3-setup) is 
 
 | File | Purpose |
 |---|---|
-| [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Reverse proxy that makes Open WebUI work with hailo-ollama |
+| [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to [disabling Builtin Tools](#fix-recommended-disable-builtin-tools-for-the-model)) |
 
 ## Use case
 
@@ -67,20 +67,22 @@ newgrp docker
 docker run hello-world
 ```
 
-Start Open WebUI. **Note the port 8001**, which is the proxy below, not hailo-ollama directly:
+Start Open WebUI and point it directly at hailo-ollama on port 8000:
 
 ```bash
 docker pull ghcr.io/open-webui/open-webui:main
-docker run -d -e OLLAMA_BASE_URL=http://127.0.0.1:8001 \
+docker run -d -e OLLAMA_BASE_URL=http://127.0.0.1:8000 \
   -v open-webui:/app/backend/data --name open-webui \
   --network=host --restart always ghcr.io/open-webui/open-webui:main
 ```
 
 Open `http://wiproraspai:8080` in the browser.
 
+**Important:** before the first chat message, disable **Builtin Tools** for every hailo-ollama model, as described in the [fix below](#fix-recommended-disable-builtin-tools-for-the-model). Otherwise every chat message fails. If you use the [reverse proxy variant](#alternative-reverse-proxy-that-strips-unsupported-fields) instead, set `OLLAMA_BASE_URL=http://127.0.0.1:8001`.
+
 ### Problem: "Open WebUI: Server Connection Error" on every chat message (T-02)
 
-**Symptom:** with `OLLAMA_BASE_URL=http://127.0.0.1:8000`, as in the official guide, listing and pulling models in Open WebUI works, but **every chat message fails** with `Open WebUI: Server Connection Error`. The official docs and the community guides for AI HAT+ 2 with Open WebUI do not mention this (as of September 2026).
+**Symptom:** with `OLLAMA_BASE_URL=http://127.0.0.1:8000`, as in the official guide, and the default model settings, listing and pulling models in Open WebUI works, but **every chat message fails** with `Open WebUI: Server Connection Error`. The official docs and the community guides for AI HAT+ 2 with Open WebUI do not mention this (as of September 2026).
 
 **Cause:** hailo-ollama is built on the C++ framework oat++ and only parses a minimal subset of the Ollama chat API: `model`, `messages`, `prompt` and `stream`. Open WebUI always sends further fields, at least `keep_alive`, regardless of the setting *Settings → General → Advanced Parameters → Keep Alive*. hailo-ollama rejects the request before it reaches the generation logic:
 
@@ -100,9 +102,31 @@ Isolated with direct `curl` calls against hailo-ollama:
 | `{model, messages, keep_alive: "5m"}` | **500** |
 | `{model, messages, options: {}, keep_alive: "5m"}` | **500** |
 
-An empty `options` object alone is accepted. Open WebUI, however, also sends a populated `options` object, so the fix whitelists fields instead of removing only `keep_alive`.
+An empty `options` object alone is accepted. Open WebUI, however, also sends a populated `options` object. The exact set of fields Open WebUI adds depends on the model settings, in particular on whether its **Builtin Tools** are enabled (see the fix below).
 
-#### Fix: reverse proxy that strips unsupported fields
+There are two ways to fix this. We recommend the first one, because it needs no extra component.
+
+#### Fix (recommended): disable Builtin Tools for the model
+
+The problem is also discussed in the Hailo Community thread [hailo-ollama return type unsuitable for Open WebUI](https://community.hailo.ai/t/hailo-ollama-return-type-unsuitable-for-open-webui/19327), which pointed us to this solution.
+
+In Open WebUI, open the **Admin Panel → Settings → Models**, edit the hailo-ollama model and **disable *Builtin Tools***, then save. Repeat this for every model from the catalogue that you want to use in Open WebUI.
+
+With Builtin Tools disabled, Open WebUI sends a request that hailo-ollama accepts, so Open WebUI can talk to hailo-ollama directly on port 8000 (`OLLAMA_BASE_URL=http://127.0.0.1:8000`) without a proxy in between.
+
+**Why this is preferred over the proxy:**
+
+- No additional process or systemd service to run and maintain.
+- One fewer hop and no custom code in the request path.
+- The setting is persisted in the Open WebUI data volume (`open-webui`) and survives container restarts.
+
+**Trade-off:** Open WebUI's builtin tools (for example web search or other built-in tool calls) are not available for these models. The small 1–3 B models on the Hailo-10H do not handle tool calling reliably anyway, so in practice nothing is lost.
+
+**Verification:** a chat message sent in Open WebUI completes, and the streamed tokens appear in the chat window.
+
+#### Alternative: reverse proxy that strips unsupported fields
+
+Use this variant if you want to keep the Open WebUI model settings untouched, or if another client sends fields that hailo-ollama cannot parse. Because the proxy whitelists fields instead of removing only `keep_alive`, it works regardless of what the client sends.
 
 [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) uses the Python standard library only and listens on port 8001. It forwards everything unchanged, except `/api/chat` and `/api/generate`, where it reduces the JSON body to `model`, `messages`, `prompt` and `stream`. Streaming responses are relayed chunk by chunk, and every connection is closed afterwards (`Connection: close`), because the proxy does not implement chunked transfer encoding on the outgoing side.
 
@@ -115,7 +139,7 @@ Then start Open WebUI with `OLLAMA_BASE_URL=http://127.0.0.1:8001`, as shown abo
 
 **Verification:** a chat message sent in Open WebUI completes, and the streamed tokens appear in the chat window.
 
-**TODO:** run the proxy as a systemd service so that it survives reboots (and document the unit file here).
+**TODO (only for the proxy variant):** run the proxy as a systemd service so that it survives reboots (and document the unit file here).
 
 **Tested with:** hailo-h10-all / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), Raspberry Pi OS trixie.
 
@@ -145,9 +169,9 @@ Not done. Only the five pre-compiled models from the Hailo Gen-AI Model Zoo were
 ## Limits
 
 - Ready-to-use models are capped at about 1–3 B parameters. This is the practical ceiling of the pre-compiled HEFs, not a setting.
-- hailo-ollama tolerates only a minimal subset of the Ollama API. Any client that sends `keep_alive` or a populated `options` object, including Open WebUI by default, needs the proxy in front.
+- hailo-ollama tolerates only a minimal subset of the Ollama API. Open WebUI works only with **Builtin Tools disabled** for the model (or with the proxy in front). Other clients that send `keep_alive` or a populated `options` object need the proxy.
 - **TODO:** behaviour when the vision capability uses the Hailo at the same time.
 
 ## Verdict
 
-Usable for lightweight, fully offline chat, for example classroom demos of edge inference or a privacy-sensitive assistant for short interactions. Setup effort is standard on the command line. A browser UI needs the one-time proxy fix. Expect much lower throughput and much smaller models than a cloud LLM or a desktop GPU. The capability suits short interactions and demos, not long or latency-sensitive conversations.
+Usable for lightweight, fully offline chat, for example classroom demos of edge inference or a privacy-sensitive assistant for short interactions. Setup effort is standard on the command line. A browser UI needs one setting change in Open WebUI (disable Builtin Tools per model); a reverse proxy is available as an alternative. Expect much lower throughput and much smaller models than a cloud LLM or a desktop GPU. The capability suits short interactions and demos, not long or latency-sensitive conversations.
