@@ -6,6 +6,7 @@ Prerequisite: the general setup from the [root README](../README.md#3-setup) is 
 
 | File | Purpose |
 |---|---|
+| [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | External LLMs: DFC experiment with DistilGPT2, options and plan |
 | [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to [disabling Builtin Tools](#fix-recommended-disable-builtin-tools-for-the-model)) |
 
 ## Use case
@@ -149,9 +150,12 @@ This traceback can appear in the same logs while you debug the problem above. It
 
 ## External model
 
-Not done. Only the five pre-compiled models from the Hailo Gen-AI Model Zoo were used. A Hugging Face or GGUF model cannot run on the Hailo-10H directly. It first has to be compiled to HEF with the Hailo Dataflow Compiler, which Hailo documents as requiring a separate x86 host, and the compiler version must match HailoRT 5.1.x (see [root README, 3.3](../README.md#33-hailo-software-installation)).
+Documented separately in [build_hef_fromExternalModel/README.md](build_hef_fromExternalModel/README.md).
 
-**TODO:** decide whether an external model is attempted for this capability, and document the effort here.
+- The standard DFC flow used for object detection does **not** work for LLMs: tested with DistilGPT2 (TFLite), the parser fails on the attention layers.
+- Planned path: the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) (DFC 5.3.0) with `TinyStories-LLaMA2-25M`. A model registered in hailo-ollama appears in Open WebUI without extra code.
+
+**TODO:** clarify HailoRT 5.3 availability for the Pi, then compile, deploy and measure.
 
 ## Measurements
 
