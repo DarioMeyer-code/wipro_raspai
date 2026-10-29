@@ -134,10 +134,26 @@ sudo reboot
 
 If the driver package fails to configure (`iF h10-hailort-pcie-driver`, DKMS error `/lib/modules/<kernel>/build: No such file or directory`), see [T-01](#t-01-hailo-driver-installation-fails-because-of-missing-kernel-headers).
 
-**Version decision: stay on Hailo 5.1.1.** The GitHub Hailo Model Zoo is already on Dataflow Compiler / HailoRT 5.4.0, but the Raspberry Pi apt repository only ships 5.1.1 for the AI HAT+ 2 (checked 12.10.2026), and driver, runtime and firmware versions must match. Do not install a newer HailoRT manually from the Hailo Developer Zone. Consequences:
+**Version decision: stay on Hailo 5.1.1.** The [Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo) on GitHub already targets Dataflow Compiler / HailoRT 5.4.0, but the Raspberry Pi apt repository only ships 5.1.1 for the AI HAT+ 2, and driver, firmware and runtime versions must match. Hailo itself refers Raspberry Pi users to these packages: "On the Raspberry Pi, use their apt server" ([hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md)). Do not install a newer HailoRT manually from the Hailo Developer Zone: you would have to remove `hailo-h10-all`, and the community reports concrete problems on the Pi (5.3.0 driver needs a kernel patch, Gen-AI Model Zoo 5.3.0 package has wrong dependencies).
 
-- Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x. HEFs from newer compilers usually do not run on an older HailoRT.
-- `hailo-apps` supports HailoRT 5.1.1 for the Hailo-10H ([installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md)).
+Check what the repository offers (read-only, installs nothing):
+
+```bash
+sudo apt update
+apt policy hailo-h10-all h10-hailort-pcie-driver | cat
+# hailo-h10-all:            Installed: 5.1.1  Candidate: 5.1.1  Version table: 5.1.1 only
+# h10-hailort-pcie-driver:  Installed: 5.1.1  Candidate: 5.1.1  Version table: 5.1.1 only
+```
+
+`hailo-h10-all` bundles `h10-hailort-pcie-driver` (kernel module + firmware), `h10-hailort`, `python3-h10-hailort`, `hailo-tappas-core`, `python3-hailo-tappas` and `rpicam-apps-hailo-postprocess` (`apt-cache depends hailo-h10-all`).
+
+Consequences:
+
+- Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x (we use DFC 5.1.0). HEFs from newer compilers usually do not run on an older HailoRT.
+- `hailo-apps` supports HailoRT 5.1.1 for the Hailo-10H (supported: 5.1.1, 5.2.0 and 5.3.0 with the matching TAPPAS Core).
+- External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef_fromExternalModel](conversational-ai/build_hef_fromExternalModel/README.md#5-why-we-stop-here)).
+
+**Tested with:** Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, `hailo-h10-all` 5.1.1, `apt policy` checked 29.10.2026.
 
 ### 3.4 Verification
 

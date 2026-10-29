@@ -6,7 +6,7 @@ Prerequisite: the general setup from the [root README](../README.md#3-setup) is 
 
 | File | Purpose |
 |---|---|
-| [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | External LLMs: DFC experiment with DistilGPT2, options and plan |
+| [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | External LLMs: DFC experiment with DistilGPT2 and why it is not pursued |
 | [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to [disabling Builtin Tools](#fix-recommended-disable-builtin-tools-for-the-model)) |
 
 ## Use case
@@ -150,19 +150,17 @@ This traceback can appear in the same logs while you debug the problem above. It
 
 ## External model
 
-Documented separately in [build_hef_fromExternalModel/README.md](build_hef_fromExternalModel/README.md).
+Not pursued. Documented in [build_hef_fromExternalModel/README.md](build_hef_fromExternalModel/README.md).
 
 - The standard DFC flow used for object detection does **not** work for LLMs: tested with DistilGPT2 (TFLite), the parser fails on the attention layers.
-- Planned path: the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) (DFC 5.3.0) with `TinyStories-LLaMA2-25M`. A model registered in hailo-ollama appears in Open WebUI without extra code.
-
-**TODO:** clarify HailoRT 5.3 availability for the Pi, then compile, deploy and measure.
+- The only known compile path for own LLMs ([hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler)) requires DFC/HailoRT 5.3.0, but we stay on the Raspberry Pi stack 5.1.1 ([root README 3.3](../README.md#33-hailo-software-installation)).
 
 ## Measurements
 
 | Metric | Official model | External model | Conditions |
 |---|---|---|---|
-| Inference speed | ~6.5 tokens/s (169 tokens in 25.9 s) | not tested | `deepseek_r1_distill_qwen:1.5b`, single request via `curl`, no concurrent load, translation prompt |
-| Response latency | ~25.9 s end-to-end for the reply above; not measured separately | not tested | same test |
+| Inference speed | ~6.5 tokens/s (169 tokens in 25.9 s) | not pursued | `deepseek_r1_distill_qwen:1.5b`, single request via `curl`, no concurrent load, translation prompt |
+| Response latency | ~25.9 s end-to-end for the reply above; not measured separately | not pursued | same test |
 | CPU load | **TODO** | – | Netdata, see [root README 3.6](../README.md#36-monitoring-dashboard-netdata) |
 | Memory usage | **TODO** | – | |
 | Temperature | **TODO** | – | `vcgencmd measure_temp` |
