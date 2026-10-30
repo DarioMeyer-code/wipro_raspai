@@ -76,7 +76,7 @@ Or run [`setup/check_platform.sh`](setup/check_platform.sh), which prints all of
 | Camera Module 3 | Video input for object detection (autofocus) |
 | Jabra SPEAK 510 (USB) | Audio input/output for speech-to-text; detected without a driver |
 
-> **Important:** the AI HAT+ 2 (Hailo-10H) is **not** the same as the older AI HAT+ / AI Kit with Hailo-8 or Hailo-8L. Models compiled for Hailo-8/8L (`.hef`) do **not** run on the Hailo-10H, and guides written for those boards often do not apply. See [object-detection, deviation A3](object-detection/README.md#deviations-from-the-official-documentation).
+> **Important:** the AI HAT+ 2 (Hailo-10H) is **not** the same as the older AI HAT+ / AI Kit with Hailo-8 or Hailo-8L. Models compiled for Hailo-8/8L (`.hef`) do **not** run on the Hailo-10H, and guides written for those boards often do not apply. See [T-OD-03](object-detection/README.md#t-od-03-yolox-and-yolov5-personface-demos-run-without-detections) in object detection.
 
 **TODO:** photo or diagram of the assembled system.
 
@@ -120,7 +120,7 @@ Follow the [AI HAT+ documentation](https://www.raspberrypi.com/documentation/acc
 
 Flash Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) with Raspberry Pi Imager, then update once as described in the official docs.
 
-> **Do not run `sudo apt full-upgrade` without coordinating with the team.** A kernel update requires the Hailo PCIe driver to be rebuilt via DKMS and needs matching kernel headers. Missing headers are exactly what broke our first installation ([T-01](#t-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
+> **Do not run `sudo apt full-upgrade` without coordinating with the team.** A kernel update requires the Hailo PCIe driver to be rebuilt via DKMS and needs matching kernel headers. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
 
 Optional (not applied yet): pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
 
@@ -133,7 +133,7 @@ sudo apt install hailo-h10-all     # full steps: see the official page linked ab
 sudo reboot
 ```
 
-If the driver package fails to configure (`iF h10-hailort-pcie-driver`, DKMS error `/lib/modules/<kernel>/build: No such file or directory`), see [T-01](#t-01-hailo-driver-installation-fails-because-of-missing-kernel-headers).
+If the driver package fails to configure (`iF h10-hailort-pcie-driver`, DKMS error `/lib/modules/<kernel>/build: No such file or directory`), see [T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers).
 
 **Version decision: stay on Hailo 5.1.1.** The [Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo) on GitHub already targets Dataflow Compiler / HailoRT 5.4.0, but the Raspberry Pi apt repository only ships 5.1.1 for the AI HAT+ 2, and driver, firmware and runtime versions must match. Hailo itself refers Raspberry Pi users to these packages: "On the Raspberry Pi, use their apt server" ([hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md)). Do not install a newer HailoRT manually from the Hailo Developer Zone: you would have to remove `hailo-h10-all`, and the community reports concrete problems on the Pi (5.3.0 driver needs a kernel patch, Gen-AI Model Zoo 5.3.0 package has wrong dependencies).
 
@@ -325,18 +325,25 @@ One row per tested model. Figures stay in the capability README.
 
 ## 6. Troubleshooting
 
-Add an entry as soon as a problem is solved. Use the symptom as the title. Capability-specific problems are documented in the capability README.
+Add an entry as soon as a problem is solved. Use the symptom as the title. Entries are numbered consecutively per area:
 
-| ID | Issue | Area | Where |
-|---|---|---|---|
-| T-01 | Hailo driver installation fails because of missing kernel headers | Setup | [below](#t-01-hailo-driver-installation-fails-because-of-missing-kernel-headers) |
-| T-CA-01 | Open WebUI: "Server Connection Error" on every chat message | Conversational AI | [conversational-ai](conversational-ai/README.md#t-ca-01-open-webui-server-connection-error-on-every-chat-message) |
-| T-03 | Pi hangs completely with `rpicam-vid` and a Hailo post-processing stage | Object detection | [object-detection](object-detection/README.md#deviations-from-the-official-documentation) (open) |
+| Prefix | Area | Where |
+|---|---|---|
+| `T-S-xx` | Setup and platform | this section |
+| `T-OD-xx` | Object detection | [object-detection, chapter 4](object-detection/README.md#4-troubleshooting-for-chapters-1-and-2) |
+| `T-STT-xx` | Speech-to-text | [speech-to-text](speech-to-text/README.md) (none yet) |
+| `T-CA-xx` | Conversational AI | [conversational-ai, chapter 4](conversational-ai/README.md#4-troubleshooting-for-chapters-1-and-2) |
+
+Capability-specific problems are documented in chapter 4 of the capability README, general ones here.
+
+| ID | Issue | Where |
+|---|---|---|
+| T-S-01 | Hailo driver installation fails because of missing kernel headers | [below](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers) |
 
 **Template**
 
 ```markdown
-### T-xx <symptom>
+### T-<area>-xx <symptom>
 **Symptom:** exact error message or behaviour, incl. the triggering command
 **Cause:** one or two sentences
 **Fix:** numbered commands
@@ -344,7 +351,7 @@ Add an entry as soon as a problem is solved. Use the symptom as the title. Capab
 **Tested with:** kernel, HailoRT, date
 ```
 
-### T-01 Hailo driver installation fails because of missing kernel headers
+### T-S-01 Hailo driver installation fails because of missing kernel headers
 
 **Symptom:** `apt install hailo-h10-all` does not complete. DKMS reports
 
