@@ -287,7 +287,7 @@ Every capability README uses this structure:
 | 1.1 Research | What Raspberry Pi and Hailo offer for this capability |
 | 1.2 Supported models | Table of the available pre-compiled models (`.hef`) |
 | 1.3 Setup example with one model | Link to the official tutorial; only deviations from the official documentation are described here |
-| **2 Integration of unsupported models** | |
+| **2 Integration of unsupported models** | Lives in its own subfolder `build_hef_fromExternalModel/` of the capability (with chapters 2.1–2.4 in its README). The capability README only links to it |
 | 2.1 Research | Candidate models and whether they can be compiled for the Hailo-10H |
 | 2.2 Our chosen model | Which model and why (one sentence) |
 | 2.3 Compile to `.hef` | Steps with the Dataflow Compiler; DFC setup see [setup_dataflow_compiler_external_models](setup_dataflow_compiler_external_models/README.md) |
