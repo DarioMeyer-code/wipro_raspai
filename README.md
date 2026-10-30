@@ -13,6 +13,7 @@ This README covers everything general: platform, setup, remote access, monitorin
 .
 ├── README.md                  ← this file: platform, setup, remote access, monitoring, troubleshooting
 ├── setup/                     ← scripts and config files referenced in this README
+├── setup_dataflow_compiler_external_models/  ← DFC setup for compiling own models to .hef
 ├── conversational-ai/         ← capability: local chat LLM (hailo-ollama, Open WebUI)
 ├── speech-to-text/            ← capability: speech recognition
 └── object-detection/          ← capability: object detection on camera video
@@ -29,7 +30,7 @@ This README covers everything general: platform, setup, remote access, monitorin
 - Language: English. Address the reader directly ("Install the package", "Check the output").
 - Link to official documentation instead of copying it. Describe only what is missing there or what differs on our setup.
 - Every procedure ends with a **Tested with** line (kernel, HailoRT, date).
-- Every capability README uses the same sections: *Use case · Official model · External model · Measurements · Limits · Verdict*.
+- Every capability README uses the same chapters, see [4. Working method per capability](#4-working-method-per-capability).
 - Code changes are committed together with the README section that describes them.
 
 ---
@@ -275,18 +276,28 @@ Config file: [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro
 
 ## 4. Working method per capability
 
-Every capability is worked through in the same levels: official material first, own code only where needed and justified.
+Every capability is worked through along the same two paths: first the models officially supported on the AI HAT+ 2, then a model that is not supported out of the box and that we compile ourselves. Official material comes first; own code only where needed and justified.
 
-| Level | What | Main source |
-|---|---|---|
-| 0 Research | Review what Raspberry Pi and Hailo offer | [References](#references) |
-| 1 Documentation demo | Official minimal examples (command line) | Raspberry Pi docs, rpicam-apps |
-| 2a Official Python examples (Raspberry Pi) | Run unchanged | [picamera2-examples](https://github.com/raspberrypi/picamera2-examples) |
-| 2b Official apps (Hailo) | Run unchanged | [hailo-apps](https://github.com/hailo-ai/hailo-apps) |
-| 3 Own extension | Only where needed, with a reason | Scripts in the capability folder |
-| 4 Evaluation | Measurements, findings | Capability README → *Measurements* |
+Every capability README uses this structure:
 
-Note: the Raspberry Pi AI documentation does not link to Picamera2. The Hailo Python examples are only found through the [picamera2](https://github.com/raspberrypi/picamera2) GitHub repository.
+| Chapter | Content |
+|---|---|
+| **0 Description and overview** | Use case, what the capability does, status |
+| **1 Officially supported models (AI HAT+ 2)** | |
+| 1.1 Research | What Raspberry Pi and Hailo offer for this capability |
+| 1.2 Supported models | Table of the available pre-compiled models (`.hef`) |
+| 1.3 Setup example with one model | Link to the official tutorial; only deviations from the official documentation are described here |
+| **2 Integration of unsupported models** | |
+| 2.1 Research | Candidate models and whether they can be compiled for the Hailo-10H |
+| 2.2 Our chosen model | Which model and why (one sentence) |
+| 2.3 Compile to `.hef` | Steps with the Dataflow Compiler; DFC setup see [setup_dataflow_compiler_external_models](setup_dataflow_compiler_external_models/README.md) |
+| 2.4 Integration of the compiled `.hef` | Running the own model on the Raspberry Pi |
+| **3 Measurements** | |
+| 3.1 Method and test setup | What is measured, how, with which script |
+| 3.2 Results | Supported vs. own compiled model |
+| **4 Troubleshooting for chapters 1 and 2** | Detailed explanation of every problem from chapters 1 and 2. In chapters 1 and 2 only a short description, the fix and a reference to the entry number here |
+| **5 Implementation effort, limits and conclusion** | Effort, known limits, verdict |
+| **6 References** | Official documentation, repositories, forum threads |
 
 ## 5. Recommendations and limitations
 
@@ -305,11 +316,7 @@ One row per tested model. Figures stay in the capability README.
 | yolov8m_pose_h10 | Pose estimation | `hailo-models` (apt) | rpicam demo runs, but shows no skeletons (A8) | [object-detection](object-detection/README.md) |
 | yolov5n_seg_h10 | Segmentation | `hailo-models` (apt) | Runs, needs a desktop window (A5) | [object-detection](object-detection/README.md) |
 
-### 5.2 Recommended use cases
-
-**TODO:** write once all capability chapters are complete.
-
-### 5.3 Known limitations
+### 5.2 Known limitations
 
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
 - Ready-to-use LLMs are limited to about 1–3 B parameters.
