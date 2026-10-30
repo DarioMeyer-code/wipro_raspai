@@ -152,7 +152,7 @@ Consequences:
 
 - Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x (we use DFC 5.1.0). HEFs from newer compilers usually do not run on an older HailoRT.
 - `hailo-apps` supports HailoRT 5.1.1 for the Hailo-10H (supported: 5.1.1, 5.2.0 and 5.3.0 with the matching TAPPAS Core).
-- External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef_fromExternalModel](conversational-ai/build_hef_fromExternalModel/README.md#5-why-we-stop-here)).
+- External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef_fromExternalModel](conversational-ai/build_hef_fromExternalModel/README.md#why-we-stop-here)).
 
 **Tested with:** Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, `hailo-h10-all` 5.1.1, `apt policy` checked 29.10.2026.
 
@@ -330,7 +330,7 @@ Add an entry as soon as a problem is solved. Use the symptom as the title. Capab
 | ID | Issue | Area | Where |
 |---|---|---|---|
 | T-01 | Hailo driver installation fails because of missing kernel headers | Setup | [below](#t-01-hailo-driver-installation-fails-because-of-missing-kernel-headers) |
-| T-02 | Open WebUI: "Server Connection Error" on every chat message | Conversational AI | [conversational-ai](conversational-ai/README.md#fix-reverse-proxy-that-strips-unsupported-fields) |
+| T-CA-01 | Open WebUI: "Server Connection Error" on every chat message | Conversational AI | [conversational-ai](conversational-ai/README.md#t-ca-01-open-webui-server-connection-error-on-every-chat-message) |
 | T-03 | Pi hangs completely with `rpicam-vid` and a Hailo post-processing stage | Object detection | [object-detection](object-detection/README.md#deviations-from-the-official-documentation) (open) |
 
 **Template**

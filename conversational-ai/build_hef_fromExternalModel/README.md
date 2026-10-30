@@ -1,28 +1,26 @@
-# External Models for Conversational AI (LLM on Hailo-10H)
+# Conversational AI: integration of unsupported models (chapter 2)
 
-This guide documents whether a language model that is **not** part of the Hailo Gen-AI Model Zoo can run on the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0).
+This folder holds chapter 2 of the [Conversational AI README](../README.md). It documents whether a language model that is **not** part of the Hailo Gen-AI Model Zoo can run on the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0). Problems are explained in detail in [chapter 4 of the capability README](../README.md#4-troubleshooting-for-chapters-1-and-2).
 
 **Result: not pursued.**
 
-- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for LLMs. Tested with DistilGPT2: the parser aborts at the attention layers ([Section 3](#3-experiment-standard-dfc-flow-with-distilgpt2)).
-- The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 3.3](../../README.md#33-hailo-software-installation)). See [Section 5](#5-why-we-stop-here).
+- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for LLMs. Tested with DistilGPT2: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array)).
+- The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 3.3](../../README.md#33-hailo-software-installation)). See [Why we stop here](#why-we-stop-here).
 
 > **Prerequisite for the experiment:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
 
----
+| File | Purpose |
+|---|---|
+| [`inspect_tflite.py`](inspect_tflite.py) | Prints inputs, outputs and operator counts of a `.tflite` file (steps 3 and 4 below in one script) |
+| [`check_fc.py`](check_fc.py) | Counts `FULLY_CONNECTED` operators with constant weights vs. a computed second input (used for [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array)) |
 
-## Table of Contents
-
-1. [Why LLMs are different from NanoDet](#1-why-llms-are-different-from-nanodet)
-2. [Files in this folder](#2-files-in-this-folder)
-3. [Experiment: standard DFC flow with DistilGPT2](#3-experiment-standard-dfc-flow-with-distilgpt2)
-4. [Community pipeline: what it would need](#4-community-pipeline-what-it-would-need)
-5. [Why we stop here](#5-why-we-stop-here)
-6. [Sources](#6-sources)
+Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
 
 ---
 
-## 1. Why LLMs are different from NanoDet
+## 2.1 Research
+
+### Why LLMs are different from NanoDet
 
 | | NanoDet (object detection) | LLM |
 |---|---|---|
@@ -34,24 +32,32 @@ This guide documents whether a language model that is **not** part of the Hailo 
 
 Model files on Hugging Face: the DFC only accepts **ONNX** and **TFLite**, and needs the **float32** variant (not `int8`, `q4`, `fp16`, …). Safetensors/PyTorch need an export first; GGUF is for llama.cpp/Ollama on the CPU and cannot be used.
 
----
+### Candidate paths
 
-## 2. Files in this folder
-
-| File | Purpose |
+| Path | Can it produce a Hailo-10H `.hef` on our stack? |
 |---|---|
-| `inspect_tflite.py` | Prints inputs, outputs and operator counts of a `.tflite` file (steps 3 and 4 below in one script) |
-| `check_fc.py` | Counts `FULLY_CONNECTED` operators with constant weights vs. a computed second input |
+| A: standard DFC flow (`hailo parser` → `optimize` → `compiler`) with a small Hugging Face model | Tested with DistilGPT2: **no**, fails at parsing ([2.3](#23-compile-to-hef)) |
+| B: community pipeline [l-nmch/hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) | **Not with 5.1.1**: needs the 5.3.0 stack on PC and Pi (table below). Not run |
 
-Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
+Path B in detail: the pipeline (MIT, unofficial, reverse-engineered, release v0.3.0, 02.10.2026) uses the LLM flow of the DFC. It takes a Hugging Face model ID, exports its own ONNX, splits prefill and token-by-token, adds the KV-cache and produces one self-contained `.hef` that hailo-ollama serves like a Zoo model (it would then appear in Open WebUI without extra code).
 
----
+| Where | Requirement | Our setup |
+|---|---|---|
+| PC | DFC **5.3.0** (only validated version; "expect breakage on other versions") | DFC 5.1.0 |
+| Pi | Driver + firmware **5.3.0** | 5.1.1 (`h10-hailort-pcie-driver`) |
+| Pi | HailoRT **5.3.0** incl. LLM runtime | 5.1.1 (`h10-hailort`) |
+| Pi | hailo-ollama matching 5.3.0 | Gen-AI Model Zoo 5.1.1 |
+| Model | LLaMA-style (RMSNorm, RoPE, SwiGLU, GQA/MHA); GPT-2 not supported | – |
 
-## 3. Experiment: standard DFC flow with DistilGPT2
+Status of the pipeline itself: coherent text is only validated for very small models (`TinyStories-LLaMA2-25M`, hidden size ≤ 288). Larger models (e.g. SmolLM2-135M, Qwen2.5-0.5B) compile but produce degraded output on the chip. Context length is fixed at compile time (default 128 tokens).
+
+## 2.2 Our chosen model
+
+[distilbert/distilgpt2](https://huggingface.co/distilbert/distilgpt2) (6 layers, 82M parameters, Apache 2.0), because its repository contains a TFLite file with a **fixed input length** (`64.tflite`, 64 tokens), the most favorable starting point for the chip.
+
+## 2.3 Compile to `.hef`
 
 **Goal:** check whether the NanoDet flow (`hailo parser` → `optimize` → `compiler`) works for a small LLM.
-
-**Model:** [distilbert/distilgpt2](https://huggingface.co/distilbert/distilgpt2) (6 layers, 82M parameters, Apache 2.0). Chosen because the repository contains a TFLite file with a **fixed input length** (`64.tflite`, 64 tokens), the most favorable starting point for the chip.
 
 Where the commands run: 🖥️ **Garuda** = PC terminal, 🐳 **Container** = inside `hailo-dfc:5.1.0`. The Raspberry Pi is not needed.
 
@@ -112,16 +118,7 @@ The many `SLICE`/`RESHAPE`/`TRANSPOSE` split the attention into the 12 heads; `M
 hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.har 2>&1 | tee parser_log.txt
 ```
 
-**The parser crashes:**
-
-```
-.../tflite_translator.py, line 164: create_layer_from_vertex(LayerType.dense, vertex)
-.../tflite_layer_creator.py, line 389, in _create_dense_layer
-    kernel = np.transpose(vertex_kernel, [1, 0])
-ValueError: axes don't match array
-```
-
-The parser maps every `FULLY_CONNECTED` to a Hailo `dense` layer and reads its weights as a constant from the file. Here no constant exists.
+**The parser crashes** with `ValueError: axes don't match array` in `_create_dense_layer`. Short cause: attention multiplies two computed tensors, but the parser expects constant weights for every `FULLY_CONNECTED`. Fix: none with the standard flow. Details: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array).
 
 ### Step 6: Cause · 🐳 Container
 
@@ -129,16 +126,7 @@ The parser maps every `FULLY_CONNECTED` to a Hailo `dense` layer and reads its w
 python check_fc.py distilgpt2_64.tflite 2>/dev/null | tee check_fc_log.txt
 ```
 
-```
-FULLY_CONNECTED with constant weights:  25
-FULLY_CONNECTED with computed input:    144
-Examples constant: [(12, '.../h_._0/attn/c_attn/MatMul/...', [2304, 768]), ...]
-Examples computed: [(61, '.../h_._0/attn/MatMul_b0/slice_b/reshape', [64, 64]), ...]
-```
-
-- **25 constant:** trained weights, 4 per layer (QKV, attention projection, 2× MLP) × 6 + `lm_head`.
-- **144 computed:** attention unrolled per head, 6 layers × 12 heads × 2 (Q·Kᵀ and attention·V). The second input has no values in the file; it is computed at runtime.
-- The first computed one is operator 61 (layer 0, head 0); the constant ones before it pass. The crash is therefore at the first attention multiplication (strongly indicated; the log does not print the layer name).
+Result: 25 `FULLY_CONNECTED` with constant weights, 144 with a computed input; the first computed one (operator 61) is the first attention multiplication. Output and interpretation: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array).
 
 ### Result
 
@@ -148,35 +136,21 @@ Limits: tested with DFC 5.1.0 and a TFLite export. An ONNX export or a newer DFC
 
 **Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1), Garuda Linux host (i7-4790, 31 GB RAM, GTX 1070), `distilbert/distilgpt2` `64.tflite`, 29.10.2026.
 
----
+## 2.4 Integration of the compiled `.hef`
 
-## 4. Community pipeline: what it would need
+Not reached: no `.hef` was produced in 2.3, and path B was not run.
 
-[l-nmch/hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) (MIT, unofficial, reverse-engineered, release v0.3.0, 02.10.2026) uses the LLM flow of the DFC: it takes a Hugging Face model ID, exports its own ONNX, splits prefill and token-by-token, adds the KV-cache and produces one self-contained `.hef` that hailo-ollama serves like a Zoo model (it would then appear in Open WebUI without extra code).
-
-| Where | Requirement | Our setup |
-|---|---|---|
-| PC | DFC **5.3.0** (only validated version; "expect breakage on other versions") | DFC 5.1.0 |
-| Pi | Driver + firmware **5.3.0** | 5.1.1 (`h10-hailort-pcie-driver`) |
-| Pi | HailoRT **5.3.0** incl. LLM runtime | 5.1.1 (`h10-hailort`) |
-| Pi | hailo-ollama matching 5.3.0 | Gen-AI Model Zoo 5.1.1 |
-| Model | LLaMA-style (RMSNorm, RoPE, SwiGLU, GQA/MHA); GPT-2 not supported | – |
-
-Status of the pipeline itself: coherent text is only validated for very small models (`TinyStories-LLaMA2-25M`, hidden size ≤ 288); larger models (e.g. SmolLM2-135M, Qwen2.5-0.5B) compile but produce degraded output on the chip. Context length is fixed at compile time (default 128 tokens).
-
----
-
-## 5. Why we stop here
+### Why we stop here
 
 1. **Version:** the pipeline needs the 5.3.0 stack on the Pi. The Raspberry Pi apt repository only offers 5.1.1 (`apt policy hailo-h10-all`, 29.10.2026), and Hailo refers Pi users to these packages. Upgrading would mean removing `hailo-h10-all` and installing driver, firmware and runtime manually, with known problems on the Pi. See [root README 3.3](../../README.md#33-hailo-software-installation).
 2. **Backporting is not an option:** the pipeline relies on undocumented, version-dependent DFC functions and is validated on 5.3.0 only. Running it with DFC 5.1.0 would be a research project of its own.
 3. **Benefit:** even with 5.3.0, only a 25M-parameter story model produces coherent text. It would demonstrate feasibility, not a usable assistant, while the Zoo models (1.5–3B) already cover the use case.
 
-**Conclusion:** with the supported Raspberry Pi stack (5.1.1), external LLMs cannot be compiled for the Hailo-10H. The conversational AI capability uses the Gen-AI Model Zoo models. This assessment should be revisited once Raspberry Pi ships a newer `hailo-h10-all`.
+**Conclusion:** with the supported Raspberry Pi stack (5.1.1), external LLMs cannot be compiled for the Hailo-10H. The conversational AI capability uses the Gen-AI Model Zoo models. Revisit this once Raspberry Pi ships a newer `hailo-h10-all`.
 
 ---
 
-## 6. Sources
+## Sources for this chapter
 
 - [distilbert/distilgpt2 (Hugging Face)](https://huggingface.co/distilbert/distilgpt2)
 - [l-nmch/hailo-10h-llm-compiler (GitHub)](https://github.com/l-nmch/hailo-10h-llm-compiler): README, `docs/status.md`, `docker/README.md`, release v0.3.0
