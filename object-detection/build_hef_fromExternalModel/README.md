@@ -98,7 +98,7 @@ The int8 variants are already quantized for OpenCV DNN. The Hailo DFC performs i
 | Property | Value | Relevance for Hailo |
 |---|---|---|
 | Input size | 416 × 416 | Calibration images and runtime input must have this size |
-| Channel order | **BGR** (images are read with OpenCV) | Calibration images and runtime input must be BGR |
+| Channel order | **BGR** (images are read with OpenCV) | Calibration images and runtime input must be BGR (confirmed on the Pi: BGR input gave slightly higher scores than RGB, e.g. bus 0.60 vs. 0.50) |
 | Normalization | mean `[103.53, 116.28, 123.675]`, std `[57.375, 57.12, 58.395]` | Moved onto the chip via the model script (Step 5) |
 | Classes | 80 (COCO) | – |
 | Box regression | Distribution (GFL), `reg_max = 7` → 4 × 8 = 32 values per position | Decoded on the Pi |
@@ -302,6 +302,8 @@ Took **~8 minutes** on our machine. End of the log:
 
 **Observation:** The compiler split the model into **4 contexts** (`nanodet_context_0` … `_3`). Each inference loads these parts one after another. On the Hailo-10H this is supported (it is designed for context switching), but it costs some throughput. Acceptable for a first version; see [Possible improvements](#possible-improvements).
 
+> **Measured on the Pi (29.10.2026):** despite the 4 contexts, NanoDet is fast: 14.5 ms per image via Python (picamera2 `Hailo` class), 62 fps over the 900 frames of our test video A – faster than `yolov11n` from the Hailo Model Zoo (16.6 ms, 51 fps) and fast enough for the 30 fps camera.
+
 **Result:** `nanodet.hef` (the file for the Pi). `nanodet_compiled.har` is not needed on the Pi.
 
 ---
@@ -311,7 +313,7 @@ Took **~8 minutes** on our machine. End of the log:
 Copy the HEF (run on the host, not in the container):
 
 ```bash
-scp ~/hailo/work/nanodet.hef <user>@<pi-address>:~/
+scp ~/hailo/work/nanodet.hef <user>@<pi-address>:~/objectDetectionExternalModels/   # location used on our Pi
 ```
 
 On the Pi:
@@ -319,15 +321,35 @@ On the Pi:
 ```bash
 hailortcli --version            # should be 5.1.x, matching DFC 5.1.0
 hailortcli parse-hef nanodet.hef
-hailortcli run nanodet.hef
+hailortcli run2 -t 10 set-net nanodet.hef   # Hailo-10H: use run2 (run is not supported)
 ```
 
 Expected:
 
 - `parse-hef`: one input 416×416×3 (UINT8) and three outputs 52×52×112, 26×26×112, 13×13×112.
-- `run`: benchmark with random input, prints FPS.
+- `run2`: benchmark with random input, prints FPS.
 
-> Status: To be completed with the actual output from the Pi.
+> **Note (Hailo-10H):** The older `hailortcli run nanodet.hef` fails with *"The "run" command is not supported for this device type! Use "run2" instead."* (HailoRT 5.1.1, tested 23.10.2026).
+
+**Actual output on our Pi (23.10.2026, HailoRT 5.1.1):**
+
+```
+$ hailortcli parse-hef ~/objectDetectionExternalModels/nanodet.hef
+HEF Compatible for: HAILO15H, HAILO10H
+Network group name: nanodet, Multi Context - Number of contexts: 4
+    Network name: nanodet/nanodet
+        VStream infos:
+            Input  nanodet/input_layer1 UINT8, NHWC(416x416x3)
+            Output nanodet/conv42 UINT8, NHWC(52x52x112)
+            Output nanodet/conv45 UINT8, NHWC(26x26x112)
+            Output nanodet/conv48 UINT8, NHWC(13x13x112)
+
+$ hailortcli run2 -t 10 set-net ~/objectDetectionExternalModels/nanodet.hef
+nanodet: fps: 344.17
+```
+
+- The HEF loads and runs on HailoRT 5.1.1 (compiled with DFC 5.1.0) – inputs and outputs exactly as expected.
+- 344 fps is the chip alone with random input (for comparison, `yolov11n` from the Hailo Model Zoo: 221 fps with the same command). Including Python and data transfer it is 14.5 ms per image (see Step 6 note).
 
 ---
 
@@ -346,7 +368,11 @@ Because we cut the graph after the three `Conv` layers, the Pi receives per head
 
 Steps 2–7 correspond to `post_process()` in `nanodet.py` and can largely be reused.
 
+**Status (29.10.2026): implemented and tested on the Pi.** The postprocessing above was implemented in our object-detection scripts (single-image test, CPU-vs-Hailo comparison, video benchmark and live browser stream; to be added to `object-detection/code/`). It takes about 2.8 ms per frame on the Pi CPU (plus ~1 ms letterbox). Results on `bus.jpg`: bus 0.73 and three persons with correctly placed boxes.
+
 > **Watch out:** HailoRT returns outputs in **NHWC** order (`H, W, C`), while the ONNX model used NCHW. Also check whether the output is returned quantized (uint8) or already dequantized (float32) and dequantize if needed.
+>
+> **Answered on the Pi:** outputs arrive as NHWC (`52×52×112` etc.). With the picamera2 `Hailo` class (default output type FLOAT32) HailoRT already dequantizes them, so no manual dequantization is needed.
 
 ---
 
@@ -379,6 +405,7 @@ See Step 3: NanoDet's head layout does not match Hailo's built-in NMS meta-archi
   ```
   The compiler then searches longer (much longer than 8 minutes) for a better allocation.
 - **Accuracy check:** compare detections of the original ONNX (e.g. with `nanodet.py` on the PC) and the HEF on the same test images.
+  **Done on the Pi (29.10.2026)**, same preprocessing and postprocessing for both: `bus.jpg` – bus 0.74 (ONNX, CPU) vs. 0.73 (HEF, Hailo), persons within ±0.01; `dog_bicycle.jpg` – bicycle 0.67 vs. 0.57; the dog is labelled "cat" (0.41) by **both**, i.e. a weakness of the model, not of the quantization. Speed: 68.1 ms per image on the CPU (ONNX float32, OpenCV, 4 threads) vs. 14.5 ms on the Hailo – about 4.7× faster, with much lower CPU load.
 
 ---
 
