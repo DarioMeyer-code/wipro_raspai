@@ -5,7 +5,7 @@ This folder holds chapter 2 of the [Conversational AI README](../README.md). It 
 **Result: not pursued.**
 
 - The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for LLMs. Tested with DistilGPT2: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array)).
-- The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 3.3](../../README.md#33-hailo-software-installation)). See [Why we stop here](#why-we-stop-here).
+- The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 2.3](../../README.md#23-hailo-software-installation)). See [Why we stop here](#why-we-stop-here).
 
 > **Prerequisite for the experiment:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
 
@@ -142,7 +142,7 @@ Not reached: no `.hef` was produced in 2.3, and path B was not run.
 
 ### Why we stop here
 
-1. **Version:** the pipeline needs the 5.3.0 stack on the Pi. The Raspberry Pi apt repository only offers 5.1.1 (`apt policy hailo-h10-all`, 29.10.2026), and Hailo refers Pi users to these packages. Upgrading would mean removing `hailo-h10-all` and installing driver, firmware and runtime manually, with known problems on the Pi. See [root README 3.3](../../README.md#33-hailo-software-installation).
+1. **Version:** the pipeline needs the 5.3.0 stack on the Pi. The Raspberry Pi apt repository only offers 5.1.1 (`apt policy hailo-h10-all`, 29.10.2026), and Hailo refers Pi users to these packages. Upgrading would mean removing `hailo-h10-all` and installing driver, firmware and runtime manually, with known problems on the Pi. See [root README 2.3](../../README.md#23-hailo-software-installation).
 2. **Backporting is not an option:** the pipeline relies on undocumented, version-dependent DFC functions and is validated on 5.3.0 only. Running it with DFC 5.1.0 would be a research project of its own.
 3. **Benefit:** even with 5.3.0, only a 25M-parameter story model produces coherent text. It would demonstrate feasibility, not a usable assistant, while the Zoo models (1.5–3B) already cover the use case.
 

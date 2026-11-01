@@ -8,7 +8,7 @@ Live object detection on Camera Module 3 video, with the neural network running 
 
 **Status (30.10.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H. Open: benchmark on test videos B and C, conclusion.
 
-Prerequisites: the general setup from the [root README](../README.md#3-setup) is complete, and `rpicam-hello --list-cameras` lists the camera.
+Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and `rpicam-hello --list-cameras` lists the camera.
 
 | Folder / file | Content |
 |---|---|
@@ -39,7 +39,7 @@ The models come from two sources: the apt package `hailo-models` from Raspberry 
 
 Package `hailo-models` 1.0.0-2 installs the Hailo-10H models in `/usr/share/hailo-models/`. hailo-apps downloads further models from the Hailo Model Zoo v5.1.0 to `/usr/local/hailo/resources/models/hailo10h/`.
 
-You do not need to install `hailo-models` separately. `sudo apt install hailo-h10-all` from the [root README](../README.md#33-hailo-software-installation) brings in `rpicam-apps-hailo-postprocess`, which depends on `hailo-models` (`apt-cache depends hailo-h10-all`, `apt-cache rdepends --installed hailo-models`). The Raspberry Pi documentation does not mention the package.
+You do not need to install `hailo-models` separately. `sudo apt install hailo-h10-all` from the [root README](../README.md#23-hailo-software-installation) brings in `rpicam-apps-hailo-postprocess`, which depends on `hailo-models` (`apt-cache depends hailo-h10-all`, `apt-cache rdepends --installed hailo-models`). The Raspberry Pi documentation does not mention the package.
 
 Models we ran:
 
@@ -246,7 +246,7 @@ We measure on recorded videos instead of the live camera for two reasons: every 
 
 Videos B and C are installed with hailo-apps, so you can repeat our measurements on them without our recording.
 
-`benchmark_video.py` reads the video frame by frame and gives every model identical frames: one warm-up inference, then for each frame resize to the model input, Hailo inference and evaluation. Threshold 0.5 unless stated otherwise. Pose and segmentation were measured live in the browser stream. CPU load and SoC temperature come from Netdata (`http://wiproraspai:19999`, see [root README 3.6](../README.md#36-monitoring-dashboard-netdata)). There is no ground truth, so detection counts are qualitative. Details in [`code/README.md`](code/README.md).
+`benchmark_video.py` reads the video frame by frame and gives every model identical frames: one warm-up inference, then for each frame resize to the model input, Hailo inference and evaluation. Threshold 0.5 unless stated otherwise. Pose and segmentation were measured live in the browser stream. CPU load and SoC temperature come from Netdata (`http://wiproraspai:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). There is no ground truth, so detection counts are qualitative. Details in [`code/README.md`](code/README.md).
 
 ### 3.2 Results
 
@@ -330,7 +330,7 @@ No model wins everywhere. `yolov11m` finds the wall clock that `yolov8m` misses,
 
 ## 4. Troubleshooting for chapters 1 and 2
 
-Entries are numbered per area: `T-S-xx` setup ([root README](../README.md#6-troubleshooting)), `T-OD-xx` object detection, `T-STT-xx` speech-to-text, `T-CA-xx` conversational AI. Reference for the documentation demos: [Raspberry Pi: AI software](https://www.raspberrypi.com/documentation/computers/ai.html), accessed 12.10.2026. Reference for hailo-apps: release 26.10.0 and its documentation, 22.10.2026.
+Entries are numbered per area: `T-S-xx` setup ([root README](../README.md#5-troubleshooting)), `T-OD-xx` object detection, `T-STT-xx` speech-to-text, `T-CA-xx` conversational AI. Reference for the documentation demos: [Raspberry Pi: AI software](https://www.raspberrypi.com/documentation/computers/ai.html), accessed 12.10.2026. Reference for hailo-apps: release 26.10.0 and its documentation, 22.10.2026.
 
 | ID | Symptom | Path | Status |
 |---|---|---|---|
@@ -407,7 +407,7 @@ Entries are numbered per area: `T-S-xx` setup ([root README](../README.md#6-trou
 **Symptom:** `rpicam-vid -n -t 2000 --codec mjpeg --segment 1 --post-process-file /usr/share/rpi-camera-assets/hailo_yolov8_inference.json` (at 1920×1080 and 1280×720) froze the Pi completely: SSH and ping lost, restart needed. This happened in 2 of 2 attempts.
 **Cause:** unknown. The power supply was detected with 5000 mA and `vcgencmd get_throttled` showed `0x0`, so undervoltage is unlikely.
 **Fix:** none. Do not combine `rpicam-vid` with a Hailo stage. For live video use the [browser stream](#own-extension-browser-stream-and-benchmark).
-**Next step:** the system log is now persistent ([root README 3.7](../README.md#37-persistent-system-log-deviation-from-the-default)). After the next freeze, read it with `journalctl -b -1 -k`.
+**Next step:** the system log is now persistent ([root README 2.7](../README.md#27-persistent-system-log-deviation-from-the-default)). After the next freeze, read it with `journalctl -b -1 -k`.
 **Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, 12.10.2026.
 
 ### T-OD-09 Pose demo draws no skeletons

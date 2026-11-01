@@ -1,0 +1,535 @@
+{
+  "name": "local-custom-dashboard",
+  "respectNodesScope": true,
+  "cards": {
+    "4bf436b7-2cde-4c30-92bb-f18d010f9ce1": {
+      "id": "4bf436b7-2cde-4c30-92bb-f18d010f9ce1",
+      "type": "chart",
+      "hideTitle": false,
+      "hideName": false,
+      "hideUnits": false,
+      "customTitle": "",
+      "contextScope": [
+        "system.hw.sensor.temperature.alarm"
+      ],
+      "nodesScope": [],
+      "nodeFilters": {},
+      "spreadGroupId": null,
+      "spreadAxis": null,
+      "spreadLabelKey": null,
+      "spreadKey": null,
+      "aggregationMethod": "avg",
+      "groupBy": [
+        "dimension"
+      ],
+      "groupByLabel": [],
+      "postAggregationMethod": "avg",
+      "postGroupBy": [
+        "selected"
+      ],
+      "postGroupByLabel": [],
+      "groupingMethod": "average",
+      "groupingTime": 0,
+      "chartType": "line",
+      "chartLibrary": "dygraph",
+      "selectedDimensions": [],
+      "selectedLabels": [],
+      "selectedNodes": [],
+      "selectedInstances": [],
+      "sparkline": false,
+      "selectedLegendDimensions": [],
+      "showingInfo": false,
+      "dimensionsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "instancesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "nodesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "groupBySortBy": [],
+      "labelsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "dimensionsSort": "default",
+      "nodesExpanded": {},
+      "groupByExpanded": {},
+      "labelsExpanded": {},
+      "expanded": false,
+      "expandedHeight": 300,
+      "gaugeThresholds": null,
+      "overlays": {},
+      "title": null,
+      "description": null,
+      "showPostAggregations": false,
+      "desiredUnits": [
+        "auto"
+      ],
+      "valueRange": [
+        null,
+        null
+      ],
+      "staticValueRange": null,
+      "enabledYAxis": true,
+      "enabledXAxis": true,
+      "legend": true,
+      "staticFractionDigits": null,
+      "selectedNodeLabelsFilter": [],
+      "points": null
+    },
+    "c7b85cc6-dd56-48ff-90e1-f24d8f0c71a4": {
+      "id": "c7b85cc6-dd56-48ff-90e1-f24d8f0c71a4",
+      "type": "chart",
+      "hideTitle": false,
+      "hideName": false,
+      "hideUnits": false,
+      "customTitle": "",
+      "contextScope": [
+        "system.hw.sensor.temperature.input"
+      ],
+      "nodesScope": [],
+      "nodeFilters": {},
+      "spreadGroupId": null,
+      "spreadAxis": null,
+      "spreadLabelKey": null,
+      "spreadKey": null,
+      "aggregationMethod": "avg",
+      "groupBy": [
+        "dimension"
+      ],
+      "groupByLabel": [],
+      "postAggregationMethod": "avg",
+      "postGroupBy": [
+        "selected"
+      ],
+      "postGroupByLabel": [],
+      "groupingMethod": "average",
+      "groupingTime": 0,
+      "chartType": "line",
+      "chartLibrary": "dygraph",
+      "selectedDimensions": [],
+      "selectedLabels": [],
+      "selectedNodes": [],
+      "selectedInstances": [],
+      "sparkline": false,
+      "selectedLegendDimensions": [],
+      "showingInfo": false,
+      "dimensionsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "instancesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "nodesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "groupBySortBy": [],
+      "labelsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "dimensionsSort": "default",
+      "nodesExpanded": {},
+      "groupByExpanded": {},
+      "labelsExpanded": {},
+      "expanded": false,
+      "expandedHeight": 300,
+      "gaugeThresholds": null,
+      "overlays": {},
+      "title": null,
+      "description": null,
+      "showPostAggregations": false,
+      "desiredUnits": [
+        "auto"
+      ],
+      "valueRange": [
+        null,
+        null
+      ],
+      "staticValueRange": null,
+      "enabledYAxis": true,
+      "enabledXAxis": true,
+      "legend": true,
+      "staticFractionDigits": null,
+      "selectedNodeLabelsFilter": [],
+      "points": null
+    },
+    "ce417275-5788-42ca-8f33-a7e653e6a46c": {
+      "id": "ce417275-5788-42ca-8f33-a7e653e6a46c",
+      "type": "chart",
+      "hideTitle": false,
+      "hideName": false,
+      "hideUnits": false,
+      "customTitle": "",
+      "contextScope": [
+        "system.hw.sensor.temperature.histogram"
+      ],
+      "nodesScope": [],
+      "nodeFilters": {},
+      "spreadGroupId": null,
+      "spreadAxis": null,
+      "spreadLabelKey": null,
+      "spreadKey": null,
+      "aggregationMethod": "avg",
+      "groupBy": [
+        "dimension"
+      ],
+      "groupByLabel": [],
+      "postAggregationMethod": "avg",
+      "postGroupBy": [
+        "selected"
+      ],
+      "postGroupByLabel": [],
+      "groupingMethod": "average",
+      "groupingTime": 0,
+      "chartType": "heatmap",
+      "chartLibrary": "dygraph",
+      "selectedDimensions": [],
+      "selectedLabels": [],
+      "selectedNodes": [],
+      "selectedInstances": [],
+      "sparkline": false,
+      "selectedLegendDimensions": [],
+      "showingInfo": false,
+      "dimensionsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "instancesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "nodesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "groupBySortBy": [],
+      "labelsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "dimensionsSort": "default",
+      "nodesExpanded": {},
+      "groupByExpanded": {},
+      "labelsExpanded": {},
+      "expanded": false,
+      "expandedHeight": 300,
+      "gaugeThresholds": null,
+      "overlays": {},
+      "title": null,
+      "description": null,
+      "showPostAggregations": false,
+      "desiredUnits": [
+        "auto"
+      ],
+      "valueRange": [
+        null,
+        null
+      ],
+      "staticValueRange": null,
+      "enabledYAxis": true,
+      "enabledXAxis": true,
+      "legend": true,
+      "staticFractionDigits": null,
+      "selectedNodeLabelsFilter": [],
+      "points": null
+    },
+    "1c6d0886-2bb8-4940-aef7-425ec027c1c9": {
+      "id": "1c6d0886-2bb8-4940-aef7-425ec027c1c9",
+      "type": "chart",
+      "hideTitle": false,
+      "hideName": false,
+      "hideUnits": false,
+      "customTitle": "",
+      "contextScope": [
+        "system.ram"
+      ],
+      "nodesScope": [],
+      "nodeFilters": {},
+      "spreadGroupId": null,
+      "spreadAxis": null,
+      "spreadLabelKey": null,
+      "spreadKey": null,
+      "aggregationMethod": "avg",
+      "groupBy": [
+        "dimension"
+      ],
+      "groupByLabel": [],
+      "postAggregationMethod": "avg",
+      "postGroupBy": [
+        "selected"
+      ],
+      "postGroupByLabel": [],
+      "groupingMethod": "average",
+      "groupingTime": 0,
+      "chartType": "stacked",
+      "chartLibrary": "dygraph",
+      "selectedDimensions": [],
+      "selectedLabels": [],
+      "selectedNodes": [],
+      "selectedInstances": [],
+      "sparkline": false,
+      "selectedLegendDimensions": [],
+      "showingInfo": false,
+      "dimensionsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "instancesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "nodesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "groupBySortBy": [],
+      "labelsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "dimensionsSort": "default",
+      "nodesExpanded": {},
+      "groupByExpanded": {},
+      "labelsExpanded": {},
+      "expanded": false,
+      "expandedHeight": 300,
+      "gaugeThresholds": null,
+      "overlays": {},
+      "title": null,
+      "description": null,
+      "showPostAggregations": false,
+      "desiredUnits": [
+        "auto"
+      ],
+      "valueRange": [
+        null,
+        null
+      ],
+      "staticValueRange": null,
+      "enabledYAxis": true,
+      "enabledXAxis": true,
+      "legend": true,
+      "staticFractionDigits": null,
+      "selectedNodeLabelsFilter": [],
+      "points": null
+    },
+    "94dfdcf8-621d-42e5-93e7-0887c6b7bb24": {
+      "id": "94dfdcf8-621d-42e5-93e7-0887c6b7bb24",
+      "type": "chart",
+      "hideTitle": false,
+      "hideName": false,
+      "hideUnits": false,
+      "customTitle": "",
+      "contextScope": [
+        "system.cpu"
+      ],
+      "nodesScope": [],
+      "nodeFilters": {},
+      "spreadGroupId": null,
+      "spreadAxis": null,
+      "spreadLabelKey": null,
+      "spreadKey": null,
+      "aggregationMethod": "avg",
+      "groupBy": [
+        "dimension"
+      ],
+      "groupByLabel": [],
+      "postAggregationMethod": "avg",
+      "postGroupBy": [
+        "selected"
+      ],
+      "postGroupByLabel": [],
+      "groupingMethod": "average",
+      "groupingTime": 0,
+      "chartType": "stacked",
+      "chartLibrary": "dygraph",
+      "selectedDimensions": [],
+      "selectedLabels": [],
+      "selectedNodes": [],
+      "selectedInstances": [],
+      "sparkline": false,
+      "selectedLegendDimensions": [],
+      "showingInfo": false,
+      "dimensionsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "instancesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "nodesSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "groupBySortBy": [],
+      "labelsSortBy": [
+        {
+          "id": "contribution",
+          "desc": true
+        }
+      ],
+      "dimensionsSort": "default",
+      "nodesExpanded": {},
+      "groupByExpanded": {},
+      "labelsExpanded": {},
+      "expanded": false,
+      "expandedHeight": 300,
+      "gaugeThresholds": null,
+      "overlays": {},
+      "title": null,
+      "description": null,
+      "showPostAggregations": false,
+      "desiredUnits": [
+        "auto"
+      ],
+      "valueRange": [
+        0,
+        100
+      ],
+      "staticValueRange": null,
+      "enabledYAxis": true,
+      "enabledXAxis": true,
+      "legend": true,
+      "staticFractionDigits": null,
+      "selectedNodeLabelsFilter": [],
+      "points": null
+    },
+    "49c592af-97f5-44aa-b547-ca0c82a75bc4": {
+      "id": "49c592af-97f5-44aa-b547-ca0c82a75bc4",
+      "type": "text",
+      "text": "RAM and CPU Usage",
+      "textType": "title",
+      "textAlign": "left"
+    },
+    "91b38991-a64b-4136-8144-951e3a55a0a9": {
+      "id": "91b38991-a64b-4136-8144-951e3a55a0a9",
+      "type": "text",
+      "text": "Temperature",
+      "textType": "title",
+      "textAlign": "left"
+    }
+  },
+  "layout": {
+    "A": [
+      {
+        "id": "91b38991-a64b-4136-8144-951e3a55a0a9",
+        "left": 0,
+        "top": 0,
+        "width": 12,
+        "height": 2,
+        "minWidth": 1,
+        "minHeight": 0.5
+      },
+      {
+        "id": "c7b85cc6-dd56-48ff-90e1-f24d8f0c71a4",
+        "left": 0,
+        "top": 2,
+        "width": 6,
+        "height": 7,
+        "minWidth": 1,
+        "minHeight": 1
+      },
+      {
+        "id": "ce417275-5788-42ca-8f33-a7e653e6a46c",
+        "left": 6,
+        "top": 2,
+        "width": 6,
+        "height": 7,
+        "minWidth": 1,
+        "minHeight": 1
+      },
+      {
+        "id": "4bf436b7-2cde-4c30-92bb-f18d010f9ce1",
+        "left": 6,
+        "top": 9,
+        "width": 6,
+        "height": 6,
+        "minWidth": 1,
+        "minHeight": 1
+      },
+      {
+        "id": "49c592af-97f5-44aa-b547-ca0c82a75bc4",
+        "left": 0,
+        "top": 15,
+        "width": 12,
+        "height": 2,
+        "minWidth": 1,
+        "minHeight": 0.5
+      },
+      {
+        "id": "1c6d0886-2bb8-4940-aef7-425ec027c1c9",
+        "left": 0,
+        "top": 17,
+        "width": 6,
+        "height": 9,
+        "minWidth": 1,
+        "minHeight": 1
+      },
+      {
+        "id": "94dfdcf8-621d-42e5-93e7-0887c6b7bb24",
+        "left": 6,
+        "top": 17,
+        "width": 6,
+        "height": 9,
+        "minWidth": 1,
+        "minHeight": 1
+      }
+    ]
+  },
+  "containerIds": [
+    "A"
+  ],
+  "containers": {
+    "A": {
+      "name": "A"
+    }
+  }
+}

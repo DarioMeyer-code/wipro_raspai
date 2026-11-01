@@ -6,7 +6,7 @@ Fully offline text chat with a language model running on the Hailo-10H. You send
 
 Typical uses are a classroom demo of edge inference or a privacy-sensitive assistant for short interactions. No extra hardware beyond the Pi 5 and the AI HAT+ 2 is needed, and the capability is used entirely over the network (Tailscale).
 
-Prerequisite: the general setup from the [root README](../README.md#3-setup) is complete and `hailortcli fw-control identify` reports `HAILO10H`.
+Prerequisite: the general setup from the [root README](../README.md#2-setup) is complete and `hailortcli fw-control identify` reports `HAILO10H`.
 
 | Folder / file | Purpose |
 |---|---|
@@ -34,7 +34,7 @@ Prerequisite: the general setup from the [root README](../README.md#3-setup) is 
 | [hailo-apps](https://github.com/hailo-ai/hailo-apps) | Official Hailo applications, among them LLM examples. Not used for this capability (**TODO:** check whether they add anything beyond hailo-ollama) |
 | [Hailo Community](https://community.hailo.ai) | Thread on the Open WebUI incompatibility, see [T-CA-01](#t-ca-01-open-webui-server-connection-error-on-every-chat-message) |
 
-We follow the Raspberry Pi tutorial, because it is the documented path for the AI HAT+ 2 and uses the same 5.1.1 stack we stay on ([root README 3.3](../README.md#33-hailo-software-installation)).
+We follow the Raspberry Pi tutorial, because it is the documented path for the AI HAT+ 2 and uses the same 5.1.1 stack we stay on ([root README 2.3](../README.md#23-hailo-software-installation)).
 
 ### 1.2 Supported models
 
@@ -133,7 +133,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | LLMs need attention, a KV-cache and two network groups; the DFC accepts only ONNX/TFLite in float32. Two candidate paths: the standard DFC flow, or the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | DistilGPT2 (`64.tflite`), because it ships with a fixed input length |
 | [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array) |
-| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached. The community pipeline needs DFC/HailoRT 5.3.0, we stay on 5.1.1 ([root README 3.3](../README.md#33-hailo-software-installation)) |
+| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached. The community pipeline needs DFC/HailoRT 5.3.0, we stay on 5.1.1 ([root README 2.3](../README.md#23-hailo-software-installation)) |
 
 ---
 
@@ -142,7 +142,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 ### 3.1 Method and test setup
 
 - **Done:** one request via `curl` against the REST API (section 1.3), model `deepseek_r1_distill_qwen:1.5b`, translation prompt, no concurrent load. Tokens per second = generated tokens ÷ end-to-end time of the reply.
-- **Planned:** the same prompt set for all five catalogue models; system values per test phase from the Netdata API (`http://wiproraspai:19999`, CPU, clock, temperature, RAM, see [root README 3.6](../README.md#36-monitoring-dashboard-netdata)). **TODO:** define the prompt set and the script.
+- **Planned:** the same prompt set for all five catalogue models; system values per test phase from the Netdata API (`http://wiproraspai:19999`, CPU, clock, temperature, RAM, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). **TODO:** define the prompt set and the script.
 - Results are qualitative and are not compared with other capabilities.
 
 ### 3.2 Results

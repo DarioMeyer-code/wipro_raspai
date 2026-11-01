@@ -1,86 +1,45 @@
 # Edge AI on Raspberry Pi 5 with AI HAT+ 2 – Technical Guide
 
 Technical guide of the WIPRO project *Edge AI auf Raspberry Pi 5 mit AI HAT+: Evaluation, Modellintegration und Praxisleitfaden* (HSLU, autumn semester 2026).
-Project team: Dario Meyer, Fabio Roos · Supervisor and client: Silvan Wegmann, HSLU IoT Systems and Software Lab.
+Project team: Dario Meyer, Fabio Roos · Supervisor and client: Silvan Wegmann.
 
-> **Scope of this guide:** it explains *how to do it and what came out of it*. *Why* we decided the way we did belongs in the project report. If a decision is needed to make a step understandable, one sentence is enough.
+> **Scope of this guide:** it explains *how to do it why we did what we did and what came out of it*.
 
 This README covers everything general: platform, setup, remote access, monitoring and cross-cutting troubleshooting. Each capability has its own folder with its own README, which follows the same structure every time.
 
 ## Repository structure
 
-```
-.
-├── README.md                  ← this file: platform, setup, remote access, monitoring, troubleshooting
-├── setup/                     ← scripts and config files referenced in this README
-├── setup_dataflow_compiler_external_models/  ← DFC setup for compiling own models to .hef
-├── conversational-ai/         ← capability: local chat LLM (hailo-ollama, Open WebUI)
-├── speech-to-text/            ← capability: speech recognition
-└── object-detection/          ← capability: object detection on camera video
-```
-
-| Capability | Use case | Status | Folder |
+| Part | Use case | Status | Folder |
 |---|---|---|---|
+| Initial setup | Raspberry Pi 5 with AI HAT+ 2 ready for all capabilities: OS, Hailo software, remote access, monitoring | Running and verified (`hailortcli fw-control identify`); open: assembly notes, Tailscale and VNC details, Netdata versions | [Chapter 2](#2-setup), scripts in [setup/](setup/) |
+| Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection) and DistilGPT2 (conversational AI) | [setup_dataflow_compiler_external_models/](setup_dataflow_compiler_external_models/README.md) |
 | Conversational AI | Offline text chat with a local LLM via REST API or browser UI | Official model running, measurements partial | [conversational-ai/](conversational-ai/README.md) |
 | Speech-to-Text | Offline transcription of speech from a USB microphone | Not started | [speech-to-text/](speech-to-text/README.md) |
 | Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done, external model open | [object-detection/](object-detection/README.md) |
 
-### Conventions
-
-- Language: English. Address the reader directly ("Install the package", "Check the output").
-- Link to official documentation instead of copying it. Describe only what is missing there or what differs on our setup.
-- Every procedure ends with a **Tested with** line (kernel, HailoRT, date).
-- Every capability README uses the same chapters, see [4. Working method per capability](#4-working-method-per-capability).
-- Code changes are committed together with the README section that describes them.
-
 ---
 
-## 1. Tested versions
+## 1. Platform: hardware, software and versions
 
-Reference setup that all procedures in this repository were tested with. Update this table when a component changes.
+This chapter is the reference setup that all procedures in this repository were tested with. It lists the hardware, the software stack on the Raspberry Pi and the host we use to compile external models. Update the tables when a component changes.
 
-| Component | Version / model | Last verified |
-|---|---|---|
-| Single-board computer | Raspberry Pi 5 | 11.10.2026 |
-| AI accelerator | Raspberry Pi AI HAT+ 2 (Hailo-10H), PCIe `0001:01:00.0` | 11.10.2026 |
-| Operating system | Raspberry Pi OS based on Debian 13 (trixie) | 11.10.2026 |
-| Kernel | `6.18.50+rpt-rpi-2712` | 11.10.2026 |
-| Hailo packages | `hailo-h10-all` 5.1.1 (HailoRT, PCIe driver, firmware 5.1.1), `hailo-tappas-core` 5.1.0, `hailo-models` 1.0.0-2 | 12.10.2026 |
-| Hailo Gen-AI Model Zoo | `hailo-gen-ai-model-zoo` 5.1.1 | 11.10.2026 |
-| Camera software | `rpicam-apps` 1.13.0-1 incl. `rpicam-apps-hailo-postprocess`, `python3-picamera2` 0.3.37 | 13.10.2026 |
-| Python / OpenCV / NumPy | 3.13.5 / 4.10.0 / 2.2.4 (system packages) | 13.10.2026 |
-| Camera | Raspberry Pi Camera Module 3 (IMX708) | 11.10.2026 |
-| Microphone / speaker | Jabra SPEAK 510 (USB) | 11.10.2026 |
-| Cooling | Raspberry Pi Active Cooler | |
-| Host name | `wiproraspai` (user `wiprouser`) | |
+Check the current state on the Pi with [`setup/check_platform.sh`](setup/check_platform.sh). It prints kernel, Hailo, camera, audio, temperature and disk, so you can countercheck the versions below.
 
-Check the current state on the Pi:
+### 1.1 Hardware components
 
-```bash
-uname -r
-hailortcli fw-control identify
-dpkg -l | grep -Ei "hailo|rpicam-apps"
-```
+| Component | Model / identifier | Role | Last verified |
+|---|---|---|---|
+| Single-board computer | Raspberry Pi 5, host name `wiproraspai` (user `wiprouser`) | Host computer: OS, CPU pre/post-processing, web servers | 11.10.2026 |
+| AI accelerator | Raspberry Pi AI HAT+ 2 with Hailo-10H, PCIe `0001:01:00.0` | Neural network accelerator. Has its own on-board RAM and can therefore also run LLMs and VLMs | 11.10.2026 |
+| Cooling | Raspberry Pi Active Cooler | Keeps the SoC below throttling temperature under load | – |
+| Camera | Raspberry Pi Camera Module 3 (IMX708) | Video input for object detection (autofocus) | 11.10.2026 |
+| Microphone / speaker | Jabra SPEAK 510 (USB) | Audio input/output for speech-to-text; detected without a driver | 11.10.2026 |
 
-Or run [`setup/check_platform.sh`](setup/check_platform.sh), which prints all of the above in one go.
+> The AI HAT+ 2 uses the **Hailo-10H**. Models compiled for the Hailo-8/8L (AI HAT+, AI Kit) do not run on it.
 
-## 2. Platform overview
+### 1.2 Software stack on the Raspberry Pi
 
-### 2.1 Hardware components
-
-| Component | Role |
-|---|---|
-| Raspberry Pi 5 | Host computer: OS, CPU pre/post-processing, web servers |
-| AI HAT+ 2 with Hailo-10H | Neural network accelerator, connected via PCIe. Has its own on-board RAM and can therefore also run LLMs and VLMs |
-| Active Cooler | Keeps the SoC below throttling temperature under load |
-| Camera Module 3 | Video input for object detection (autofocus) |
-| Jabra SPEAK 510 (USB) | Audio input/output for speech-to-text; detected without a driver |
-
-> **Important:** the AI HAT+ 2 (Hailo-10H) is **not** the same as the older AI HAT+ / AI Kit with Hailo-8 or Hailo-8L. Models compiled for Hailo-8/8L (`.hef`) do **not** run on the Hailo-10H, and guides written for those boards often do not apply. See [T-OD-03](object-detection/README.md#t-od-03-yolox-and-yolov5-personface-demos-run-without-detections) in object detection.
-
-**TODO:** photo or diagram of the assembled system.
-
-### 2.2 Software stack
+Layer overview, from bottom (OS) to top (applications):
 
 ```
  Applications      hailo-ollama · Open WebUI (Docker) · rpicam-apps · Picamera2 scripts
@@ -91,7 +50,38 @@ Or run [`setup/check_platform.sh`](setup/check_platform.sh), which prints all of
  OS                Raspberry Pi OS (Debian 13 trixie), kernel 6.18.50+rpt-rpi-2712
 ```
 
-### 2.3 Official documentation
+Versions per layer:
+
+| Layer | Component | Version | Last verified |
+|---|---|---|---|
+| OS | Raspberry Pi OS | based on Debian 13 (trixie) | 11.10.2026 |
+| OS | Kernel | `6.18.50+rpt-rpi-2712` | 11.10.2026 |
+| Driver / firmware / runtime | `hailo-h10-all` (HailoRT, PCIe driver `hailo1x_pci`, firmware) | 5.1.1 | 12.10.2026 |
+| Runtime | `hailo-tappas-core` | 5.1.0 | 12.10.2026 |
+| Models | `hailo-models` (pre-compiled vision HEFs) | 1.0.0-2 | 12.10.2026 |
+| Models | `hailo-gen-ai-model-zoo` (LLM/VLM/Whisper HEFs, incl. `hailo-ollama`) | 5.1.1 | 11.10.2026 |
+| Applications | `rpicam-apps` incl. `rpicam-apps-hailo-postprocess` | 1.13.0-1 | 13.10.2026 |
+| Applications | `python3-picamera2` | 0.3.37 | 13.10.2026 |
+| Applications | Open WebUI (Docker, `main` image) | v0.11.4 | September 2026 |
+| Python | Python / OpenCV / NumPy (system packages) | 3.13.5 / 4.10.0 / 2.2.4 | 13.10.2026 |
+| Python | FastAPI / uvicorn (object detection browser stream) | 0.143.0 / 0.54.0 | 13.–30.10.2026 |
+
+**Version decision:** we stay on Hailo 5.1.1 and do not run `apt full-upgrade`. The reasons are in [2.3 Hailo software installation](#23-hailo-software-installation).
+
+### 1.3 Development host for model compilation
+
+External models are compiled to `.hef` on an x86 PC with the Hailo Dataflow Compiler (DFC), not on the Pi. Full details and the Dockerfile are in [setup_dataflow_compiler_external_models](setup_dataflow_compiler_external_models/README.md#3-our-setup-versions).
+
+| Component | Version / model |
+|---|---|
+| Host OS | Garuda Linux (Arch-based), kernel `6.19.11-zen1-1-zen` |
+| CPU / RAM | Intel Core i7-4790 (x86_64) / 31 GB |
+| GPU / driver | NVIDIA GeForce GTX 1070 (Pascal, 8 GB) / 580.142 |
+| Container image | `hailo-dfc:5.1.0`, based on `nvidia/cuda:12.5.1-devel-ubuntu24.04` |
+| Inside the container | Ubuntu 24.04, Python 3.12, CUDA 12.5.1, cuDNN 9.10.2.21 |
+| Hailo Dataflow Compiler | 5.1.0 (`py312` wheel), matches HailoRT 5.1.1 on the Pi |
+
+### 1.4 Official documentation
 
 | Source | What it covers |
 |---|---|
@@ -108,23 +98,21 @@ The full source list is in [References](#references).
 
 ---
 
-## 3. Setup
+## 2. Setup
 
-### 3.1 Hardware assembly
+### 2.1 Hardware assembly
 
 Follow the [AI HAT+ documentation](https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html): Active Cooler first, then the AI HAT+ 2 with the GPIO stacking header and the PCIe ribbon cable, then the camera ribbon cable.
 
-**TODO:** deviations or pitfalls during assembly, if any; photos of the critical steps. Use a 5 A power supply (the Pi reported 5000 mA, `vcgencmd get_throttled` → `throttled=0x0` under load).
-
-### 3.2 Operating system
+### 2.2 Operating system
 
 Flash Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) with Raspberry Pi Imager, then update once as described in the official docs.
 
-> **Do not run `sudo apt full-upgrade` without coordinating with the team.** A kernel update requires the Hailo PCIe driver to be rebuilt via DKMS and needs matching kernel headers. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
+> **We recommend running `sudo apt full-upgrade`. with caution** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel, which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
 
-Optional (not applied yet): pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
+Optional: pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
 
-### 3.3 Hailo software installation
+### 2.3 Hailo software installation
 
 Follow [AI software → Dependencies](https://www.raspberrypi.com/documentation/computers/ai.html#dependencies). Deviation for the AI HAT+ 2: install **`hailo-h10-all`**, not `hailo-all`; the latter is meant for Hailo-8/8L.
 
@@ -156,7 +144,7 @@ Consequences:
 
 **Tested with:** Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, `hailo-h10-all` 5.1.1, `apt policy` checked 29.10.2026.
 
-### 3.4 Verification
+### 2.4 Verification
 
 ```bash
 hailortcli fw-control identify
@@ -183,7 +171,7 @@ Harmless message: `Cannot create log file hailort.log` means the current directo
 
 **Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 11.10.2026.
 
-### 3.5 Remote access
+### 2.5 Remote access
 
 All procedures in this guide are carried out from a client computer over SSH. Tailscale provides the network path, and SSH provides the terminal.
 
@@ -192,21 +180,15 @@ All procedures in this guide are carried out from a client computer over SSH. Ta
 | Tailscale | Encrypted private network (WireGuard mesh VPN) between Pi and clients | Required |
 | SSH | Terminal access; all commands are run this way | Required |
 | VS Code Remote-SSH | Read and edit scripts on the Pi from the laptop | Recommended |
-| Browser stream (own script) | Live camera video with detections | See [object-detection](object-detection/README.md) |
-| VNC (WayVNC server, TigerVNC Viewer) | Graphical desktop of the Pi | Optional, not for live video |
-| Raspberry Pi Connect | Browser shell and screen sharing via relay | Not used (screen sharing needs Wayland; free account for one person only) |
+| VNC (WayVNC server, TigerVNC Viewer) | Graphical desktop of the Pi | Optional if you prevere a Ui|
 
-> **Recommendation:** use SSH over Tailscale. Tailscale makes every service on the Pi reachable from any network, for example Open WebUI on port 8080, hailo-ollama on port 8000 and Netdata on port 19999.
+> **Recommendation:** use SSH over Tailscale. Tailscale provides a VPN to the Pi and makes every service on the Pi reachable from any network. For example Open WebUI on port 8080, hailo-ollama on port 8000 and Netdata on port 19999.
 
 #### Tailscale
 
-Install Tailscale on the Pi ([Linux](https://tailscale.com/docs/install/linux)) and on the clients ([macOS](https://tailscale.com/docs/install/mac), [Windows](https://tailscale.com/docs/install/windows)). Sign all devices in to the same tailnet. Differences from the official instructions:
+Install Tailscale on the Pi ([Linux](https://tailscale.com/docs/install/linux)) and on the clients ([macOS](https://tailscale.com/docs/install/mac), [Windows](https://tailscale.com/docs/install/windows)). Sign all devices in to the same tailnet. Addition from the official instructions:
 
-- **Key expiry:** disable it for the Pi in the admin console. Otherwise the headless Pi drops out of the tailnet after 180 days.
 - **Host name:** with MagicDNS the Pi is reachable as `wiproraspai`. This name is used instead of an IP address throughout this guide.
-- **Further users:** invite them to the tailnet, or share only the Pi (machine sharing). The free plan limits the number of users ([pricing](https://tailscale.com/pricing)).
-
-**TODO:** name the account that owns the tailnet, confirm key expiry is disabled, decide how the supervisor gets access.
 
 #### SSH
 
@@ -219,14 +201,9 @@ ssh-copy-id wiprouser@wiproraspai      # once per client, enables key-based logi
 
 #### VS Code Remote-SSH
 
-Use this to read and edit code on the Pi without a monitor or VNC.
+Use this to easely read and edit code within VS Code. If you prefere the Shell feel free to stick to the SSH-Terminal.
 
-1. Install the extension **Remote - SSH** (Microsoft).
-2. `Cmd+Shift+P` → *Remote-SSH: Connect to Host…* → `wiprouser@wiproraspai`.
-3. Choose `~/.ssh/config` as the configuration file and *Linux* as the platform.
-4. *File → Open Folder* → for example `/home/wiprouser/Documents/Capabilities/Object_Detection`.
-
-On the first connection, VS Code installs its server in `~/.vscode-server` on the Pi.
+[VS Code Remote-SSH Installation](https://code.visualstudio.com/docs/remote/ssh)
 
 #### VNC with TigerVNC (optional)
 
@@ -234,27 +211,38 @@ Skip this if you work in the terminal only. Install TigerVNC Viewer on the clien
 
 > VNC is not suitable for live camera video: preview windows from rpicam-apps and the Picamera2 examples stutter heavily, and TigerVNC froze once. Use the browser stream from [object-detection](object-detection/README.md) instead.
 
-**TODO:** confirm the image is the desktop variant and check headless VNC without a monitor attached.
+**Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1 version, TigerVNC Viewer 1.16.2 version.
 
-**Tested with:** Raspberry Pi OS trixie, Tailscale **TODO** version, TigerVNC Viewer **TODO** version, macOS **TODO**, **TODO** date.
-
-### 3.6 Monitoring dashboard (Netdata)
+### 2.6 Monitoring dashboard (Netdata)
 
 We run the Netdata Agent standalone without Netdata Cloud ([Single agents without Cloud](https://learn.netdata.cloud/docs/netdata-agent#single-agents-without-cloud)). Install it as described in [Install Netdata on Linux](https://learn.netdata.cloud/docs/netdata-agent/installation/linux), **without a claim token**.
 
-- **Access:** `http://wiproraspai:19999` over Tailscale. When asked to sign in, continue anonymously.
-- **Optional restriction to the tailnet:** in `netdata.conf`, section `[web]`, set `allow connections from = localhost 100.*` ([Securing Netdata Agents](https://learn.netdata.cloud/docs/netdata-agent/configuration/securing-agents)).
-- **Production extension:** the same agent can later be connected to Netdata Cloud without reinstalling ([Connect Agent to Cloud](https://learn.netdata.cloud/docs/netdata-cloud/connect-agent)). This adds access without VPN, multiple devices and alerts. The free plan allows 5 nodes.
+| Topic | Details |
+|---|---|
+| Access | `http://wiproraspai:19999` over Tailscale. When asked to sign in, continue anonymously |
+| Custom dashboard | Import [`setup/netData_DashboardCustom.json`](setup/netData_DashboardCustom.json) through the dashboard import in the Netdata web UI. It shows temperature, RAM and CPU on one page and uses only metrics Netdata collects by default |
+| Production extension | The same agent can later be connected to Netdata Cloud without reinstalling ([Connect Agent to Cloud](https://learn.netdata.cloud/docs/netdata-cloud/connect-agent)). This adds access without VPN, multiple devices and alerts. The free plan allows 5 nodes |
 
-Metrics for the capability measurements:
+#### Metrics for the capability measurements
 
-- CPU (total and per core), memory, disk and network I/O, and per-application usage are collected out of the box.
-- **SoC temperature:** **TODO** check whether sensor `cpu_thermal` is shown; otherwise use `vcgencmd measure_temp`.
-- **Accelerator load:** Netdata has no Hailo collector. **TODO** define the measurement method, for example HailoRT CLI tools.
+| Metric | Source in Netdata | Status |
+|---|---|---|
+| CPU (total and per core), memory, disk and network I/O, per-application usage | Collected out of the box | Available |
+| SoC temperature | `sensors` collector, chart `sensors.temperature_cpu_thermal-virtual-0_temp1_input` (kernel sensor `cpu-thermal`, the same as `/sys/class/thermal/thermal_zone0`) | Available. The chart `…rp1_adc…` in the same group is the RP1 I/O chip, not the SoC |
+| Fan speed of the Active Cooler | `sensors.fan_pwmfan-isa-0000_fan1_input` | Available |
+| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | **TODO** define the method, for example `hailortcli monitor` (needs the application started with `HAILO_MONITOR=1`, not tested yet) or FPS / tokens per second measured in the application |
 
-**Tested with:** Netdata **TODO** version (`netdata -v`), **TODO** date.
+The measurements read these values per test phase from the Netdata API instead of the web UI, for example the SoC temperature of the last 60 seconds:
 
-### 3.7 Persistent system log (deviation from the default)
+```bash
+curl -s "http://wiproraspai:19999/api/v1/data?chart=sensors.temperature_cpu_thermal-virtual-0_temp1_input&after=-60&format=json"
+```
+
+List all available chart IDs with `curl -s http://wiproraspai:19999/api/v1/charts`.
+
+**Tested with:** Netdata v2.12.0-375-nightly, Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, 01.11.2026.
+
+### 2.7 Persistent system log (deviation from the default)
 
 Raspberry Pi OS keeps the systemd journal in RAM only (`/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf` → `Storage=volatile`), so all messages are lost after a crash. Because the Pi hung twice during camera tests, we store the journal on the SD card, limited to 200 MB:
 
@@ -274,7 +262,7 @@ Config file: [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro
 
 ---
 
-## 4. Working method per capability
+## 3. Working method per capability
 
 Every capability is worked through along the same two paths: first the models officially supported on the AI HAT+ 2, then a model that is not supported out of the box and that we compile ourselves. Official material comes first; own code only where needed and justified.
 
@@ -299,9 +287,9 @@ Every capability README uses this structure:
 | **5 Implementation effort, limits and conclusion** | Effort, known limits, verdict |
 | **6 References** | Official documentation, repositories, forum threads |
 
-## 5. Recommendations and limitations
+## 4. Recommendations and limitations
 
-### 5.1 Model overview
+### 4.1 Model overview
 
 One row per tested model. Figures stay in the capability README.
 
@@ -316,14 +304,14 @@ One row per tested model. Figures stay in the capability README.
 | yolov8m_pose_h10 | Pose estimation | `hailo-models` (apt) | rpicam demo runs, but shows no skeletons (A8) | [object-detection](object-detection/README.md) |
 | yolov5n_seg_h10 | Segmentation | `hailo-models` (apt) | Runs, needs a desktop window (A5) | [object-detection](object-detection/README.md) |
 
-### 5.2 Known limitations
+### 4.2 Known limitations
 
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
 - Ready-to-use LLMs are limited to about 1–3 B parameters.
 - One process at a time: the camera can only be opened by one process (`Device or resource busy`). Loading a model while another inference is running on the same Hailo device caused a hang in our tests.
 - **TODO:** accelerator sharing between LLM and vision at the same time, thermal behaviour under long load.
 
-## 6. Troubleshooting
+## 5. Troubleshooting
 
 Add an entry as soon as a problem is solved. Use the symptom as the title. Entries are numbered consecutively per area:
 
@@ -413,7 +401,8 @@ hailortcli fw-control identify  # Device Architecture: HAILO10H, Firmware 5.1.1
 | File | Purpose |
 |---|---|
 | [`setup/check_platform.sh`](setup/check_platform.sh) | Read-only overview of kernel, Hailo, camera, audio, temperature and disk |
-| [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro-persistent.conf) | Persistent system journal (section 3.7) |
+| [`setup/netData_DashboardCustom.json`](setup/netData_DashboardCustom.json) | Netdata custom dashboard: temperature, RAM, CPU (section 2.6) |
+| [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro-persistent.conf) | Persistent system journal (section 2.7) |
 | [`conversational-ai/proxy/hailo_ollama_proxy.py`](conversational-ai/proxy/hailo_ollama_proxy.py) | Reverse proxy between Open WebUI and hailo-ollama |
 | [`object-detection/code/`](object-detection/code/README.md) | Browser stream, test video recording, benchmark |
 

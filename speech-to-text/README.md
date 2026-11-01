@@ -1,8 +1,8 @@
 # Speech-to-Text
 
-> **Status: not started.** This README is the skeleton. It contains only what we already know about the platform. Fill in each section following the [working method](../README.md#4-working-method-per-capability) (level 1 → 2a/2b → 3 → 4).
+> **Status: not started.** This README is the skeleton. It contains only what we already know about the platform. Fill in each section following the [working method](../README.md#3-working-method-per-capability) (level 1 → 2a/2b → 3 → 4).
 
-Prerequisite: the general setup from the [root README](../README.md#3-setup) is complete.
+Prerequisite: the general setup from the [root README](../README.md#2-setup) is complete.
 
 ## Use case
 
@@ -29,7 +29,7 @@ Candidates from the research (not yet tested):
 - Whisper models in the [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai) (check `docs/MODELS.rst` for Hailo-10H and version 5.1.1).
 - The Whisper application in [hailo-apps](https://github.com/hailo-ai/hailo-apps) (level 2b). It supports HailoRT 5.1.1 on the Hailo-10H. Coordinate with the team before installing it, because it changes the system.
 
-**TODO:** installation, start, test, deviations from the official instructions. Stay on HailoRT 5.1.1 ([version decision](../README.md#33-hailo-software-installation)).
+**TODO:** installation, start, test, deviations from the official instructions. Stay on HailoRT 5.1.1 ([version decision](../README.md#23-hailo-software-installation)).
 
 ## External model
 
