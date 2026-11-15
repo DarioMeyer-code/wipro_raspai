@@ -1,57 +1,228 @@
 # Speech-to-Text
 
-> **Status: not started.** This README is the skeleton. It contains only what we already know about the platform. Fill in each section following the [working method](../README.md#3-working-method-per-capability) (level 1 → 2a/2b → 3 → 4).
+## 0. Description and overview
 
-Prerequisite: the general setup from the [root README](../README.md#2-setup) is complete.
+Offline transcription of spoken language into text, with the Whisper model running on the Hailo-10H of the AI HAT+ 2. Audio comes from a WAV file or from the USB speakerphone Jabra SPEAK 510; no internet connection is needed for the transcription.
 
-## Use case
+**Use case:** you record a short voice note or dictation (German or English) with the Jabra SPEAK 510 and get the text back on the Pi, for example to file notes from a meeting or a lab session without sending audio to a cloud service. Extra hardware: Jabra SPEAK 510 (USB).
 
-**TODO:** concrete scenario in two or three sentences, with input, output and extra hardware.
+**Status (15.11.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat` on the sample file shipped with it. Open: own recordings with the Jabra, German, the second official app `speech_recognition`, the external model and the measurements.
 
-## Hardware: microphone
+Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
 
-No audio HAT is needed. The USB speakerphone **Jabra SPEAK 510** is detected without a driver (checked 11.10.2026):
+| Path | Status |
+|---|---|
+| Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file `audio.wav`. Own recordings, German and `speech_recognition` (Whisper tiny/base) are not tested yet |
+| Unsupported model (chapter 2) | Not started |
+| Measurements (chapter 3) | Not started; one end-to-end run with the sample file |
+
+### Hardware: microphone
+
+No audio HAT is needed. The Jabra SPEAK 510 is detected without a driver (checked 11.10.2026):
 
 ```bash
 arecord -l                          # Jabra appears as card 2
 cat /proc/asound/card2/stream0      # capture: 16 kHz, mono only
 ```
 
-- Capture is **16 kHz mono only**, which is the input format Whisper-type models expect.
+- Capture is 16 kHz mono only. Whisper expects 16 kHz mono input, so no resampling is needed.
 - Playback with `aplay -D plughw:2,0` plays too fast. Use `pw-play` (PipeWire), which plays at the correct speed.
 
-**TODO:** record a test file and document the command (for example `arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 test.wav`, to be verified).
+---
 
-## Official model
+## 1. Officially supported models (AI HAT+ 2)
 
-Candidates from the research (not yet tested):
+### 1.1 Research
 
-- Whisper models in the [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai) (check `docs/MODELS.rst` for Hailo-10H and version 5.1.1).
-- The Whisper application in [hailo-apps](https://github.com/hailo-ai/hailo-apps) (level 2b). It supports HailoRT 5.1.1 on the Hailo-10H. Coordinate with the team before installing it, because it changes the system.
+| Source | What it offers for this capability |
+|---|---|
+| [Raspberry Pi: AI software](https://www.raspberrypi.com/documentation/computers/ai.html) | Nothing. The page covers vision models and LLMs only (accessed 29.10.2026) |
+| [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/MODELS.rst) | Pre-compiled Whisper models for the Hailo-10H. Version 5.1.x contains Whisper-Base only; Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer (see 1.2) |
+| [hailo-apps](https://github.com/hailo-ai/hailo-apps) | Four applications that use Whisper on the Hailo-10H: `simple_whisper_chat` (transcribes a WAV file), `voice_assistant` (Whisper, LLM and Piper TTS), `v2a_demo` (wake word, Whisper, tool selection, LLM, TTS) and `speech_recognition` (microphone loop with separate encoder and decoder HEFs). The first three use the `Speech2Text` API of HailoRT, the last one the `InferModel` API |
+| [Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO10H/HAILO10H_audio_classification.rst) | No speech-to-text model. The only audio model for the Hailo-10H is `yamnet` (audio event classification, Model Zoo v5.5.0) |
+| [Hailo Community](https://community.hailo.ai) | Reports on transcription quality of Whisper-Base and on Whisper-Small ignoring the language parameter, see [5](#5-implementation-effort-and-conclusion) |
 
-**TODO:** installation, start, test, deviations from the official instructions. Stay on HailoRT 5.1.1 ([version decision](../README.md#23-hailo-software-installation)).
+We start with `simple_whisper_chat`, because it is the smallest official Whisper example (one Python file), needs only `numpy` and the system package `hailo_platform`, and runs the model of the Gen-AI Model Zoo. Hailo tested the `Speech2Text` path with Whisper-Base on "HailoRT 5.1.1 (the Raspberry Pi `apt` packages)" ([`v2a_demo` README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/v2a_demo)), which is the stack we stay on ([root README 2.3](../README.md#23-hailo-software-installation)).
 
-## External model
+### 1.2 Supported models
 
-**TODO:** for example a Hugging Face Whisper variant: conversion to HEF, tools, effort, and where it failed.
+Pre-compiled speech-to-text models for the Hailo-10H. The figures in the first two rows are Hailo's ([MODELS.rst, tags v5.1.0 to v5.4.0](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/MODELS.rst)).
 
-## Measurements
+| Model | Source | Parameters | Runs on HailoRT 5.1.1 | Status on our setup |
+|---|---|---|---|---|
+| Whisper-Base | Gen-AI Model Zoo v5.1.0 / v5.1.1 (`Speech2Text` API) | 74 M | Yes | Runs with `simple_whisper_chat` (1.3) |
+| Whisper-Tiny, Whisper-Small, Whisper-Base (new build) | Gen-AI Model Zoo v5.2.0 and newer | 39 M / 244 M / 74 M | No, marked "> 5.2.0" | Not usable, we stay on 5.1.1 |
+| Whisper base, tiny, tiny.en (encoder and decoder as separate HEFs) | hailo-apps, group `whisper_h8` (`InferModel` API) | 74 M / 39 M / 39 M | Not documented | **TODO:** test with `speech_recognition` |
 
-| Metric | Official model | External model | Conditions |
+Details of the Whisper-Base HEF that hailo-apps downloads for HailoRT 5.1.1 (`hailortcli parse-hef`, `ls -lh`, 15.11.2026):
+
+| Property | Value |
+|---|---|
+| File | `/usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef`, 131 MiB |
+| Compatible with | HAILO15H, HAILO10H |
+| Network group 1 | `base-whisper-encoder-10s`, 8 contexts, input 1×1000×80 (log-mel spectrogram of a 10 s window) |
+| Network group 2 | `base-whisper-decoder-10s-out-seq-64`, 10 contexts, output sequence of 64 tokens |
+| Quantisation | A8W8 (Hailo, MODELS.rst v5.1.1) |
+
+The Gen-AI Model Zoo lists the model size as 155 MB. Our HEF file is 131 MiB; the table does not say which file the 155 MB refer to.
+
+### 1.3 Setup example with one model
+
+Model: Whisper-Base. Official example: [`simple_whisper_chat`](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat) in hailo-apps, installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps). The steps below show how we ran it on the AI HAT+ 2; deviations are listed at the end of this section.
+
+**Step 0: free the Hailo-10H.** Stop hailo-ollama, the object detection stream and other Hailo apps before you start:
+
+```bash
+pgrep -af "hailo-ollama|stream|detect"
+```
+
+Reason: with HailoRT 5.1.1 we use the Hailo-10H from one process at a time. Sharing the device with hailo-ollama is only documented from Gen-AI Model Zoo 5.3.0 on (`HAILO_OLLAMA_VDEVICE_GROUP_ID`, [CHANGELOG](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/CHANGELOG.rst)). We did not test what happens if both run.
+
+**Step 1: check that the Python API is available.** Run from your home directory, otherwise HailoRT warns that it cannot write `hailort.log` ([root README 2.4](../README.md#24-verification)):
+
+```bash
+cd ~
+python3 -c "from hailo_platform.genai import Speech2Text, Speech2TextTask; print('Speech2Text ok')"
+```
+
+Output on our setup: `Speech2Text ok`. The system package of HailoRT 5.1.1 includes the `Speech2Text` Python API, although the Gen-AI Model Zoo table lists only "CPP" as inference API for Whisper-Base (deviation D2).
+
+**Step 2: download Whisper-Base.**
+
+```bash
+cd ~/Documents/Capabilities/hailo-apps && source setup_env.sh
+hailo-download-resources --group whisper_chat --arch hailo10h --dry-run
+hailo-download-resources --group whisper_chat --arch hailo10h
+ls -lh /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef
+hailortcli parse-hef /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef | head -20
+```
+
+The hailo-apps installer does not download this model (deviation D1). For HailoRT 5.1.1, hailo-apps maps to Gen-AI Model Zoo v5.1.0 and builds the URL `https://dev-public.hailo.ai/v5.1.0/blob/Whisper-Base.hef` (`hailo_apps/config/config.yaml` and `hailo_apps/installation/download_resources.py`, commit `c61f843`). `parse-hef` shows the two network groups listed in 1.2.
+
+**Step 3: run the example unchanged with its sample file.** `audio.wav` is shipped with the example (16 kHz, mono, 16 bit, 1.33 s, English):
+
+```bash
+time python -m hailo_apps.python.gen_ai_apps.simple_whisper_chat.simple_whisper_chat
+```
+
+Output on our setup:
+
+```
+✓ Model file found: /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef
+[1/5] Initializing Hailo device...
+✓ Hailo device initialized
+[2/5] Loading Whisper model...
+✓ Model loaded successfully
+[3/5] Loading audio file: .../simple_whisper_chat/audio.wav
+✓ Audio loaded (duration: 1.33s, sample rate: 16000Hz, channels: 1)
+[4/5] Preprocessing audio...
+✓ Audio preprocessed (converted to float32, normalized)
+[5/5] Transcribing audio with Whisper...
+
+✓ Transcription completed (1 segment(s)):
+------------------------------------------------------------
+What is the temperature today?
+------------------------------------------------------------
+
+✓ Example completed successfully
+
+real    0m2.248s
+```
+
+The transcription matches the spoken sentence. `real` includes device initialisation, model loading and transcription.
+
+**Next steps (TODO):**
+
+- Own recording with the Jabra SPEAK 510, then `--audio <file>`. The example reads 16-bit samples and assumes 16 kHz mono without resampling, so record in exactly this format, for example `arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav` (to be verified). Keep the first recordings shorter than 10 s, the window size of the model.
+- German: the example sets `language="en"` in the code and has no option for it. A German test needs an own script with a language parameter (`code/`, **TODO**).
+- `speech_recognition` with Whisper tiny and base (separate encoder and decoder HEFs).
+
+#### Deviations from the official documentation
+
+Reference: [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat), [hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md), [Gen-AI Model Zoo MODELS.rst](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/MODELS.rst).
+
+| # | Docs say | Finding on our setup | Details |
 |---|---|---|---|
-| Real-time factor (processing time / audio length) | | | |
-| Latency until the first text | | | |
-| Word error rate (qualitative or on a small reference set) | | | |
-| CPU load / memory / temperature | | | |
+| D1 | The installer downloads the models of the apps | The default download skips Gen-AI models, so `Whisper-Base.hef` is missing after `install.sh`. Download it with `--group whisper_chat` | Step 2; `download_resources.py` skips sources of type `gen-ai-mz` unless a Gen-AI group is requested |
+| D2 | Gen-AI Model Zoo 5.1.1: inference API of Whisper-Base is "CPP" | The Python API `hailo_platform.genai.Speech2Text` is available in HailoRT 5.1.1 and works | Step 1 and step 3 |
 
-## Limits
+No problems so far, so there are no troubleshooting entries yet.
 
-**TODO**
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1 (`hailo-h10-all` 5.1.1), hailo-apps 26.10.0 (commit `c61f843`), Whisper-Base from Gen-AI Model Zoo v5.1.0, 15.11.2026.
 
-## Verdict
+---
 
-**TODO**
+## 2. Integration of unsupported models
 
-## Code
+Not started. Chapter 2 will live in its own folder `build_hef_fromExternalModel/`, as for the other capabilities.
 
-**TODO:** add own scripts here (for example `code/`) and link them in this README.
+Candidate found so far: the Hailo repository [hailocs/hailo-whisper](https://github.com/hailocs/hailo-whisper) contains export, conversion and evaluation scripts for Whisper tiny/tiny.en and base/base.en on the Hailo-8 and Hailo-10H. It asks for DFC 5.x for the Hailo-10H and was tested on x86 with Ubuntu 22. Whether it works with our DFC 5.1.0 ([setup](../setup_dataflow_compiler_external_models/README.md)) is open.
+
+---
+
+## 3. Measurements
+
+### 3.1 Method and test setup
+
+**TODO.** Planned:
+
+- Real-time factor (processing time ÷ audio length) and time until the text is available, per model.
+- Word error rate on a small reference set of German and English sentences with known text, recorded with the Jabra SPEAK 510.
+- System values per test phase from the Netdata API (`http://wiproraspai:19999`, CPU, clock, temperature, RAM, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)).
+- Results are qualitative and are not compared with other capabilities.
+
+### 3.2 Results
+
+| Metric | Official model (Whisper-Base) | External model | Conditions |
+|---|---|---|---|
+| End-to-end run time | 2.25 s for 1.33 s of audio, incl. device initialisation and model loading | – | `simple_whisper_chat`, sample file `audio.wav`, one run, `time`, 15.11.2026 |
+| Real-time factor (transcription only) | **TODO** | – | |
+| Word error rate | **TODO** | – | |
+| CPU load / memory / temperature | **TODO** | – | Netdata |
+
+---
+
+## 4. Troubleshooting for chapters 1 and 2
+
+No entries yet. Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-troubleshooting)).
+
+---
+
+## 5. Implementation effort and conclusion
+
+**Effort**
+
+- Whisper-Base with `simple_whisper_chat`: low. hailo-apps was already installed for object detection; only the model download (step 2) was missing.
+- **TODO:** own recordings, German, `speech_recognition`, external model, effort in hours.
+
+**Limits (known so far)**
+
+- On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
+- The model processes audio in 10 s windows (MODELS.rst).
+- Reported by other users, not yet checked by us: a user with the same hardware got transcriptions that matched at most about 40 % of what was said, using `voice_assistant` with Whisper-Base ([thread](https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003)). Whisper-Small on HailoRT 5.2.0 often answers in English although `language="de"` is set; Whisper-Base does not show this ([thread](https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32)).
+
+**Conclusion**
+
+**TODO** after the measurements.
+
+---
+
+## 6. References
+
+Accessed between 29.10. and 15.11.2026.
+
+**Official documentation and repositories**
+- Raspberry Pi Ltd.: AI software. https://www.raspberrypi.com/documentation/computers/ai.html
+- Hailo Model Zoo GenAI, MODELS.rst and CHANGELOG. https://github.com/hailo-ai/hailo_model_zoo_genai
+- hailo-apps (commit `c61f843`). https://github.com/hailo-ai/hailo-apps · installation guide: https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md
+  - `simple_whisper_chat`: https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat
+  - `v2a_demo`: https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/v2a_demo
+  - `speech_recognition`: https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/standalone_apps/speech_recognition
+- Hailo Model Zoo, Hailo-10H audio classification. https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO10H/HAILO10H_audio_classification.rst
+- hailocs/hailo-whisper. https://github.com/hailocs/hailo-whisper
+- OpenAI Whisper base (Hugging Face). https://huggingface.co/openai/whisper-base
+
+**Forum threads (Hailo Community)**
+- Speech-to-text does not work well / upgrading to HailoRT 5.2.0 / using Whisper-Small. https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003
+- Automatic Speech Recognition Pipeline with Whisper model. https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32
+- Speech2text_example does not work on HAILO-10H with HailoRT 5.2.0. https://community.hailo.ai/t/speech2text-example-does-not-work-on-hailo-10h-with-hailort-5-2-0/18583
