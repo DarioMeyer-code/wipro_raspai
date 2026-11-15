@@ -68,7 +68,13 @@ The Gen-AI Model Zoo lists the model size as 155 MB. Our HEF file is 131 MiB; th
 
 ### 1.3 Setup example with one model
 
-Model: Whisper-Base. Official example: [`simple_whisper_chat`](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat) in hailo-apps, installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps). The steps below show how we ran it on the AI HAT+ 2; deviations are listed at the end of this section.
+Model: Whisper-Base. Official instructions, in this order:
+
+1. [hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md): installs hailo-apps (done for object detection, see [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps)).
+2. [Gen-AI applications, installation](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/python/gen_ai_apps/README.md#installation): Gen-AI dependencies and model download.
+3. [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat): run the example.
+
+Steps 0 and 1 below are our own checks and are not part of the official instructions. Deviations are listed at the end of this section.
 
 **Step 0: free the Hailo-10H.** Stop hailo-ollama, the object detection stream and other Hailo apps before you start:
 
@@ -97,7 +103,7 @@ ls -lh /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef
 hailortcli parse-hef /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef | head -20
 ```
 
-The hailo-apps installer does not download this model (deviation D1). For HailoRT 5.1.1, hailo-apps maps to Gen-AI Model Zoo v5.1.0 and builds the URL `https://dev-public.hailo.ai/v5.1.0/blob/Whisper-Base.hef` (`hailo_apps/config/config.yaml` and `hailo_apps/installation/download_resources.py`, commit `c61f843`). `parse-hef` shows the two network groups listed in 1.2.
+The Gen-AI applications guide documents this manual download as an option; without it the example downloads the model on its first run. We downloaded it first so that we could inspect the file before running it (automatic download not tested). For HailoRT 5.1.1, hailo-apps maps to Gen-AI Model Zoo v5.1.0 and builds the URL `https://dev-public.hailo.ai/v5.1.0/blob/Whisper-Base.hef` (`hailo_apps/config/config.yaml` and `hailo_apps/installation/download_resources.py`, commit `c61f843`). `parse-hef` shows the two network groups listed in 1.2.
 
 **Step 3: run the example unchanged with its sample file.** `audio.wav` is shipped with the example (16 kHz, mono, 16 bit, 1.33 s, English):
 
@@ -133,7 +139,7 @@ The transcription matches the spoken sentence. `real` includes device initialisa
 
 **Next steps (TODO):**
 
-- Own recording with the Jabra SPEAK 510, then `--audio <file>`. The example reads 16-bit samples and assumes 16 kHz mono without resampling, so record in exactly this format, for example `arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav` (to be verified). Keep the first recordings shorter than 10 s, the window size of the model.
+- Own recording with the Jabra SPEAK 510, then `--audio <file>`. The example reads 16-bit samples and does not resample (D3), so record 16 kHz mono, for example `arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav` (to be verified). Keep the first recordings shorter than 10 s, the window size of the model.
 - German: the example sets `language="en"` in the code and has no option for it. A German test needs an own script with a language parameter (`code/`, **TODO**).
 - `speech_recognition` with Whisper tiny and base (separate encoder and decoder HEFs).
 
@@ -143,8 +149,9 @@ Reference: [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps
 
 | # | Docs say | Finding on our setup | Details |
 |---|---|---|---|
-| D1 | The installer downloads the models of the apps | The default download skips Gen-AI models, so `Whisper-Base.hef` is missing after `install.sh`. Download it with `--group whisper_chat` | Step 2; `download_resources.py` skips sources of type `gen-ai-mz` unless a Gen-AI group is requested |
+| D1 | Install the Gen-AI dependencies with `pip install -e ".[gen-ai]"` before running the Gen-AI applications | Not done. `simple_whisper_chat` needs only NumPy, which the hailo-apps venv already contains. The extra installs packages for the other Gen-AI apps (`piper-tts`, `sounddevice`, `openwakeword`, ...) | Step 3 ran without it |
 | D2 | Gen-AI Model Zoo 5.1.1: inference API of Whisper-Base is "CPP" | The Python API `hailo_platform.genai.Speech2Text` is available in HailoRT 5.1.1 and works | Step 1 and step 3 |
+| D3 | `simple_whisper_chat` README: WAV files with any sample rate, mono or stereo | The script reads the samples as 16-bit values and passes them on without resampling or downmixing (`simple_whisper_chat.py`, commit `c61f843`). **Assumption** (not tested): other sample rates or stereo files give wrong text. Record 16 kHz mono | Next steps above |
 
 No problems so far, so there are no troubleshooting entries yet.
 
