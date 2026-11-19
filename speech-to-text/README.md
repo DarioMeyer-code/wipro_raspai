@@ -6,15 +6,19 @@ Offline transcription of spoken language into text, with the Whisper model runni
 
 **Use case:** you record a short voice note or dictation (German or English) with the Jabra SPEAK 510 and get the text back on the Pi, for example to file notes from a meeting or a lab session without sending audio to a cloud service. Extra hardware: Jabra SPEAK 510 (USB).
 
-**Status (15.11.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat` on the sample file shipped with it. Open: own recordings with the Jabra, German, the second official app `speech_recognition`, the external model and the measurements.
+**Status (19.11.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line, the web UI is not tested yet. Open: web UI, the second official app `speech_recognition`, the external model and the measurements.
 
 Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
 
 | Path | Status |
 |---|---|
-| Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file `audio.wav`. Own recordings, German and `speech_recognition` (Whisper tiny/base) are not tested yet |
+| Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
 | Unsupported model (chapter 2) | Not started |
-| Measurements (chapter 3) | Not started; one end-to-end run with the sample file |
+| Measurements (chapter 3) | Not started; one end-to-end run with the sample file, one English and one German sentence recorded with the Jabra |
+
+| Folder / file | Content |
+|---|---|
+| [`code/`](code/README.md) | Our script `stt_file.py`: language selection, timing, word error rate, web UI |
 
 ### Hardware: microphone
 
@@ -137,10 +141,61 @@ real    0m2.248s
 
 The transcription matches the spoken sentence. `real` includes device initialisation, model loading and transcription.
 
+**Step 4: own recording with the Jabra SPEAK 510.** Check the card number of the Jabra with `arecord -l` (card 2 on our Pi; a USB device can get another number after a reboot). Record 16 kHz mono, because the example passes the samples on without conversion (D3), and stay below 10 s, the window size of the model:
+
+```bash
+mkdir -p ~/Documents/Capabilities/Speech_to_Text && cd ~/Documents/Capabilities/Speech_to_Text
+arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav
+file test_en.wav        # test_en.wav: RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 16000 Hz
+pw-play test_en.wav     # listen to it; aplay plays too fast
+cd ~/Documents/Capabilities/hailo-apps && source setup_env.sh
+python -m hailo_apps.python.gen_ai_apps.simple_whisper_chat.simple_whisper_chat \
+  --audio ~/Documents/Capabilities/Speech_to_Text/test_en.wav
+```
+
+Result on our setup (one English sentence, 19.11.2026):
+
+| | Text |
+|---|---|
+| Spoken | Go. Hello my name is Fabio I'm living here in Rothenburg in |
+| Transcribed | Go. Hello my name is forpio I'm living here in Rottenburg in |
+
+2 of 12 words are wrong (word error rate 17 %), both are proper names. The sentence ends with "in" because the recording stopped after 8 s.
+
+If `arecord` reports `Cannot get card index for 2`, the Jabra is not available under this number ([T-STT-01](#t-stt-01-arecord-cannot-get-card-index-for-2)).
+
+**Step 5: German with our script.** The official example sets `language="en"` in the code and has no option for it. Our script [`code/stt_file.py`](code/README.md) uses the same API calls and adds `--language`, timing and the word error rate against a reference sentence. Setup and web UI: [code/README.md](code/README.md).
+
+```bash
+cd ~/Documents/Capabilities/Speech_to_Text
+arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 9 test_de.wav
+python3 stt_file.py test_de.wav --language de --reference "Hallo, ich heisse Fabio und wohne in Rothenburg."
+```
+
+Output on our setup (19.11.2026):
+
+```
+Model loaded in 1.24 s: /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef
+------------------------------------------------------------
+Hallo, ich heiße Fabio und ich wohne in Rotenburg.
+------------------------------------------------------------
+audio 9.0 s (16000 Hz, 1 ch) · transcription 0.62 s · RTF 0.069 · segments 1 · WER 37.5 %
+```
+
+| | Text |
+|---|---|
+| Reference | Hallo, ich heisse Fabio und wohne in Rothenburg. |
+| Transcribed | Hallo, ich heiße Fabio und ich wohne in Rotenburg. |
+
+The script counts 3 of 8 words as wrong (37.5 %). Only one of them is a clear recognition error:
+
+- "heiße" instead of "heisse": Whisper writes standard German spelling with ß, not Swiss spelling. The script compares the words character by character and counts this as an error.
+- "ich" is inserted. The reference sentence was written before the recording; we did not check whether it was spoken.
+- "Rotenburg" instead of "Rothenburg": a place name, as in the English test.
+
 **Next steps (TODO):**
 
-- Own recording with the Jabra SPEAK 510, then `--audio <file>`. The example reads 16-bit samples and does not resample (D3), so record 16 kHz mono, for example `arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav` (to be verified). Keep the first recordings shorter than 10 s, the window size of the model.
-- German: the example sets `language="en"` in the code and has no option for it. A German test needs an own script with a language parameter (`code/`, **TODO**).
+- Test the web UI of `code/stt_file.py`.
 - `speech_recognition` with Whisper tiny and base (separate encoder and decoder HEFs).
 
 #### Deviations from the official documentation
@@ -183,15 +238,43 @@ Candidate found so far: the Hailo repository [hailocs/hailo-whisper](https://git
 | Metric | Official model (Whisper-Base) | External model | Conditions |
 |---|---|---|---|
 | End-to-end run time | 2.25 s for 1.33 s of audio, incl. device initialisation and model loading | – | `simple_whisper_chat`, sample file `audio.wav`, one run, `time`, 15.11.2026 |
-| Real-time factor (transcription only) | **TODO** | – | |
-| Word error rate | **TODO** | – | |
+| Word error rate, English | 17 % (2 of 12 words, both proper names) | – | `simple_whisper_chat`, one sentence recorded with the Jabra SPEAK 510, 19.11.2026 |
+| Model load time | 1.24 s | – | `code/stt_file.py`, `VDevice` and `Speech2Text`, 19.11.2026 |
+| Real-time factor (transcription only) | 0.069 (9.0 s audio in 0.62 s) | – | `code/stt_file.py`, German, one recording, 19.11.2026 |
+| Word error rate, German | 37.5 % as counted by the script (3 of 8 words); one clear recognition error (place name), see step 5 | – | `code/stt_file.py`, one sentence recorded with the Jabra SPEAK 510, 19.11.2026 |
 | CPU load / memory / temperature | **TODO** | – | Netdata |
 
 ---
 
 ## 4. Troubleshooting for chapters 1 and 2
 
-No entries yet. Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-troubleshooting)).
+Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-troubleshooting)).
+
+| ID | Issue | Chapter |
+|---|---|---|
+| T-STT-01 | `arecord`: `Cannot get card index for 2` | 1.3 |
+
+### T-STT-01 `arecord`: `Cannot get card index for 2`
+
+**Symptom:** the recording command from step 4 fails:
+
+```
+$ arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 9 test_de.wav
+ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for 2
+arecord: main:850: audio open error: No such file or directory
+```
+
+**Cause:** at that moment no sound card with number 2 existed. ALSA numbers USB audio devices when they are detected, so the Jabra can get another number, or none if it is not connected. About 30 minutes later the same command worked again; we did not record what had changed.
+
+**Fix:**
+
+1. `arecord -l` and look for `Jabra SPEAK 510 USB`.
+2. If it is listed under another number, use the card name instead of the number: `arecord -D plughw:CARD=USB,DEV=0 ...` (`USB` is the short name after `card N:`). `code/stt_file.py` uses this name by default.
+3. If it is not listed, check `lsusb | grep -i jabra`, then unplug and reconnect the Jabra and run `arecord -l` again.
+
+**Verification:** `arecord` prints `Recording WAVE 'test_de.wav' : Signed 16 bit Little Endian, Rate 16000 Hz, Mono`.
+
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, Jabra SPEAK 510, 19.11.2026.
 
 ---
 
@@ -206,6 +289,8 @@ No entries yet. Entries are numbered `T-STT-xx` ([root README, chapter 5](../REA
 
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
 - The model processes audio in 10 s windows (MODELS.rst).
+- Whisper writes German in standard spelling (ß), not in Swiss spelling (ss).
+- Proper names are misrecognised: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
 - Reported by other users, not yet checked by us: a user with the same hardware got transcriptions that matched at most about 40 % of what was said, using `voice_assistant` with Whisper-Base ([thread](https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003)). Whisper-Small on HailoRT 5.2.0 often answers in English although `language="de"` is set; Whisper-Base does not show this ([thread](https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32)).
 
 **Conclusion**

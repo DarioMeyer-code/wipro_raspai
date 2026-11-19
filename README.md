@@ -319,7 +319,7 @@ Add an entry as soon as a problem is solved. Use the symptom as the title. Entri
 |---|---|---|
 | `T-S-xx` | Setup and platform | this section |
 | `T-OD-xx` | Object detection | [object-detection, chapter 4](object-detection/README.md#4-troubleshooting-for-chapters-1-and-2) |
-| `T-STT-xx` | Speech-to-text | [speech-to-text](speech-to-text/README.md) (none yet) |
+| `T-STT-xx` | Speech-to-text | [speech-to-text, chapter 4](speech-to-text/README.md#4-troubleshooting-for-chapters-1-and-2) |
 | `T-CA-xx` | Conversational AI | [conversational-ai, chapter 4](conversational-ai/README.md#4-troubleshooting-for-chapters-1-and-2) |
 
 Capability-specific problems are documented in chapter 4 of the capability README, general ones here.
