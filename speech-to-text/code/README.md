@@ -1,0 +1,72 @@
+# Speech-to-text – own scripts (level 3)
+
+The code was written with AI assistance (Claude). **Status (19.11.2026):** the command line mode runs on the Pi (German, see [capability README, step 5](../README.md#13-setup-example-with-one-model)). The web UI was tested without the Hailo-10H only (Hailo API and `arecord` replaced by stubs); **TODO:** test it on the Pi.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `stt_file.py` (~320 lines) | Whisper-Base on the Hailo-10H with language selection: command line for one WAV file, or a small web UI that records with the Jabra SPEAK 510 or takes an uploaded WAV file |
+
+## Why own code
+
+The official example `simple_whisper_chat` (hailo-apps, MIT) sets `language="en"` in the code and has no option for it, so German cannot be tested without changing it. `stt_file.py` uses the same API calls as the example (`VDevice`, `Speech2Text`, `generate_all_segments` with `Speech2TextTask.TRANSCRIBE`) and adds:
+
+- `--language` (`de`, `en`, `fr`, `it`, `es`, `pt`, `nl`; default `de`)
+- conversion of any 16-bit PCM WAV to 16 kHz mono (stereo is averaged, other sample rates are resampled by linear interpolation without anti-aliasing filter; for best results record at 16 kHz). The official example passes the samples on unchanged (deviation D3 in the [capability README](../README.md#deviations-from-the-official-documentation))
+- load time, transcription time and real-time factor (transcription time ÷ audio length)
+- word error rate against an optional reference sentence: (substitutions + deletions + insertions) ÷ words in the reference, case and punctuation ignored. Spelling variants count as errors, for example "heiße" against "heisse"
+- every result is appended to `logs/transcripts.csv`
+- a timeout of 60 s per transcription instead of 15 s, for recordings longer than one 10 s window (not tested)
+
+## Setup (once, on the Pi)
+
+Copy the script from the repository to the Pi, then create a venv for the web UI. The command line mode needs only the system packages (HailoRT, NumPy).
+
+```bash
+# from the laptop, in the repository root
+scp speech-to-text/code/stt_file.py wiprouser@wiproraspai:~/Documents/Capabilities/Speech_to_Text/
+
+# on the Pi
+deactivate                     # only if another venv is active, e.g. venv_hailo_apps
+cd ~/Documents/Capabilities/Speech_to_Text
+python3 -m venv --system-site-packages venv
+./venv/bin/pip install fastapi uvicorn
+```
+
+Without this step, `./venv/bin/python stt_file.py --serve` fails with `./venv/bin/python: No such file or directory`. Undo: delete `venv/`. The model must be downloaded once as described in the [capability README, step 2](../README.md#13-setup-example-with-one-model).
+
+## Usage
+
+Free the Hailo-10H first (stop hailo-ollama, the object detection stream and other Hailo apps). While `stt_file.py` runs, it keeps the model loaded on the Hailo-10H.
+
+**Command line**
+
+```bash
+cd ~/Documents/Capabilities/Speech_to_Text
+python3 stt_file.py test_de.wav --language de --reference "Satz, der gesprochen wurde"
+```
+
+**Web UI**
+
+```bash
+cd ~/Documents/Capabilities/Speech_to_Text
+./venv/bin/python stt_file.py --serve --port 8020
+```
+
+Open `http://wiproraspai:8020` (Tailscale only). Port 8000 is used by hailo-ollama and the object detection stream. Stop with `Ctrl+C`, which also releases the Hailo-10H.
+
+The page records with the microphone **on the Pi** (`arecord`), not with the microphone of the laptop: browsers allow microphone access only on HTTPS or `localhost`, and the Pi is reached over plain HTTP.
+
+| Endpoint | Content |
+|---|---|
+| `/` | Web page: language, reference sentence, record (1–30 s) or upload a WAV file, last 20 results |
+| `POST /api/record?seconds=8&language=de&reference=...` | Records with `--mic`, transcribes, returns JSON |
+| `POST /api/transcribe?language=de&name=file.wav` | Transcribes the WAV file sent as request body |
+| `/api/history` | Last 20 results as JSON |
+
+Options: `--language --reference --hef-path --serve --host --port --mic`. The default microphone is `plughw:CARD=USB,DEV=0`, the ALSA name of the Jabra SPEAK 510 (`card 2: USB [Jabra SPEAK 510 USB]` in `arecord -l`); the name stays the same when the card number changes after a reboot.
+
+Output in `~/Documents/Capabilities/Speech_to_Text/`: `recordings/` (recorded and uploaded WAV files), `logs/transcripts.csv` (timestamp, source, file, language, audio_s, input_rate, input_channels, transcribe_s, rtf, wer, reference, text), `logs/` also receives `hailort.log` (`HAILORT_LOGGER_PATH`).
+
+**Tested with:** command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: not yet tested on the Pi.
