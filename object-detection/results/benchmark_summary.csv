@@ -1,0 +1,26 @@
+video,date,model,type,frames,inference_ms_mean,inference_ms_median,inference_ms_p95,preprocess_ms_mean,throughput_fps,results_per_frame,top_labels,temp_start_c,temp_end_c,threshold,t_start,t_end
+A_buero_20261013_234900,2026-10-13,resnet_v1_50_h10.hef,classification,900,4.77,4.75,4.88,5.08,101.5,3,iron (483); hair spray (88); dumbbell (30); ice lolly (23); teapot (23),52.4,52.9,0.5,,
+A_buero_20261013_234900,2026-10-22,yolov8m_h10.hef,detection,900,26.24,26.24,26.55,3.16,34.0,2.41,potted plant (900); person (894); banana (172); cup (126); cell phone (38),49.0,47.4,0.5,,
+A_buero_20261013_234900,2026-10-22,yolov11m_h10.hef,detection,900,27.17,27.18,27.49,3.11,33.0,3.25,potted plant (900); person (875); clock (693); vase (183); banana (160),47.4,48.0,0.5,,
+A_buero_20261013_234900,2026-10-22,yolov11n.hef,detection,900,16.59,16.58,16.84,2.97,51.1,2.86,potted plant (898); person (785); vase (385); clock (313); banana (138),48.0,49.6,0.5,,
+A_buero_20261013_234900,2026-10-22,yolov11m.hef,detection,900,27.38,27.39,27.64,3.12,32.8,3.29,potted plant (899); person (888); clock (678); vase (223); banana (155),49.6,48.5,0.5,,
+A_buero_20261013_234900,2026-10-22,yolov11x.hef,detection,900,57.04,57.03,57.49,3.38,16.6,2.35,person (900); potted plant (900); banana (194); cell phone (44); tie (37),48.5,49.0,0.5,,
+A_buero_20261013_234900,2026-10-22,yolov11x.hef,detection,900,57.01,57.01,57.42,3.3,16.6,3.37,person (915); potted plant (910); clock (752); banana (218); cell phone (63),50.1,47.4,0.25,,
+A_buero_20261013_234900,2026-10-22,yolov11m.hef,detection,900,27.37,27.38,27.68,3.11,32.8,4.26,person (972); potted plant (912); clock (762); vase (755); banana (198),47.4,48.5,0.25,,
+A_buero_20261013_234900,2026-10-29,nanodet.hef,nanodet,900,14.78,14.75,15.06,1.29,62.2,2.58,person (822); potted plant (798); clock (698); banana (5); chair (1),48.5,49.0,0.5,1793313146,1793313167
+A_buero_20261013_234900,2026-10-29,nanodet.hef,nanodet,900,14.88,14.88,15.08,1.39,61.5,3.14,potted plant (900); clock (894); person (881); backpack (80); banana (44),50.1,50.1,0.35,1793313229,1793313250
+example,2026-11-20,resnet_v1_50_h10.hef,classification,336,4.76,4.75,4.87,5.08,101.6,3,obelisk (248); bearskin (51); unicycle (16); vacuum (13); pole (4),54.0,54.0,0.5,1795206460,1795206464
+example,2026-11-20,yolov11m_h10.hef,detection,336,27.37,27.37,27.76,2.85,33.1,7,person (1742); traffic light (316); bicycle (108); car (95); handbag (62),54.0,52.9,0.5,1795206464,1795206476
+example,2026-11-20,yolov8m_h10.hef,detection,336,26.64,26.61,27.07,3.27,33.4,7.3,person (1783); traffic light (336); car (136); bicycle (109); handbag (54),52.9,52.9,0.5,1795206476,1795206488
+example,2026-11-20,yolov11m.hef,detection,336,27.79,27.62,27.94,3.0,32.5,6.9,person (1724); traffic light (300); bicycle (108); car (97); handbag (62),52.9,52.4,0.5,1795206488,1795206500
+example,2026-11-20,yolov11n.hef,detection,336,16.75,16.71,17.26,2.74,51.3,6.18,person (1604); traffic light (292); bicycle (109); car (50); truck (16),52.4,53.5,0.5,1795206500,1795206509
+example,2026-11-20,yolov11x.hef,detection,336,57.6,57.48,58.0,3.46,16.4,7.72,person (1875); traffic light (255); car (206); bicycle (110); handbag (106),53.5,51.8,0.5,1795206509,1795206531
+example,2026-11-20,nanodet.hef,nanodet,336,14.84,14.79,15.14,1.28,62.0,4.6,person (1414); bicycle (100); car (31); truck (2),51.8,53.5,0.5,1795206531,1795206539
+tiling_visdrone_720p,2026-11-20,resnet_v1_50_h10.hef,classification,315,4.78,4.77,4.91,5.07,101.5,3,cliff (256); tile roof (25); seashore (19); palace (9); alp (6),53.5,54.5,0.5,1795206541,1795206546
+tiling_visdrone_720p,2026-11-20,yolov11m_h10.hef,detection,315,27.39,27.39,27.73,3.03,32.9,2.04,car (624); truck (18),54.5,53.5,0.5,1795206546,1795206557
+tiling_visdrone_720p,2026-11-20,yolov8m_h10.hef,detection,315,26.85,26.86,27.22,2.78,33.7,15.99,car (5004); bus (33),53.5,54.0,0.5,1795206557,1795206568
+tiling_visdrone_720p,2026-11-20,yolov11m.hef,detection,315,27.55,27.55,27.89,2.85,32.9,1.99,car (605); truck (22),54.0,54.5,0.5,1795206568,1795206579
+tiling_visdrone_720p,2026-11-20,yolov11n.hef,detection,315,16.83,16.86,17.16,2.83,50.8,3.8,car (1196),54.5,54.5,0.5,1795206579,1795206587
+tiling_visdrone_720p,2026-11-20,yolov11x.hef,detection,315,57.63,57.61,58.01,3.33,16.4,8.68,car (2476); truck (259),54.5,52.9,0.5,1795206587,1795206609
+tiling_visdrone_720p,2026-11-20,nanodet.hef,nanodet,315,14.88,14.86,15.18,1.33,61.7,0,,52.9,53.5,0.5,1795206609,1795206616
+tiling_visdrone_720p,2026-11-20,nanodet.hef,nanodet,315,14.79,14.74,15.12,1.26,62.3,0.62,car (102); truck (93),54.0,54.5,0.35,1795206647,1795206655
