@@ -1,12 +1,6 @@
-# Object detection – own scripts (level 3)
+# Object detection: own scripts
 
-> **TODO: copy the scripts from the Pi into this folder** (`~/Documents/Capabilities/Object_Detection/` on `wiproraspai`), then commit them together with any changes to this README. Do not copy `venv/`, `testdata/*.mp4`, `logs/`, `results/` or `snapshots/` (see `.gitignore`).
->
-> ```bash
-> # from the laptop, in the repository root
-> scp wiprouser@wiproraspai:~/Documents/Capabilities/Object_Detection/{stream_detection.py,record_testvideo.py,benchmark_video.py,start_stream.sh,stop_stream.sh} object-detection/code/
-> scp -r wiprouser@wiproraspai:~/Documents/Capabilities/Object_Detection/labels object-detection/code/
-> ```
+Scripts for the own extension of the object-detection capability ([README, chapter 1](../README.md#own-extension-browser-stream-and-benchmark)) and for the external model NanoDet ([chapter 2](../build_hef_fromExternalModel/README.md)). They run on the Raspberry Pi 5 with the AI HAT+ 2 and Camera Module 3.
 
 The code was written with AI assistance (Claude) and checked by the team: the COCO class list is identical to the official `coco.txt`, the ImageNet labels were verified with the banana test, and all scripts were run on the target platform.
 
@@ -14,34 +8,56 @@ The code was written with AI assistance (Claude) and checked by the team: the CO
 
 | File | Purpose |
 |---|---|
-| `stream_detection.py` (v3, ~460 lines) | Browser stream with model and source selection, `/stats`, `/snapshot`, CSV measurements |
-| `start_stream.sh [seconds]` / `stop_stream.sh` | Start the stream (default 2 h, only if not already running) / stop it and release camera and Hailo |
-| `record_testvideo.py` | Record a test video with Camera Module 3, without AI |
-| `benchmark_video.py` | Reproducible model comparison on a test video |
+| `stream_detection.py` | Tool: live stream in the browser with model and source selection, `/stats`, `/snapshot`, CSV measurements |
+| `benchmark_video.py` | Tool: model comparison on a test video; every model gets the same frames ([README 3.2](../README.md#32-results)) |
+| `nanodet_check.py` | Tool: checks the compiled NanoDet HEF on images; with `--compare-cpu` also runs the original ONNX model on the CPU ([README 3.2](../README.md#32-results), "CPU vs. Hailo") |
+| `postprocessing.py` | Library used by the three tools: COCO class names and the post-processing on the CPU for NanoDet, pose and instance segmentation |
+| `pose_utils.py` | Pose post-processing from [picamera2-examples](https://github.com/raspberrypi/picamera2-examples) (`examples/hailo/pose_utils.py`, BSD-2-Clause), copied unchanged |
+| `models/nanodet.hef` | NanoDet-Plus-m-1.5x, compiled by us with the Dataflow Compiler 5.1.0 for the Hailo-10H ([chapter 2](../build_hef_fromExternalModel/README.md)) |
+| `requirements.txt` | Python packages for the venv (FastAPI, uvicorn); everything else comes from the system |
 | `labels/imagenet_classes.txt` | ImageNet class names for ResNet ([PyTorch Hub](https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt)) |
 
-Earlier versions (`stream_detection_v1.py`, `_v2.py`) do not need to be copied. The git history replaces them from now on.
+The tools create `logs/`, `results/` and `snapshots/` in this folder. Git ignores them, together with `venv/` and `testdata/`.
 
 ## Setup (once)
 
-The scripts use the system packages Picamera2, Hailo, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo:
+Requirements: the setup from the [root README](../../README.md#2-setup) is complete (Hailo packages, camera), and hailo-apps is installed for the test videos and the test image ([README 1.3](../README.md#hailo-apps-hailo-apps)).
+
+Clone the repository on the Pi and work in this folder. The scripts use the system packages Picamera2, HailoRT, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo:
 
 ```bash
-cd ~/Documents/Capabilities/Object_Detection
+git clone https://github.com/DarioMeyer-code/wipro_raspai.git
+cd wipro_raspai/object-detection/code
 python3 -m venv --system-site-packages venv
-./venv/bin/pip install fastapi uvicorn        # tested: fastapi 0.143.0, uvicorn 0.54.0
+./venv/bin/pip install -r requirements.txt
 ```
 
 Undo: delete `venv/`.
 
+Optional:
+
+- Original ONNX model, only for `nanodet_check.py --compare-cpu`:
+  ```bash
+  wget -O models/nanodet.onnx "https://huggingface.co/opencv/object_detection_nanodet/resolve/main/object_detection_nanodet_2022nov.onnx"
+  ```
+- Models from the Hailo Model Zoo in the stream and the benchmark: link them into `models/`, for example `ln -s /usr/local/hailo/resources/models/hailo10h/yolov11n.hef models/` (download with hailo-apps, see [README 1.3](../README.md#hailo-apps-hailo-apps)).
+
 ## Browser stream
 
 ```bash
-./start_stream.sh            # or: ./venv/bin/python stream_detection.py --model ... --threshold 0.5 --port 8000
-./stop_stream.sh
+./venv/bin/python stream_detection.py                       # stop with Ctrl+C
+./venv/bin/python stream_detection.py --model yolov8m_h10.hef --threshold 0.5 --port 8000
 ```
 
-Open `http://wiproraspai:8000` (Tailscale only).
+To keep it running after you close the SSH session, start it in the background and stop it with `pkill`:
+
+```bash
+mkdir -p logs
+nohup ./venv/bin/python stream_detection.py > logs/stream.log 2>&1 &
+pkill -INT -f stream_detection.py
+```
+
+Open `http://<pi-hostname>:8000`. The server listens only on the Tailscale IP of the Pi. Port 8000 is also the default port of hailo-ollama; do not run both at the same time, or use `--port`.
 
 | Endpoint | Content |
 |---|---|
@@ -52,22 +68,33 @@ Open `http://wiproraspai:8000` (Tailscale only).
 
 Options: `--model --threshold --width --height --quality --port --host`.
 
-- Models are found automatically in `/usr/share/hailo-models/*_h10.hef` and `./models/*.hef`. The type is derived from the HEF outputs: an NMS output means detection, 1000 values mean classification, anything else is shown as "not supported".
+- Models are found in `/usr/share/hailo-models/*_h10.hef` (installed with `hailo-h10-all`) and `./models/*.hef`. The type is derived from the HEF outputs: one NMS output means detection, 1000 values classification, 3 outputs with 112 channels NanoDet, 9 outputs pose, 4 outputs segmentation. Other HEFs are listed but cannot be selected. The page shows where each model comes from: `bundled` (installed with `hailo-h10-all`), `model zoo` (link into the hailo-apps resources), `own` (file in `models/`).
 - Sources: `Camera (live)` or every `testdata/*.mp4`. While a video plays, the camera is released.
-- Measurements: every 2 s to `logs/measurements_<date>_v3.csv` (time, model, type, source, fps, inference_ms, temp, n_detections, threshold).
-- `hailort.log` is redirected to `logs/` via `HAILORT_LOGGER_PATH`. This variable must be set **before** Hailo is imported.
+- Measurements: every 2 s to `logs/measurements_<date>.csv` (time, source, model, type, fps, inference_ms, temp, n_detections, threshold).
+- `hailort.log` goes to `logs/`.
 
-## Test video and benchmark
+## Benchmark on a test video
 
-Stop the stream first, because the camera can only be opened by one process.
+Stop the stream first: the camera and the Hailo can only be used by one process.
 
 ```bash
-./venv/bin/python record_testvideo.py --name A_buero --seconds 30
-./venv/bin/python benchmark_video.py --video testdata/<video>.mp4 [--models ...] [--threshold 0.5] [--samples 5]
+./venv/bin/python benchmark_video.py --video /usr/local/hailo/resources/videos/example.mp4              # test video B
+./venv/bin/python benchmark_video.py --video /usr/local/hailo/resources/videos/tiling_visdrone_720p.mp4 # test video C
 ```
 
-- Recording: sensor mode 2304×1296 → 1280×720, 30 fps, continuous autofocus, software H.264 (`LibavH264Encoder`, 8 Mbit/s; the Pi 5 has no hardware H.264 encoder).
-- Benchmark: reads the video frame by frame. Per model: one warm-up inference (not measured), then every frame goes through resize to the model input, BGR→RGB, Hailo inference and evaluation.
-- Output: `results/benchmark_<video>_<time>_summary.csv`, `..._frames.csv`, and `results/frames/*.jpg` (sample frames with boxes). Copy the summary into [`../results/`](../results/) and commit it.
+Options: `--models <file names>` (default: all detection, classification and NanoDet models), `--threshold 0.5`, `--samples 3`.
 
-**Tested with:** Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, HailoRT 5.1.1, 13.–15.10.2026.
+- Per model: one warm-up inference (not measured), then for every frame resize to the model input and BGR→RGB (NanoDet: letterbox 416, BGR), Hailo inference and evaluation.
+- Output: `results/benchmark_<video>_<time>_summary.csv`, `..._frames.csv`, and `results/frames/*.jpg` (sample frames with boxes). To keep a run, append its summary rows to [`../results/benchmark_summary.csv`](../results/benchmark_summary.csv) (same columns) and commit the file.
+- Own test video: any video works; pass it with `--video`. We recorded test video A with Picamera2 at 1280×720 and 30 fps with the software H.264 encoder (the Pi 5 has no hardware H.264 encoder). It is not in the repository because it shows a person.
+
+## NanoDet check
+
+```bash
+./venv/bin/python nanodet_check.py /usr/local/hailo/resources/images/bus.jpg
+./venv/bin/python nanodet_check.py /usr/local/hailo/resources/images/bus.jpg --compare-cpu --runs 100   # CPU (ONNX) vs. Hailo (HEF)
+```
+
+`bus.jpg` is an example image installed with hailo-apps in `/usr/local/hailo/resources/images/`; any other image works too. Images with boxes are saved to `results/nanodet/`. With `--compare-cpu`, the lines `PHASE_CPU_START/END` and `PHASE_HAILO_START/END` give Unix times to read CPU load and temperature for each phase in Netdata.
+
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–20.11.2026. On 20.11.2026 the setup above was repeated in an empty folder with only the files of this repository: stream with all model types, `nanodet_check.py --compare-cpu`, benchmark on test video B.
