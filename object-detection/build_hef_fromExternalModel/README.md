@@ -10,20 +10,46 @@ Example model: **NanoDet-Plus-m-1.5x (416×416)** from the OpenCV Model Zoo on H
 
 ## Table of Contents
 
-1. [Overview](#1-overview)
-2. [Versions](#2-versions)
-3. [Files in this folder](#3-files-in-this-folder)
-4. [Step 1: Download the model](#step-1-download-the-model)
-5. [Step 2: Inspect the model](#step-2-inspect-the-model)
-6. [Step 3: Parse (ONNX → HAR)](#step-3-parse-onnx--har)
-7. [Step 4: Create the calibration set](#step-4-create-the-calibration-set)
-8. [Step 5: Optimize / quantize](#step-5-optimize--quantize)
-9. [Step 6: Compile (HAR → HEF)](#step-6-compile-har--hef)
-10. [Step 7: Test on the Raspberry Pi](#step-7-test-on-the-raspberry-pi)
-11. [Postprocessing on the Pi](#postprocessing-on-the-pi)
-12. [Common questions](#common-questions)
-13. [Possible improvements](#possible-improvements)
-14. [Sources](#sources)
+1. [Model selection](#model-selection)
+2. [Overview](#1-overview)
+3. [Versions](#2-versions)
+4. [Files in this folder](#3-files-in-this-folder)
+5. [Step 1: Download the model](#step-1-download-the-model)
+6. [Step 2: Inspect the model](#step-2-inspect-the-model)
+7. [Step 3: Parse (ONNX → HAR)](#step-3-parse-onnx--har)
+8. [Step 4: Create the calibration set](#step-4-create-the-calibration-set)
+9. [Step 5: Optimize / quantize](#step-5-optimize--quantize)
+10. [Step 6: Compile (HAR → HEF)](#step-6-compile-har--hef)
+11. [Step 7: Test on the Raspberry Pi](#step-7-test-on-the-raspberry-pi)
+12. [Postprocessing on the Pi](#postprocessing-on-the-pi)
+13. [Common questions](#common-questions)
+14. [Possible improvements](#possible-improvements)
+15. [Sources](#sources)
+
+---
+
+## Model selection
+
+### Research
+
+We were looking for an object-detection model that Hailo does not support on the Hailo-10H. Our criteria (research 22.–23.10.2026):
+
+- not in the [Hailo Model Zoo v5.1.0](https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst), so there is no Hailo recipe (end nodes, model script, NMS configuration) to copy;
+- a convolutional network, because transformer-based models are reported to fail on the Hailo-10H already at the parse step ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979));
+- a float ONNX or TFLite file is available, and the licence allows its use in this project.
+
+| Candidate | Source | What it does | Assessment |
+|---|---|---|---|
+| NanoDet-Plus-m-1.5x | [OpenCV Zoo on Hugging Face](https://huggingface.co/opencv/object_detection_nanodet) (Apache-2.0); original project [RangiLyu/nanodet](https://github.com/RangiLyu/nanodet) | Detects the 80 COCO classes; small anchor-free CNN, input 416×416 | NanoDet-Plus is not in the Model Zoo v5.1.0; the Zoo only has three NanoDet variants with a RepVGG backbone (`nanodet_repvgg`, `nanodet_repvgg_a12`, `nanodet_repvgg_a1_640`). Float ONNX and reference pre- and post-processing (`nanodet.py`) are available. Same classes as the YOLO models, so results on the same test video are comparable. Also runs with OpenCV on the Pi CPU, which allows a CPU vs. Hailo comparison with the same model. **Chosen** |
+| PicoDet-S "SpotPredator" | [JZVince/spotpredator-picodet](https://huggingface.co/JZVince/spotpredator-picodet) (Apache-2.0), based on Baidu [PaddleDetection](https://github.com/PaddlePaddle/PaddleDetection) | Detects predators (coyote, fox, bird of prey) to protect chickens; input 640×640 | Not in the Model Zoo, available as TFLite, so it would test the second input format of the DFC. Not chosen: the training images are only partly public, which makes calibration harder, and the classes cannot be tested live in an office |
+| YOLOX (original) | [Megvii YOLOX](https://github.com/Megvii-BaseDetection/YOLOX) (Apache-2.0), ONNX export | Detects the 80 COCO classes | The Model Zoo only has modified variants (`yolox_tiny`, `yolox_s_leaky`, `yolox_s_wide_leaky`, `yolox_l_leaky`). Not pursued after NanoDet was chosen |
+| RF-DETR Nano and other DETR-type detectors | [RF-DETR](https://rfdetr.roboflow.com/latest/) (Apache-2.0) | Transformer-based detectors | Not attempted. Attention and LayerNorm layers fit the Hailo-10H poorly (see the community report above), and the [Ultralytics Hailo export](https://docs.ultralytics.com/integrations/hailo) does not accept RT-DETR |
+
+For every model in the Hailo Model Zoo, Hailo ships a recipe: a configuration with the end nodes, the model script (`.alls`) and the NMS settings used to compile it. A model with a recipe can be compiled by following it. We deliberately chose a model without one: the recipes of the RepVGG variants do not cover NanoDet-Plus, so the end nodes, the model script and the post-processing were worked out from the ONNX graph and the reference implementation (Steps 2 to 5). We had also planned a control run with a model that has a complete recipe (YOLO11n), to compare our toolchain with Hailo's. We left it out because NanoDet compiled and ran on the first attempt, with almost the same detections as the original ONNX model on the CPU (see [Possible improvements](#possible-improvements)).
+
+### Our chosen model
+
+NanoDet-Plus-m-1.5x (416×416) from the OpenCV Zoo, because it detects the same 80 COCO classes as the supported YOLO models but has an architecture for which Hailo provides no recipe.
 
 ---
 
@@ -310,18 +336,18 @@ Took **~8 minutes** on our machine. End of the log:
 
 ## Step 7: Test on the Raspberry Pi
 
-Copy the HEF (run on the host, not in the container):
+Copy the HEF into the `models/` folder of the object-detection scripts (run on the host, not in the container). The repository already contains our `nanodet.hef` there ([`../code/models/`](../code/models/)), so you only need this step for your own compilation:
 
 ```bash
-scp ~/hailo/work/nanodet.hef <user>@<pi-address>:~/objectDetectionExternalModels/   # location used on our Pi
+scp ~/hailo/work/nanodet.hef <user>@<pi-address>:<repository>/object-detection/code/models/
 ```
 
-On the Pi:
+On the Pi, in `object-detection/code/`:
 
 ```bash
 hailortcli --version            # should be 5.1.x, matching DFC 5.1.0
-hailortcli parse-hef nanodet.hef
-hailortcli run2 -t 10 set-net nanodet.hef   # Hailo-10H: use run2 (run is not supported)
+hailortcli parse-hef models/nanodet.hef
+hailortcli run2 -t 10 set-net models/nanodet.hef   # Hailo-10H: use run2 (run is not supported)
 ```
 
 Expected:
@@ -331,7 +357,7 @@ Expected:
 
 > **Note (Hailo-10H):** The older `hailortcli run nanodet.hef` fails with *"The "run" command is not supported for this device type! Use "run2" instead."* (HailoRT 5.1.1, tested 23.10.2026).
 
-**Actual output on our Pi (23.10.2026, HailoRT 5.1.1):**
+**Actual output on our Pi (23.10.2026, HailoRT 5.1.1; the HEF was then in `~/objectDetectionExternalModels/`):**
 
 ```
 $ hailortcli parse-hef ~/objectDetectionExternalModels/nanodet.hef
@@ -368,7 +394,7 @@ Because we cut the graph after the three `Conv` layers, the Pi receives per head
 
 Steps 2–7 correspond to `post_process()` in `nanodet.py` and can largely be reused.
 
-**Status (29.10.2026): implemented and tested on the Pi.** The postprocessing above was implemented in our object-detection scripts (single-image test, CPU-vs-Hailo comparison, video benchmark and live browser stream; to be added to `object-detection/code/`). It takes about 2.8 ms per frame on the Pi CPU (plus ~1 ms letterbox). Results on `bus.jpg`: bus 0.73 and three persons with correctly placed boxes.
+**Status (29.10.2026): implemented and tested on the Pi.** The postprocessing above was implemented in our object-detection scripts (`nanodet_preprocess()` and `nanodet_decode()` in [`../code/postprocessing.py`](../code/postprocessing.py), used by `nanodet_check.py`, the video benchmark and the live browser stream). It takes about 2.8 ms per frame on the Pi CPU (plus ~1 ms letterbox). Results on `bus.jpg`: bus 0.73 and three persons with correctly placed boxes.
 
 > **Watch out:** HailoRT returns outputs in **NHWC** order (`H, W, C`), while the ONNX model used NCHW. Also check whether the output is returned quantized (uint8) or already dequantized (float32) and dequantize if needed.
 >
@@ -405,7 +431,7 @@ See Step 3: NanoDet's head layout does not match Hailo's built-in NMS meta-archi
   ```
   The compiler then searches longer (much longer than 8 minutes) for a better allocation.
 - **Accuracy check:** compare detections of the original ONNX (e.g. with `nanodet.py` on the PC) and the HEF on the same test images.
-  **Done on the Pi (29.10.2026)**, same preprocessing and postprocessing for both: `bus.jpg` – bus 0.74 (ONNX, CPU) vs. 0.73 (HEF, Hailo), persons within ±0.01; `dog_bicycle.jpg` – bicycle 0.67 vs. 0.57; the dog is labelled "cat" (0.41) by **both**, i.e. a weakness of the model, not of the quantization. Speed: 68.1 ms per image on the CPU (ONNX float32, OpenCV, 4 threads) vs. 14.5 ms on the Hailo – about 4.7× faster, with much lower CPU load.
+  **Done on the Pi (29.10.2026)**, same preprocessing and postprocessing for both: `bus.jpg` – bus 0.74 (ONNX, CPU) vs. 0.73 (HEF, Hailo), persons within ±0.01 (`bus.jpg` is installed with hailo-apps in `/usr/local/hailo/resources/images/`). Speed: 68.1 ms per image on the CPU (ONNX float32, OpenCV, 4 threads) vs. 14.5 ms on the Hailo – about 4.7× faster, with much lower CPU load.
 
 ---
 
@@ -422,3 +448,5 @@ See Step 3: NanoDet's head layout does not match Hailo's built-in NMS meta-archi
 | ONNX graph viewer | https://netron.app |
 
 Everything else in this document (end-node selection, the NMS decision, log interpretation, the 4-context observation) comes from our own run and the tool output shown above.
+
+**Tested with:** host: Dataflow Compiler 5.1.0 in Docker (Ubuntu 24.04, CUDA 12.5.1, cuDNN 9.10, GTX 1070); Raspberry Pi: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1; 23.–29.10.2026.

@@ -6,18 +6,16 @@ Live object detection on Camera Module 3 video, with the neural network running 
 
 **Use case:** the camera image is analysed continuously. Each frame gets bounding boxes with class name and confidence for the 80 everyday object classes of the COCO dataset, for example person, cup, cell phone or potted plant. You watch the result in the browser over Tailscale, with no monitor attached to the Pi. Extra hardware: Camera Module 3.
 
-**Status (30.10.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H. Open: benchmark on test videos B and C, conclusion.
+**Status (19.11.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H. Open: benchmark on test videos B and C, conclusion.
 
 Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and `rpicam-hello --list-cameras` lists the camera.
 
 | Folder / file | Content |
 |---|---|
-| [`code/`](code/README.md) | Our scripts: browser stream, test video recording, benchmark, NanoDet test |
+| [`code/`](code/README.md) | Our scripts: browser stream, test video recording, benchmark, NanoDet test and CPU vs. Hailo comparison |
 | [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | Chapter 2: compiling NanoDet to a `.hef` with the Hailo Dataflow Compiler |
-| [`results/`](results/) | Benchmark summaries (CSV) |
-| `images/` | Screenshots used in this README (**TODO**: `stream_webpage.jpg`, `nanodet_bus_hailo.jpg`, `stream_pose_video_b.jpg`; JPG, about 1000 px wide, under 300 KB each. Check the licence of the example videos and test images and whether people shown have agreed) |
-
-Screenshots, raw console output and sample frames are kept in the project's OneDrive folder `04_02_Umsetzung/Object_Detection/Belege/`.
+| [`results/benchmark_summary.csv`](results/benchmark_summary.csv) | Benchmark summaries of all test runs (one row per video, date, model and threshold) |
+| `images/` | Screenshots used in this README, not yet added (**TODO**: `stream_webpage.jpg`, `nanodet_bus_hailo.jpg`, `stream_pose_video_b.jpg`; JPG, about 1000 px wide, under 300 KB each. Check the licence of the example videos and test images and whether people shown have agreed) |
 
 ---
 
@@ -185,8 +183,7 @@ Deviations: driver version reported as unknown ([T-OD-10](#t-od-10-hailo-apps-re
 
 To watch the detections live, the documentation demos and the picamera2-examples need a desktop window on the Pi, so either a monitor or VNC. Over VNC the video stutters heavily, and TigerVNC froze once. The examples also cannot measure anything. We therefore wrote our own tools on the same official building blocks: Picamera2, the `picamera2.devices.Hailo` class, and the idea of `mjpeg_server.py` from picamera2-examples. Streaming Picamera2 video as MJPEG with FastAPI comes from Sam Meech-Ward's video [Every Developer Needs a Raspberry Pi](https://www.youtube.com/watch?v=Vp4glSVPT8o), adapted from Hailo-8L and C++ to Hailo-10H and Python.
 
-![Browser stream with model selection](images/stream_webpage.jpg)
-<!-- TODO image -->
+<!-- TODO image, enable once the file exists: ![Browser stream with model selection](images/stream_webpage.jpg) -->
 
 What the stream does:
 
@@ -211,7 +208,7 @@ Problems with the `Hailo` class when switching models: [T-OD-15](#t-od-15-closin
 
 Setup, start and all options are in [`code/README.md`](code/README.md).
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0, uvicorn 0.54.0, 13.–30.10.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0, uvicorn 0.54.0, 13.10.–20.11.2026.
 
 ---
 
@@ -223,8 +220,8 @@ Our model is [NanoDet-Plus-m-1.5x](https://huggingface.co/opencv/object_detectio
 
 | Section | Where it is now |
 |---|---|
-| 2.1 Research | **TODO** not yet in the folder |
-| 2.2 Our chosen model | **TODO** not yet in the folder (sentence above) |
+| 2.1 Research | [Model selection: Research](build_hef_fromExternalModel/README.md#research) |
+| 2.2 Our chosen model | [Model selection: Our chosen model](build_hef_fromExternalModel/README.md#our-chosen-model) |
 | 2.3 Compile to `.hef` | [Overview](build_hef_fromExternalModel/README.md#1-overview) and steps 1 to 6 |
 | 2.4 Integration of the compiled `.hef` | [Step 7: Test on the Raspberry Pi](build_hef_fromExternalModel/README.md#step-7-test-on-the-raspberry-pi) and [Postprocessing on the Pi](build_hef_fromExternalModel/README.md#postprocessing-on-the-pi) |
 
@@ -240,7 +237,7 @@ We measure on recorded videos instead of the live camera for two reasons: every 
 
 | Video | Content | Source | Frames |
 |---|---|---|---|
-| A | Office, one person, plant, wall clock, cup, phone, banana | Recorded by us with Camera Module 3 (`record_testvideo.py`), not in the repository | 900 (30 s, 1280×720, 30 fps) |
+| A | Office, one person, plant, wall clock, cup, phone, banana | Recorded by us with Camera Module 3, not in the repository (shows a person) | 900 (30 s, 1280×720, 30 fps) |
 | B | Street with pedestrians and vehicles | hailo-apps: `/usr/local/hailo/resources/videos/example.mp4` | 336 (1280×720, 30 fps) |
 | C | Drone view, many small objects | hailo-apps: `/usr/local/hailo/resources/videos/tiling_visdrone_720p.mp4` | 315 (1280×720, 29.8 fps) |
 
@@ -248,15 +245,33 @@ Videos B and C are installed with hailo-apps, so you can repeat our measurements
 
 `benchmark_video.py` reads the video frame by frame and gives every model identical frames: one warm-up inference, then for each frame resize to the model input, Hailo inference and evaluation. Threshold 0.5 unless stated otherwise. Pose and segmentation were measured live in the browser stream. CPU load and SoC temperature come from Netdata (`http://wiproraspai:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). There is no ground truth, so detection counts are qualitative. Details in [`code/README.md`](code/README.md).
 
+**What the values mean.** *Hailo ms* is the time of one `hailo.run()` call from Python: sending the frame to the Hailo-10H, inference, returning the outputs and converting them to float. Post-processing on the CPU, drawing and video decoding are not included. *fps* is the number of frames the whole loop of the stream or the benchmark handles per second; its steps run one after the other. Therefore:
+
+- For pose and segmentation, the fps depend on the Hailo time plus the post-processing on the CPU (about 28 ms). Example: 33 ms + 28 ms gives about 14 fps for `yolov8m_pose_h10`.
+- With a test video as source, decoding and scaling on the CPU lower the fps (`yolov8m_h10`: about 24 instead of 28 fps).
+- `resnet_v1_50_h10` and NanoDet reach 30 fps because the camera, or the video, delivers 30 frames per second. The Hailo-10H would be faster.
+
+`hailortcli run2` measures the chip alone, with random input and without Python, image transfer from the camera or conversion of the outputs (`hailortcli run2 -t 10 set-net <file>.hef`, 20.11.2026):
+
+| Model | Input | `run2` fps | Hailo ms in the stream (test video B, 20.11.2026) |
+|---|---|---|---|
+| `resnet_v1_50_h10` | 224×224 | 307 | 4.8 |
+| NanoDet (compiled by us) | 416×416 | 344 | 14.9 |
+| `yolov8m_h10` | 640×640 | 76 | 26.6 |
+| `yolov8m_pose_h10` | 640×640 | 79 | 33.0 |
+| `yolov5n_seg_h10` | 640×640 | 48 | 83.0 |
+
+`yolov5n_seg_h10` is small, but returns about 3.8 million raw values per frame (three outputs with 351 channels in 16 bit and the 160×160×32 mask prototypes). We assume that transferring and converting these outputs takes most of the 83 ms, since the chip alone handles 48 frames per second (not verified further).
+
 ### 3.2 Results
 
 #### Speed
 
-Test video A, Hailo inference time per frame. Throughput is without video decoding.
+Test video A, Hailo inference time per frame. Throughput is without video decoding. All values in this section come from [`results/benchmark_summary.csv`](results/benchmark_summary.csv).
 
 | Model | Source | Median ms | p95 ms | Frames/s |
 |---|---|---|---|---|
-| `ext_nanodet` | compiled by us | 14.8 | 15.1 | 62.2 |
+| `nanodet` | compiled by us | 14.8 | 15.1 | 62.2 |
 | `yolov11n` | Model Zoo | 16.6 | 16.8 | 51.1 |
 | `yolov8m_h10` | Raspberry Pi | 26.2 | 26.5 | 34.0 |
 | `yolov11m_h10` | Raspberry Pi | 27.2 | 27.5 | 33.0 |
@@ -264,7 +279,19 @@ Test video A, Hailo inference time per frame. Throughput is without video decodi
 | `yolov11x` | Model Zoo | 57.0 | 57.5 | 16.6 |
 | `resnet_v1_50_h10` (classification) | Raspberry Pi | 4.8 | 4.9 | 101.5 |
 
-Test videos B and C: **TODO** (benchmark pending).
+Test videos B and C (20.11.2026, threshold 0.5):
+
+| Model | B median ms | B frames/s | B results/frame | C median ms | C frames/s | C results/frame |
+|---|---|---|---|---|---|---|
+| `nanodet` | 14.8 | 62.0 | 4.6 | 14.9 | 61.7 | 0 |
+| `yolov11n` | 16.7 | 51.3 | 6.2 | 16.9 | 50.8 | 3.8 |
+| `yolov8m_h10` | 26.6 | 33.4 | 7.3 | 26.9 | 33.7 | 16.0 |
+| `yolov11m_h10` | 27.4 | 33.1 | 7.0 | 27.4 | 32.9 | 2.0 |
+| `yolov11m` | 27.6 | 32.5 | 6.9 | 27.6 | 32.9 | 2.0 |
+| `yolov11x` | 57.5 | 16.4 | 7.7 | 57.6 | 16.4 | 8.7 |
+| `resnet_v1_50_h10` (classification) | 4.8 | 101.6 | 3 | 4.8 | 101.5 | 3 |
+
+The Hailo time per frame on B and C is the same as on video A (within 0.5 ms), so it depends on the model, not on the scene. "Results/frame" is the mean number of detections per frame (for classification always the top 3).
 
 Pose and segmentation, live in the stream on test video B:
 
@@ -274,8 +301,7 @@ Pose and segmentation, live in the stream on test video B:
 | `yolov8m_pose_h10` | 13.5 | 33 | about 28 ms |
 | `yolov5n_seg_h10` | 8 | 82 | about 28 ms |
 
-![Pose in the browser stream](images/stream_pose_video_b.jpg)
-<!-- TODO image -->
+<!-- TODO image, enable once the file exists: ![Pose in the browser stream](images/stream_pose_video_b.jpg) -->
 
 Observations:
 
@@ -284,6 +310,8 @@ Observations:
 - The source of the HEF does not matter: `yolov11m` from Raspberry Pi and from the Hailo Model Zoo are two different compilations with the same speed and almost the same detections.
 - Live with the camera, `yolov8m_h10` reaches about 28 fps; the camera's 30 fps is the limit. With a test video as source the stream drops to about 24 fps, because decoding and scaling run on the CPU.
 - No throttling (`vcgencmd get_throttled` → `0x0`), SoC temperature at most about 60 °C.
+- On the street scene (B), all detectors mainly find persons, traffic lights, bicycles and cars, with 4.6 (NanoDet) to 7.7 (`yolov11x`) results per frame.
+- On the drone view (C, many small objects seen from above), the models differ strongly: `yolov8m_h10` reports 16 results per frame, mostly cars, the YOLO11 models of size n and m only 2 to 4, `yolov11x` 8.7. NanoDet finds nothing at threshold 0.5 and 0.6 objects per frame at its own threshold 0.35 (car, truck). Without ground truth we cannot say which of these counts is right.
 
 #### External model NanoDet
 
@@ -294,10 +322,9 @@ Observations:
 | Test video A, Hailo time per frame | 14.8 ms (plus 2.8 ms post-processing and 1.0 ms letterbox on the CPU) | `yolov11n`: 16.6 ms, `yolov8m_h10`: 26.2 ms |
 | Live stream, camera | 30 fps, 15 ms Hailo, about 5 ms post-processing | `yolov8m_h10`: 28.5 fps |
 
-Quantisation to 8 bit cost little accuracy: on `bus.jpg` the bus scored 0.74 on the CPU and 0.73 on the Hailo, persons differed by 0.01 at most. The dog in `dog_bicycle.jpg` is labelled "cat" by both versions, so this is a weakness of the model, not of the conversion. With a stretched instead of letterboxed input, the bus dropped to 0.60. NanoDet's scores are lower than YOLO's (about 0.35 to 0.75 instead of 0.85 to 0.95), so the threshold of 0.35 from `nanodet.py` suits it better than 0.5.
+Quantisation to 8 bit cost little accuracy. Test image: `bus.jpg`, installed with hailo-apps in `/usr/local/hailo/resources/images/`. On it the bus scored 0.74 on the CPU and 0.73 on the Hailo, persons differed by 0.01 at most. With a stretched instead of letterboxed input, the bus dropped to 0.60. NanoDet's scores are lower than YOLO's (about 0.35 to 0.75 instead of 0.85 to 0.95), so the threshold of 0.35 from `nanodet.py` suits it better than 0.5.
 
-![NanoDet on the Hailo-10H](images/nanodet_bus_hailo.jpg)
-<!-- TODO image -->
+<!-- TODO image, enable once the file exists: ![NanoDet on the Hailo-10H](images/nanodet_bus_hailo.jpg) -->
 
 #### CPU vs. Hailo
 
@@ -312,7 +339,7 @@ Same NanoDet model, same pre- and post-processing, 100 runs each on one image:
 
 Test video A, number of frames (out of 900) that contain the class, threshold 0.5:
 
-| Class | `yolov8m_h10` | `yolov11m_h10` | `yolov11n` | `yolov11m` | `yolov11x` | `ext_nanodet` |
+| Class | `yolov8m_h10` | `yolov11m_h10` | `yolov11n` | `yolov11m` | `yolov11x` | `nanodet` |
 |---|---|---|---|---|---|---|
 | person (visible almost all the time) | 893 | 869 | 781 | 882 | 900 | 822 |
 | clock (always visible) | 3 | 693 | 313 | 678 | 2 | 698 |
@@ -324,7 +351,7 @@ No model wins everywhere. `yolov11m` finds the wall clock that `yolov8m` misses,
 
 `resnet_v1_50_h10` classifies the whole image into one of 1000 ImageNet classes and has no class "person", so an office scene gives results like "iron". A banana held close to the camera was classified correctly.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, `benchmark_video.py` v2, `stream_detection.py` v5, 13.–30.10.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, scripts in [`code/`](code/README.md), 13.10.–20.11.2026.
 
 ---
 
@@ -481,7 +508,15 @@ Entries are numbered per area: `T-S-xx` setup ([root README](../README.md#5-trou
 - Own extension: browser stream, benchmark and post-processing for pose and segmentation.
 - External model: compiling on an x86 host with GPU (compile step 8 min 19 s, see chapter 2) and our own post-processing on the Pi.
 
-**TODO:** effort in hours per part.
+Approximate effort of the project team, from our time log (hours are recorded as story points, 1 story point = 2 h). **TODO:** decide whether this section states our effort or the expected effort for a reader who follows this guide.
+
+| Part | Hours |
+|---|---|
+| Official paths: documentation demos (6 h), picamera2-examples (2 h), hailo-apps (4 h) | 12 |
+| Own extension: browser stream v1 to v5, benchmark, pose and segmentation in the stream | 9 |
+| External model: research and plan (2 h), DFC environment in Docker (6 h, also used for conversational AI), compilation of NanoDet (3 h), test and integration on the Pi (7 h) | 18 |
+| This README (structure, troubleshooting T-OD-01 to T-OD-16) | 3 |
+| **Total** | **about 42** |
 
 ### Limits
 
@@ -489,7 +524,7 @@ Entries are numbered per area: `T-S-xx` setup ([root README](../README.md#5-trou
 - The official examples are built for a local desktop. For remote work you need your own stream.
 - The camera can be opened by one process at a time (`Device or resource busy`). Stop the stream before recording a test video or running a benchmark.
 - Pose and segmentation need post-processing on the CPU (about 28 ms per frame), which limits them to 8 to 15 fps in our stream.
-- An external model needs an x86 host with the Dataflow Compiler and its own post-processing on the Pi. Transformer-based detectors (DETR family) were not attempted; community reports describe them failing at the parse step on the Hailo-10H.
+- An external model needs an x86 host with the Dataflow Compiler and its own post-processing on the Pi. Transformer-based detectors (DETR family) were not attempted; community reports describe them failing at the parse step on the Hailo-10H ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979)).
 - Accuracy was only assessed qualitatively, without annotated data.
 
 ### Conclusion
