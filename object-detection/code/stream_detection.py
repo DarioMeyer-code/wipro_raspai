@@ -150,6 +150,7 @@ class Detector:
         self.cond = threading.Condition()
         self.lock = threading.Lock()          # protects model switching
         self.running = True
+        self.shutting_down = lambda: False   # set in main() to the server state
         self.hailo, self.model_name, self.model_info = None, None, None
         self.stats = {"fps": 0.0, "inference_ms": 0.0, "detections": [], "temp_c": 0.0}
         self.summary = defaultdict(lambda: {"samples": 0, "fps": 0.0, "inference_ms": 0.0,
@@ -368,7 +369,8 @@ class Detector:
               f"{temp:.1f} C | {[d['label'] for d in self.stats['detections']]}", flush=True)
 
     def frames(self):
-        while self.running:
+        # End the stream when the server shuts down; otherwise an open browser blocks Ctrl+C and pkill
+        while self.running and not self.shutting_down():
             with self.cond:
                 self.cond.wait(timeout=2)
                 frame = self.frame
@@ -501,7 +503,9 @@ def main():
     host = args.host or tailscale_ip()
     print(f"Stream: http://{host}:{args.port}", flush=True)
     try:
-        uvicorn.run(app, host=host, port=args.port, log_level="warning")
+        server = uvicorn.Server(uvicorn.Config(app, host=host, port=args.port, log_level="warning"))
+        det.shutting_down = lambda: server.should_exit
+        server.run()
     finally:
         det.stop()
 

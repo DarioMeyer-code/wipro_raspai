@@ -23,7 +23,7 @@ The tools create `logs/`, `results/` and `snapshots/` in this folder. Git ignore
 
 Requirements: the setup from the [root README](../../README.md#2-setup) is complete (Hailo packages, camera), and hailo-apps is installed for the test videos and the test image ([README 1.3](../README.md#hailo-apps-hailo-apps)).
 
-Clone the repository on the Pi and work in this folder. The scripts use the system packages Picamera2, HailoRT, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo:
+Clone the repository on the Pi and work in this folder. The scripts use the system packages Picamera2, HailoRT, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo. The venv must include the system packages (`--system-site-packages`), because the libcamera Python bindings are not on PyPI ([Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 9.5):
 
 ```bash
 git clone https://github.com/DarioMeyer-code/wipro_raspai.git
@@ -73,6 +73,18 @@ Options: `--model --threshold --width --height --quality --port --host`.
 - Measurements: every 2 s to `logs/measurements_<date>.csv` (time, source, model, type, fps, inference_ms, temp, n_detections, threshold).
 - `hailort.log` goes to `logs/`.
 
+Post-processing per model type:
+
+| Type | Models | Post-processing |
+|---|---|---|
+| Detection | all YOLO HEFs with NMS on the chip | none needed |
+| Classification | `resnet_v1_50_h10` | top-3 of 1000 ImageNet classes |
+| Pose | `yolov8s_pose_h10`, `yolov8m_pose_h10` | `postproc_yolov8_pose` from picamera2-examples `pose_utils.py`, imported unchanged |
+| Instance segmentation | `yolov5n_seg_h10` | own implementation following hailo-apps `instance_segmentation` (MIT), NMS with OpenCV |
+| External | NanoDet (`models/*.hef`) | own decoding and NMS, see [chapter 2](../build_hef_fromExternalModel/README.md) |
+
+The segmentation code of hailo-apps needs `scipy` and a compiled `cython_nms` module, which the venv does not have. A shorter version based on OpenCV was simpler than installing both.
+
 ## Benchmark on a test video
 
 Stop the stream first: the camera and the Hailo can only be used by one process.
@@ -86,7 +98,7 @@ Options: `--models <file names>` (default: all detection, classification and Nan
 
 - Per model: one warm-up inference (not measured), then for every frame resize to the model input and BGR→RGB (NanoDet: letterbox 416, BGR), Hailo inference and evaluation.
 - Output: `results/benchmark_<video>_<time>_summary.csv`, `..._frames.csv`, and `results/frames/*.jpg` (sample frames with boxes). To keep a run, append its summary rows to [`../results/benchmark_summary.csv`](../results/benchmark_summary.csv) (same columns) and commit the file.
-- Own test video: any video works; pass it with `--video`. We recorded test video A with Picamera2 at 1280×720 and 30 fps with the software H.264 encoder (the Pi 5 has no hardware H.264 encoder). It is not in the repository because it shows a person.
+- Own test video: any video works; pass it with `--video`. We recorded test video A with Picamera2 at 1280×720 and 30 fps with the H.264 encoder (on the Pi 5, Picamera2 encodes H.264 in software with FFmpeg, [Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 7.1.1). It is not in the repository because it shows a person.
 
 ## NanoDet check
 
@@ -97,4 +109,4 @@ Options: `--models <file names>` (default: all detection, classification and Nan
 
 `bus.jpg` is an example image installed with hailo-apps in `/usr/local/hailo/resources/images/`; any other image works too. Images with boxes are saved to `results/nanodet/`. With `--compare-cpu`, the lines `PHASE_CPU_START/END` and `PHASE_HAILO_START/END` give Unix times to read CPU load and temperature for each phase in Netdata.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–20.11.2026. On 20.11.2026 the setup above was repeated in an empty folder with only the files of this repository: stream with all model types, `nanodet_check.py --compare-cpu`, benchmark on test video B.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–22.11.2026. On 22.11.2026 stopping the stream was tested with an open browser connection. On 20.11.2026 the setup above was repeated in an empty folder with only the files of this repository: stream with all model types, `nanodet_check.py --compare-cpu`, benchmark on test video B.
