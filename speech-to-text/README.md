@@ -13,7 +13,7 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 | Path | Status |
 |---|---|
 | Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
-| Unsupported model (chapter 2) | QuartzNet 15x5 German parses; compilation not finished yet (still running after about 9 h) |
+| Unsupported model (chapter 2) | QuartzNet 15x5 German parses; compiling the whole model fails (compiler crash after about 12 h) |
 | Measurements (chapter 3) | Not started; one end-to-end run with the sample file, one English and one German sentence recorded with the Jabra |
 
 | Folder / file | Content |
@@ -222,7 +222,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 |---|---|
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parsing works after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). Compilation has not finished: first run stopped after about 5 h, second run still searching after about 9 h ([T-STT-03](#t-stt-03-compiler-does-not-finish-the-partition-into-contexts)) |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parsing works after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). Compiling the whole model fails: first run stopped after about 5 h, second run crashed after about 12 h of partition search ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)) |
 | [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached yet |
 
 ---
@@ -259,7 +259,7 @@ Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-trouble
 |---|---|---|
 | T-STT-01 | `arecord`: `Cannot get card index for 2` | 1.3 |
 | T-STT-02 | Parser: `Invalid kernel shape for base dw layer` on 1D convolutions | 2.3 |
-| T-STT-03 | Compiler does not finish the partition into contexts | 2.3 |
+| T-STT-03 | Compiler finds no partition into contexts and crashes | 2.3 |
 
 ### T-STT-01 `arecord`: `Cannot get card index for 2`
 
@@ -302,9 +302,9 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 **Tested with:** DFC 5.1.0, QuartzNet 15x5 German (OpenVoiceOS ONNX export), 22.11.2026.
 
-### T-STT-03 Compiler does not finish the partition into contexts
+### T-STT-03 Compiler finds no partition into contexts and crashes
 
-**Symptom:** `hailo compiler` on QuartzNet (optimized with random calibration data) passes the pre-partition after 21 min, fails the single-context attempt and then stays at `Finding the best partition to contexts...` ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-quick-compile-test-with-random-calibration-data-not-finished)):
+**Symptom:** `hailo compiler` on QuartzNet (optimized with random calibration data) passes the pre-partition after 21 min, fails the single-context attempt and then stays at `Finding the best partition to contexts...` ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-quick-compile-test-with-random-calibration-data-failed)):
 
 ```
 [info] quartznet_de_10s_2d Successful Pre Partition (duration: 21m 1s)
@@ -316,13 +316,21 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 After about 5 hours there was no further output. The container was still working (`docker stats`: about 450 % CPU, 7.2 GiB RAM), so the process had not hung. We stopped it because the PC could not run overnight.
 
-Second run with the same file on an Intel Core i5-9500T (6 cores, 11.7 GiB RAM): the same messages, pre-partition 23 min, and after about 9 hours of partition search still no result (24.11.2026, 08:19, `docker stats`: about 100 % CPU, 6.5 GiB RAM). The run continues.
+Second run with the same file on an Intel Core i5-9500T (6 cores, 11.7 GiB RAM): the same messages and a pre-partition of 23 min. After about 12 hours of partition search (23.11.2026, 23:07 to 24.11.2026, 11:22) the compiler crashed:
 
-**Cause:** not known yet. The single-context message shows that the model needs about 4.5 times the resources that fit on the chip at once (357 of 80), so the compiler has to split it into several contexts. **Assumption:** with 171 layers and very wide depthwise kernels the search for a partition takes much longer than for NanoDet (4 contexts, 8 min in total).
+```
+compiler: ../include/network_graph/resources.hpp:298: void network_graph::Resources::set_estimated_l4_output_blocks(uint32_t): Assertion `m_estimated_l4_output_blocks == estimated_l4_output_blocks' failed.
+[error] Failed to produce compiled graph
+[error] BackendAllocatorException: Compilation failed with unexpected crash
+```
 
-**Fix:** open. Options in [2.3, next steps](build_hef_fromExternalModel/README.md#next-steps-todo).
+The container ended with exit code 1; `docker inspect` reports `OOMKilled: false`, so it did not run out of memory. No `.hef` was written.
 
-**Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23./24.11.2026.
+**Cause:** not known. The single-context message shows that the model needs about 4.5 times the resources that fit on the chip at once (357 of 80), so the compiler has to split it into several contexts. The crash is a failed internal consistency check (assertion) in the compiler, which it reports itself as an "unexpected crash"; it is not caused by a setting on our side. We found no report of this assertion in the Hailo Community (searched 24.11.2026). **Assumption:** the model size, the 10 s window or the wide depthwise kernels drive the compiler into this state; which of them is not known.
+
+**Fix:** none for the whole model with DFC 5.1.0. Options in [2.3, next steps](build_hef_fromExternalModel/README.md#next-steps-todo).
+
+**Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23./24.11.2026 (crash).
 ---
 
 ## 5. Implementation effort and conclusion

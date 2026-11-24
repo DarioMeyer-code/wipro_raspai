@@ -2,7 +2,7 @@
 
 This folder holds chapter 2 of the [speech-to-text README](../README.md). It documents whether a speech recognition model that Hailo has **not** prepared, neither the architecture nor the weights, can be compiled for the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0). Problems are explained in detail in [chapter 4 of the capability README](../README.md#4-troubleshooting-for-chapters-1-and-2).
 
-**Status (24.11.2026): parsing works, compilation not finished.** The German QuartzNet 15x5 parses after converting its 1D convolutions to 2D. The compile test with random calibration data has not found a partition into contexts yet: the first run was stopped after about 5 hours, the second run was still searching after about 9 hours ([T-STT-03](../README.md#t-stt-03-compiler-does-not-finish-the-partition-into-contexts)).
+**Status (24.11.2026): parsing works, compiling the whole model fails.** The German QuartzNet 15x5 parses after converting its 1D convolutions to 2D. The compile test with random calibration data found no partition into contexts: the first run was stopped after about 5 hours, the second run crashed with an internal compiler error after about 12 hours of partition search ([T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
 
 > **Prerequisite:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
 
@@ -109,7 +109,7 @@ hailo parser onnx quartznet_de_10s_2d.onnx --hw-arch hailo10h --har-path quartzn
 
 All convolutions are accepted, including the depthwise kernels of width 33 to 87.
 
-### Step 5: Quick compile test with random calibration data (not finished)
+### Step 5: Quick compile test with random calibration data (failed)
 
 Before preparing real calibration data (mel spectrograms computed exactly like NeMo, from German speech), we tested whether the model compiles at all. Random calibration data is enough for that; the resulting `.hef` would not recognise speech.
 
@@ -133,19 +133,20 @@ We repeated the compiler step with the same `quartznet_de_random_opt.har` on a m
 |---|---|---|
 | Compiler: pre-partition | 23 min | `Successful Pre Partition (duration: 22m 54s)` |
 | Compiler: single context | – | `Resources presolve failed: lcus=(357/80)`, same as on the first machine |
-| Compiler: partition into contexts | still running after about 9 h (started 23.11.2026, about 23:10; checked 24.11.2026, 08:19) | `Finding the best partition to contexts...`, no further output; `docker stats`: about 100 % CPU, 6.5 GiB RAM |
+| Compiler: partition into contexts | about 12 h 15 min, then crash (23.11.2026, 23:07 to 24.11.2026, 11:22) | `Finding the best partition to contexts...`; after 9 h `docker stats` showed about 100 % CPU and 6.5 GiB RAM |
+| Result | 12 h 38 min in total, exit code 1, no `.hef` | `BackendAllocatorException: Compilation failed with unexpected crash`; not out of memory (`docker inspect`: `OOMKilled` false) |
 
-Details and options: [T-STT-03](../README.md#t-stt-03-compiler-does-not-finish-the-partition-into-contexts).
+Details and options: [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes).
 
 **Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1). Parsing, optimization and the first compile run on a Garuda Linux host (i7-4790, 31 GB RAM, GTX 1070), 22.11.2026; second compile run on an Intel Core i5-9500T (6 cores, 11.7 GiB RAM), 23./24.11.2026.
 
 ### Next steps (TODO)
 
-- Find out how long the partition search takes and what drives it, for example by compiling only the first blocks of the model (`--end-node-names`).
+- Compile only the first blocks of the model (`--end-node-names`) to see whether the wide depthwise kernels fit on the chip and how the compile time grows with the model size.
+- If parts compile: split the model into several parts, compile each part to its own `.hef` and run them one after another on the Pi (**assumption**: this avoids the partition search that crashes).
 - Shorter window (for example 5 s instead of 10 s) and compare.
 - Read the DFC User Guide 5.1.0 on context partitioning and compiler options.
-- Let the second compile run continue and record the result.
-- Split the model into several parts, compile each part to its own `.hef` and run them one after another on the Pi (**assumption**: this avoids the partition search that does not finish).
+- Report the crash in the Hailo Community.
 - Then: preprocessing (64 mel bands as in NeMo) and CTC decoding, test on the CPU with a German recording, real calibration data.
 
 ## 2.4 Integration of the compiled `.hef`
