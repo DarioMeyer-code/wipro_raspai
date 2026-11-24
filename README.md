@@ -297,12 +297,15 @@ One row per tested model. Figures stay in the capability README.
 |---|---|---|---|---|
 | deepseek_r1_distill_qwen:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Runs out of the box | [conversational-ai](conversational-ai/README.md) |
 | llama3.2:3b, qwen2.5-coder:1.5b, qwen2.5-instruct:1.5b, qwen2:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | In catalogue, **TODO** test | [conversational-ai](conversational-ai/README.md) |
-| yolov8m_h10 | Object detection | `hailo-models` (apt) | Runs out of the box | [object-detection](object-detection/README.md) |
-| yolov11m_h10 | Object detection | `hailo-models` (apt) | Runs out of the box (no demo uses it) | [object-detection](object-detection/README.md) |
-| resnet_v1_50_h10 | Image classification | `hailo-models` (apt) | Runs out of the box | [object-detection](object-detection/README.md) |
-| yolov8s_pose_h10 | Pose estimation | `hailo-models` (apt) | Runs via Picamera2 example | [object-detection](object-detection/README.md) |
-| yolov8m_pose_h10 | Pose estimation | `hailo-models` (apt) | rpicam demo runs, but shows no skeletons (A8) | [object-detection](object-detection/README.md) |
-| yolov5n_seg_h10 | Segmentation | `hailo-models` (apt) | Runs, needs a desktop window (A5) | [object-detection](object-detection/README.md) |
+| yolov8m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
+| yolov11m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
+| yolov5m_wo_spp, yolov11n, yolov11m, yolov11x | Object detection | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs; yolov11x is too slow for 30 fps live video | [object-detection](object-detection/README.md) |
+| NanoDet-Plus-m-1.5x | Object detection | Compiled by us (DFC 5.1.0) | Runs | [object-detection, chapter 2](object-detection/build_hef_fromExternalModel/README.md) |
+| yolov8s_pose_h10 | Pose estimation | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
+| yolov8m_pose_h10 | Pose estimation | `hailo-models` (apt) | Runs, except in the rpicam demo ([T-OD-03](object-detection/README.md#t-od-03-pose-demo-draws-no-skeletons)) | [object-detection](object-detection/README.md) |
+| yolov8m_pose | Pose estimation | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs | [object-detection](object-detection/README.md) |
+| yolov5n_seg_h10 | Instance segmentation | `hailo-models` (apt) | Runs; the rpicam demo needs the Pi desktop | [object-detection](object-detection/README.md) |
+| resnet_v1_50_h10 | Image classification | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 
 ### 4.2 Known limitations
 

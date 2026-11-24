@@ -10,7 +10,7 @@ The code was written with AI assistance (Claude) and checked by the team: the CO
 |---|---|
 | `stream_detection.py` | Tool: live stream in the browser with model and source selection, `/stats`, `/snapshot`, CSV measurements |
 | `benchmark_video.py` | Tool: model comparison on a test video; every model gets the same frames ([README 3.2](../README.md#32-results)) |
-| `nanodet_check.py` | Tool: checks the compiled NanoDet HEF on images; with `--compare-cpu` also runs the original ONNX model on the CPU ([README 3.2](../README.md#32-results), "CPU vs. Hailo") |
+| `nanodet_check.py` | Tool: checks the compiled NanoDet HEF on images; with `--compare-cpu` also runs the original ONNX model on the CPU ([README 3.2](../README.md#32-results), "External model NanoDet: CPU vs. Hailo") |
 | `postprocessing.py` | Library used by the three tools: COCO class names and the post-processing on the CPU for NanoDet, pose and instance segmentation |
 | `pose_utils.py` | Pose post-processing from [picamera2-examples](https://github.com/raspberrypi/picamera2-examples) (`examples/hailo/pose_utils.py`, BSD-2-Clause), copied unchanged |
 | `models/nanodet.hef` | NanoDet-Plus-m-1.5x, compiled by us with the Dataflow Compiler 5.1.0 for the Hailo-10H ([chapter 2](../build_hef_fromExternalModel/README.md)) |
