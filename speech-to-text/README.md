@@ -13,7 +13,7 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 | Path | Status |
 |---|---|
 | Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
-| Unsupported model (chapter 2) | Not started |
+| Unsupported model (chapter 2) | QuartzNet 15x5 German parses; compilation not finished yet (still running after about 9 h) |
 | Measurements (chapter 3) | Not started; one end-to-end run with the sample file, one English and one German sentence recorded with the Jabra |
 
 | Folder / file | Content |
@@ -216,9 +216,14 @@ No problems so far, so there are no troubleshooting entries yet.
 
 ## 2. Integration of unsupported models
 
-Not started. Chapter 2 will live in its own folder `build_hef_fromExternalModel/`, as for the other capabilities.
+Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](build_hef_fromExternalModel/README.md).
 
-Candidate found so far: the Hailo repository [hailocs/hailo-whisper](https://github.com/hailocs/hailo-whisper) contains export, conversion and evaluation scripts for Whisper tiny/tiny.en and base/base.en on the Hailo-8 and Hailo-10H. It asks for DFC 5.x for the Hailo-10H and was tested on x86 with Ubuntu 22. Whether it works with our DFC 5.1.0 ([setup](../setup_dataflow_compiler_external_models/README.md)) is open.
+| Section | Short result |
+|---|---|
+| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
+| [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parsing works after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). Compilation has not finished: first run stopped after about 5 h, second run still searching after about 9 h ([T-STT-03](#t-stt-03-compiler-does-not-finish-the-partition-into-contexts)) |
+| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached yet |
 
 ---
 
@@ -253,6 +258,8 @@ Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-trouble
 | ID | Issue | Chapter |
 |---|---|---|
 | T-STT-01 | `arecord`: `Cannot get card index for 2` | 1.3 |
+| T-STT-02 | Parser: `Invalid kernel shape for base dw layer` on 1D convolutions | 2.3 |
+| T-STT-03 | Compiler does not finish the partition into contexts | 2.3 |
 
 ### T-STT-01 `arecord`: `Cannot get card index for 2`
 
@@ -276,6 +283,46 @@ arecord: main:850: audio open error: No such file or directory
 
 **Tested with:** kernel 6.18.50+rpt-rpi-2712, Jabra SPEAK 510, 19.11.2026.
 
+
+### T-STT-02 Parser: `Invalid kernel shape for base dw layer` on 1D convolutions
+
+**Symptom:** parsing QuartzNet with a fixed input `[1, 64, 1000]` stops at the first convolution ([2.3, step 3](build_hef_fromExternalModel/README.md#step-3-fix-the-input-length-and-parse-failed)):
+
+```
+UnsupportedModelError: Invalid kernel shape for base dw layer base_dw1 (translated from /encoder/encoder.0/mconv.0/conv/Conv).
+Either the input shape doesn't match the kernel shape, or the calculated groups number doesn't match the expected ratio between kernel shape and input shape.
+Kernel features: 64 Input features: 1000 Groups: 15
+```
+
+**Cause:** the model uses 1D convolutions on a 3D input `[batch, 64 mel bands, time]`. The parser reads the time axis (1000) as the channel axis, so the depthwise convolution with 64 groups does not fit (1000 ÷ 64 = 15). The same message is reported in the Hailo Community for the 1D convolution of distil-whisper ([thread](https://community.hailo.ai/t/using-rpi5-hailo8-ai-hat-26-tops-for-local-voice-transcription/16092)).
+
+**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef_fromExternalModel/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime.
+
+**Verification:** `same best character per time step: 100.0 %`, and `hailo parser` ends with `Saved HAR to: .../quartznet_de.har`.
+
+**Tested with:** DFC 5.1.0, QuartzNet 15x5 German (OpenVoiceOS ONNX export), 22.11.2026.
+
+### T-STT-03 Compiler does not finish the partition into contexts
+
+**Symptom:** `hailo compiler` on QuartzNet (optimized with random calibration data) passes the pre-partition after 21 min, fails the single-context attempt and then stays at `Finding the best partition to contexts...` ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-quick-compile-test-with-random-calibration-data-not-finished)):
+
+```
+[info] quartznet_de_10s_2d Successful Pre Partition (duration: 21m 1s)
+[error] quartznet_de_10s_2d  Single Context Partition Failed (duration: 0s)
+[info] Single context flow failed: Recoverable single context error - Resources presolve failed: lcus=(357/80)
+[info] Using Multi-context flow
+[info] Finding the best partition to contexts...
+```
+
+After about 5 hours there was no further output. The container was still working (`docker stats`: about 450 % CPU, 7.2 GiB RAM), so the process had not hung. We stopped it because the PC could not run overnight.
+
+Second run with the same file on an Intel Core i5-9500T (6 cores, 11.7 GiB RAM): the same messages, pre-partition 23 min, and after about 9 hours of partition search still no result (24.11.2026, 08:19, `docker stats`: about 100 % CPU, 6.5 GiB RAM). The run continues.
+
+**Cause:** not known yet. The single-context message shows that the model needs about 4.5 times the resources that fit on the chip at once (357 of 80), so the compiler has to split it into several contexts. **Assumption:** with 171 layers and very wide depthwise kernels the search for a partition takes much longer than for NanoDet (4 contexts, 8 min in total).
+
+**Fix:** open. Options in [2.3, next steps](build_hef_fromExternalModel/README.md#next-steps-todo).
+
+**Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23./24.11.2026.
 ---
 
 ## 5. Implementation effort and conclusion
