@@ -2,15 +2,35 @@
 
 This folder holds chapter 2 of the [speech-to-text README](../README.md). It documents whether a speech recognition model that Hailo has **not** prepared, neither the architecture nor the weights, can be compiled for the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0). Problems are explained in detail in [chapter 4 of the capability README](../README.md#4-troubleshooting-for-chapters-1-and-2).
 
-**Status (24.11.2026): parsing works, compiling the whole model fails.** The German QuartzNet 15x5 parses after converting its 1D convolutions to 2D. The compile test with random calibration data found no partition into contexts: the first run was stopped after about 5 hours, the second run crashed with an internal compiler error after about 12 hours of partition search ([T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+**Status (25.11.2026):** the German QuartzNet 15x5 cannot be compiled in one piece, but it can be compiled in parts.
+
+- The whole model and a part that was still too large make the compiler crash ([why](#why-large-pieces-fail-to-compile), [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+- We therefore cut the model into six parts. Parts 1 to 4 are compiled; parts 5 and 6 are being compiled.
+- On the CPU, the model and our preprocessing recognise German, and the parts in a row give exactly the same result as the whole model.
+- Open: compile parts 5 and 6, run all parts on the Pi, compare with Whisper-Base.
 
 > **Prerequisite:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
 
 | File | Purpose |
 |---|---|
-| [`to_conv2d.py`](to_conv2d.py) | Rewrites the 1D QuartzNet ONNX into an equivalent 2D model the parser accepts, removes `Transpose` and `LogSoftmax` after the last Conv, and checks the result against the original with ONNX Runtime |
+| [`to_conv2d.py`](to_conv2d.py) | Rewrites the 1D QuartzNet ONNX into an equivalent 2D model the parser accepts and checks it against the original (step 4) |
+| [`quartznet_cpu.py`](quartznet_cpu.py) | Preprocessing (64 mel bands as in NeMo, NumPy only), CTC decoding and a CPU test of the ONNX models with a WAV file (step 7) |
+| [`split_parts.py`](split_parts.py) | Cuts the 10 s 2D model into parts, writes the calibration data for each part and checks the parts against the whole model (steps 8 and 11) |
 
-Model files and logs are not committed. They stay in `~/hailo/work/quartznet_de/` on the PC.
+Model files, calibration data and logs are not committed. They stay in `~/hailo/work/quartznet_de/` on the PC.
+
+### The way in short
+
+| Step | What | Result |
+|---|---|---|
+| 1 to 2 | Download and inspect the model | 171 convolutions, nothing else that is hard for the Hailo |
+| 3 to 4 | Parse | Works after converting the 1D convolutions to 2D |
+| 5 | Compile the whole model | Fails: the compiler searches for 5 h and 12 h and crashes |
+| 6 | Compile only the first three blocks | Works: 1 h 35 min, 8 contexts, about 18 ms per 10 s window on the Pi |
+| 7 | Test the model on the CPU | Recognises German; our preprocessing matches NeMo |
+| 8 to 10 | Cut into 5 parts, calibrate with German speech, optimize, compile | Parts 1 to 4 compile; part 5 crashes like step 5 |
+| 11 | Cut part 5 again (6 parts in total) | Parts 5 and 6 optimized, compilation running |
+| 12 | Run on the Pi, compare with Whisper-Base | Open |
 
 ---
 
@@ -42,6 +62,13 @@ NVIDIA reports a word error rate of 11.78 % on the Mozilla Common Voice (MCV) Ge
 
 ## 2.3 Compile to `.hef`
 
+We used two machines with the same Docker image `hailo-dfc:5.1.0`:
+
+| Machine | Used for |
+|---|---|
+| PC with GPU: Intel Core i7-4790, 31 GB RAM, NVIDIA GTX 1070 | Parsing, optimizing (needs the GPU), CPU tests |
+| Always-on machine: Intel Core i5-9500T, 6 cores, 11.7 GiB RAM for the container, no GPU | Long compile runs (the compiler needs no GPU) |
+
 ### Step 1: Download the model
 
 On the PC, outside the container:
@@ -52,66 +79,40 @@ BASE=https://huggingface.co/OpenVoiceOS/stt_de_quartznet15x5_onnx/resolve/main
 wget $BASE/model.onnx $BASE/vocab.txt $BASE/config.json
 ```
 
-`model.onnx` has 76 MB. `config.json` lists `features_size: 64` and `subsampling_factor: 2`. `vocab.txt` holds the characters, one per line (`▁` is the space).
+`model.onnx` has 76 MB. `config.json` lists `features_size: 64` and `subsampling_factor: 2`. `vocab.txt` holds the output characters, one per line (`▁` is the space).
 
 ### Step 2: Inspect the model
 
-In the container (`docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0`) we printed inputs, outputs, operators and the attributes of every Conv with a short Python script based on `onnx`. Result:
+In the container (`docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0`) we printed inputs, outputs, operators and the attributes of every Conv with a short Python script based on `onnx`:
 
 | Property | Value |
 |---|---|
 | Opset | 17 |
-| Input `audio_signal` | `[batch, 64, time]`, batch and time dynamic. 64 mel bands per 10 ms frame |
-| Output `logprobs` | `[batch, time / 2, 32]`, 32 classes (characters and CTC blank) |
+| Input `audio_signal` | `[batch, 64, time]`, batch and time dynamic: 64 mel bands per 10 ms frame |
+| Output `logprobs` | `[batch, time / 2, 32]`: 32 classes (characters and CTC blank) |
 | Operators | 171 `Conv`, 78 `Relu`, 15 `Add`, 1 `Transpose`, 1 `LogSoftmax` |
 | Conv layers | 94 with kernel 1; 77 depthwise (groups = channels) with kernels 33, 39, 51, 63, 75 and 87; one with stride 2, one with dilation 2 |
 
-Batch normalisation and dropout are already folded into the convolutions by the export.
+The model is a chain of 15 residual blocks between an input and an output stage. Batch normalisation and dropout are already folded into the convolutions by the export.
 
 ### Step 3: Fix the input length and parse (failed)
 
-The parser needs fixed shapes. We set batch 1 and 1000 frames (10 s, the same window as Whisper on the Hailo-10H), checked the model with ONNX Runtime (output `(1, 500, 32)`) and saved it as `quartznet_de_10s.onnx`. Parsing up to the last Conv:
-
-```bash
-hailo parser onnx quartznet_de_10s.onnx --hw-arch hailo10h \
-  --end-node-names /decoder_layers/decoder_layers.0/Conv --har-path quartznet_de.har
-```
-
-The parser stops at the first convolution because it reads the 3D input with the time axis as channels: [T-STT-02](../README.md#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions).
+The parser needs fixed shapes. We set batch 1 and 1000 frames (10 s, the same window as Whisper on the Hailo-10H) and saved the model as `quartznet_de_10s.onnx`. Parsing it stops at the first convolution, because the parser reads the time axis of the 3D input as channels: [T-STT-02](../README.md#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions).
 
 ### Step 4: Convert 1D to 2D and parse (successful)
 
-[`to_conv2d.py`](to_conv2d.py) turns the input `[1, 64, 1000]` into `[1, 64, 1, 1000]` and every Conv1d with kernel *k* into a Conv2d with kernel 1 × *k*; the weights only get an extra axis. `Transpose` and `LogSoftmax` are removed; the Pi does them on the CPU. The same principle is used by hailo-whisper for the 1D convolutions of Whisper.
+[`to_conv2d.py`](to_conv2d.py) turns the input `[1, 64, 1000]` into an "image" of height 1, `[1, 64, 1, 1000]`, and every Conv1d with kernel *k* into a Conv2d with kernel 1 × *k*; the weights only get an extra axis. `Transpose` and `LogSoftmax` at the end are removed; the Pi does them on the CPU. hailo-whisper uses the same principle for the 1D convolutions of Whisper.
 
 ```bash
 python3 to_conv2d.py quartznet_de_10s.onnx quartznet_de_10s_2d.onnx
-```
-
-```
-converted 171 Conv layers, removed after last Conv: ['Transpose', 'LogSoftmax']
-input  audio_signal: [1, 64, 1, 1000]
-output /decoder_layers/decoder_layers.0/Conv_output_0: [1, 32, 1, 500]
-max abs difference to original: 1.91e-05
-same best character per time step: 100.0 %
-```
-
-The last two lines compare both models on the same random input: the converted model computes the same result. Then:
-
-```bash
 hailo parser onnx quartznet_de_10s_2d.onnx --hw-arch hailo10h --har-path quartznet_de.har
 ```
 
-```
-[info] Start nodes mapped from original model: 'audio_signal': 'quartznet_de_10s_2d/input_layer1'.
-[info] End nodes mapped from original model: '/decoder_layers/decoder_layers.0/Conv'.
-[info] Saved HAR to: /work/quartznet_de/quartznet_de.har
-```
+The script compares both models on the same random input (`max abs difference to original: 1.91e-05`, `same best character per time step: 100.0 %`), so the conversion does not change the result. The parser then accepts all 171 convolutions, including the depthwise kernels of width 33 to 87 (`Saved HAR to: /work/quartznet_de/quartznet_de.har`).
 
-All convolutions are accepted, including the depthwise kernels of width 33 to 87.
+### Step 5: Compile the whole model (failed)
 
-### Step 5: Quick compile test with random calibration data (failed)
-
-Before preparing real calibration data (mel spectrograms computed exactly like NeMo, from German speech), we tested whether the model compiles at all. Random calibration data is enough for that; the resulting `.hef` would not recognise speech.
+To see whether the model compiles at all before preparing real calibration data, we optimized it with random calibration data (`--use-random-calib-set`, optimization level 0) and compiled it. Such a `.hef` would not recognise speech, but it shows whether the compiler gets through.
 
 ```bash
 echo "model_optimization_flavor(optimization_level=0, compression_level=0)" > quick.alls
@@ -120,35 +121,143 @@ hailo optimize quartznet_de.har --use-random-calib-set --model-script quick.alls
 hailo compiler quartznet_de_random_opt.har
 ```
 
-| Phase | Duration | Log |
+| Run | Machine | Result |
 |---|---|---|
-| Optimize (64 random entries) | about 6 min | `Using dataset with 64 entries for calibration`, finished |
-| Compiler: pre-partition | 21 min | `Successful Pre Partition (duration: 21m 1s)` |
-| Compiler: single context | – | `Resources presolve failed: lcus=(357/80)`, so the compiler switches to `Multi-context flow` |
-| Compiler: partition into contexts | stopped after about 5 h | `Finding the best partition to contexts...`, no further output; CPU about 450 % and 7.2 GiB RAM in the container |
+| 1 (22.11.2026) | PC with GPU | Still searching a partition into contexts after about 5 h, stopped by us |
+| 2 (23./24.11.2026) | Always-on machine | Compiler crash after 12 h 38 min, no `.hef` |
 
-We repeated the compiler step with the same `quartznet_de_random_opt.har` on a machine that can run day and night (Intel Core i5-9500T, 6 cores, 11.7 GiB RAM for the container, same Docker image):
+What happened and why: [Why large pieces fail to compile](#why-large-pieces-fail-to-compile). The log lines: [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes).
 
-| Phase | Duration | Log |
-|---|---|---|
-| Compiler: pre-partition | 23 min | `Successful Pre Partition (duration: 22m 54s)` |
-| Compiler: single context | – | `Resources presolve failed: lcus=(357/80)`, same as on the first machine |
-| Compiler: partition into contexts | about 12 h 15 min, then crash (23.11.2026, 23:07 to 24.11.2026, 11:22) | `Finding the best partition to contexts...`; after 9 h `docker stats` showed about 100 % CPU and 6.5 GiB RAM |
-| Result | 12 h 38 min in total, exit code 1, no `.hef` | `BackendAllocatorException: Compilation failed with unexpected crash`; not out of memory (`docker inspect`: `OOMKilled` false) |
+### Step 6: Compile only the first three blocks (successful)
 
-Details and options: [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes).
+To find out whether a smaller piece compiles, and whether the wide depthwise kernels fit on the chip at all, we compiled only the beginning of the model: the input stage and residual blocks 1 to 3. Every block ends with an `Add` (the residual connection) and no connection crosses a block boundary, so the end of a block is a clean place to cut.
 
-**Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1). Parsing, optimization and the first compile run on a Garuda Linux host (i7-4790, 31 GB RAM, GTX 1070), 22.11.2026; second compile run on an Intel Core i5-9500T (6 cores, 11.7 GiB RAM), 23./24.11.2026.
+```bash
+END=$(python3 -c "import onnx; m=onnx.load('quartznet_de_10s_2d.onnx'); print([n.name for n in m.graph.node if n.op_type=='Add'][2])")
+hailo parser onnx quartznet_de_10s_2d.onnx --hw-arch hailo10h --end-node-names "$END" --har-path part_b3.har
+hailo optimize part_b3.har --use-random-calib-set --model-script quick.alls --output-har-path part_b3_random_opt.har
+time hailo compiler part_b3_random_opt.har
+```
+
+The part compiled in 1 h 35 min (`real 94m40s`) into 8 contexts (3.4 MiB). Compute was used to about 30 % per context, while the control resources of single clusters reached 100 %. So the wide kernels fit; **assumption:** the number of layers limits a context, not the amount of computation.
+
+On the Pi (HailoRT 5.1.1), tested the same way as NanoDet ([object detection, step 7](../../object-detection/build_hef_fromExternalModel/README.md#step-7-test-on-the-raspberry-pi)):
+
+```
+$ hailortcli parse-hef ~/speechToTextExternalModels/part_b3_random.hef
+Network group name: quartznet_de_10s_2d, Multi Context - Number of contexts: 8
+            Input  quartznet_de_10s_2d/input_layer1 UINT8, NHWC(1x1000x64)
+            Output quartznet_de_10s_2d/conv19 UINT8, NHWC(1x500x256)
+$ hailortcli run2 -t 10 set-net ~/speechToTextExternalModels/part_b3_random.hef
+quartznet_de_10s_2d: fps: 55.85
+```
+
+The part processes about 56 windows of 10 s per second, about 18 ms per window. `run2` measures throughput with random input; it does not recognise speech.
+
+### Why large pieces fail to compile
+
+**How the compiler places a model.** The Hailo-10H has a fixed amount of resources (compute units, memory for weights and for intermediate results, control units). The compiler first tries to place the whole network at once ("single context"). If it does not fit, it splits the network into several contexts that the chip loads one after another, and searches for a good split ("Finding the best partition to contexts").
+
+**How we noticed that the model is too large.** The log says it directly:
+
+- Whole model: `Single Context Partition Failed`, `Resources presolve failed: lcus=(357/80)`. The model needs about 4.5 times the control units that fit at once.
+- Part 5 in step 10 (blocks 13 to 15 and the output stage): `SCs: 238/180`, `APUs: 91/90`, `LCUs: 91/60`, `L3 ios: 1357/480`. Several resources are exceeded, the memory for intermediate results almost three times.
+
+**What then went wrong.** For these large pieces the search for a split did not end: after 5 h without result (stopped), after 12 h with a crash of the compiler, and for part 5 after about 5 h with the same crash. The crash is a failed internal check of the compiler (an assertion), not a setting on our side and not a lack of memory ([T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+
+**What worked.** Pieces of three residual blocks compiled, with 256 or 512 channels, in 1.5 to 5 hours each. So we take over the work the compiler fails at: we cut the model ourselves into parts that are small enough, compile each part to its own `.hef` and run them one after another on the Pi. The output of one part is the input of the next; apart from quantization the result is the same as for the whole model.
+
+### Step 7: Test the model on the CPU (successful)
+
+Compiling all parts takes a night. Before that we checked on the CPU that the model recognises German and that our preprocessing matches the one the model was trained with; if not, compiling would not help.
+
+The model expects 64 mel bands per 10 ms, computed as in NVIDIA NeMo. [`quartznet_cpu.py`](quartznet_cpu.py) does this with NumPy only, so the same code can run on the Pi. Compared with `FilterbankFeatures` from NeMo 3.0.0 on test signals of 7.7 s, 9 s and 10 s, the maximum difference is 5e-5. The settings (20 ms Hann window, 10 ms hop, FFT size 512, Slaney mel filters, per-feature normalization) are the QuartzNet defaults in NeMo; the result below confirms them.
+
+```bash
+python3 quartznet_cpu.py test_de.wav --reference "Hallo, ich heisse Fabio und wohne in Rothenburg."
+```
+
+| | Text |
+|---|---|
+| Reference | Hallo, ich heisse Fabio und wohne in Rothenburg. |
+| Original `model.onnx` | hallo ich heiße fadio und ich wohne in rotenburg |
+| 10 s 2D model | hallo ich heiße fadio und ich wohne in rotenburg |
+| Whisper-Base on the Hailo-10H, for comparison ([capability README, step 5](../README.md#13-setup-example-with-one-model)) | Hallo, ich heiße Fabio und ich wohne in Rotenburg. |
+
+The model recognises German, and the 10 s 2D model gives the same text as the original. QuartzNet writes lower case without punctuation; its vocabulary has 32 entries. Both models insert "ich"; the reference sentence was written before the recording, so this may be a wrong reference rather than an error. One sentence is not a comparison; that follows in step 12.
+
+### Step 8: Cut the model into parts and create calibration data
+
+[`split_parts.py`](split_parts.py) cuts the 2D model after the end of blocks 3, 6, 9 and 12 into 5 parts. It cuts after the ReLU that follows each residual `Add`, so the values passed between the parts are never negative and the 8-bit range of the part inputs is not spent on negative values (**assumption**: better quantization).
+
+Each part needs its own calibration data: part 1 gets mel features, part 2 the output of part 1, and so on. The script cuts German speech into 10 s windows, runs the whole model on the CPU and stores the input of every part. Speech: five chapters of [LibriVox, Sammlung kurzer deutscher Prosa 060](https://archive.org/details/sammlung_kurzer_deutscher_prosa_060_2311_librivox) (public domain, read by several people), converted on the host with `ffmpeg -i in.mp3 -ar 16000 -ac 1 -c:a pcm_s16le out.wav` (the container has no `ffmpeg`). At most 150 windows per file, so that the longest chapter (one reader, about 33 min) does not dominate.
+
+```bash
+python3 split_parts.py --calib-dir calib_wav --test test_de.wav
+```
+
+| Result | Value |
+|---|---|
+| Parts | 35, 33, 33, 33 and 37 Conv = 171 |
+| Calibration windows | 352 from 5 files |
+| Calibration data | `calib_part1.npy` `(352, 1, 1000, 64)`, the others `(352, 1, 500, 256)` or `(352, 1, 500, 512)`, 1.2 GB in total |
+| Check with `test_de.wav` | parts in a row vs. whole model: maximum difference 0; same text |
+
+### Step 9: Optimize the parts (PC with GPU)
+
+This time with real calibration data and optimization level 2: after the 8-bit quantization the DFC fine-tunes the part briefly so it loses as little accuracy as possible (needs the GPU; same setting as for NanoDet).
+
+```bash
+echo "model_optimization_flavor(optimization_level=2, compression_level=0)" > parts/opt.alls
+for k in 1 2 3 4 5; do
+  hailo parser onnx parts/part$k.onnx --hw-arch hailo10h --har-path parts/part$k.har
+  hailo optimize parts/part$k.har --calib-set-path parts/calib_part$k.npy \
+    --model-script parts/opt.alls --output-har-path parts/part${k}_opt.har
+done
+```
+
+All parts parsed and optimized. Every optimize log contains `Starting Quantization-Aware Fine-Tuning`, so the fine-tuning ran on the GPU.
+
+### Step 10: Compile the parts (always-on machine)
+
+The optimized `part1_opt.har` to `part5_opt.har` are copied to the always-on machine and compiled one after another in a container that keeps running without a terminal (`docker run -d`):
+
+```bash
+cd /work/quartznet_de/parts
+for k in 1 2 3 4 5; do hailo compiler part${k}_opt.har > compile_part$k.log 2>&1; done
+```
+
+| Part | Content | Compile time | Result |
+|---|---|---|---|
+| 1 | Input stage, blocks 1 to 3 (256 channels, kernel 33) | 1 h 38 min | `part1.hef`, 3.5 MiB |
+| 2 | Blocks 4 to 6 (256 channels, kernel 39) | 1 h 45 min | `part2.hef`, 3.6 MiB |
+| 3 | Blocks 7 to 9 (512 channels, kernel 51) | 3 h 55 min | `part3.hef`, 5.4 MiB |
+| 4 | Blocks 10 to 12 (512 channels, kernel 63) | 4 h 54 min | `part4.hef`, 6.0 MiB |
+| 5 | Blocks 13 to 15 (kernel 75) and output stage (kernel 87 with dilation 2, 1024 channels) | crash after 5 h 12 min | no `.hef` |
+
+Parts with 512 channels take about twice as long as parts with 256. Part 5 failed in the same way as the whole model ([Why large pieces fail to compile](#why-large-pieces-fail-to-compile)).
+
+### Step 11: Cut part 5 again
+
+Part 5 contained the three blocks with kernel 75 and the whole output stage, which has the widest kernel and the only layer with 1024 channels. We cut it after block 15, which gives 6 parts:
+
+```bash
+python3 split_parts.py --blocks 3 6 9 12 15 --out parts6 --test test_de.wav
+cmp parts/calib_part4.npy parts6/calib_part4.npy && echo "parts 1-4 identical"
+```
+
+Parts 1 to 4 and their calibration data come out identical (same cuts, same calibration windows; `cmp` confirms it), so the compiled `part1.hef` to `part4.hef` stay valid. Only the new part 5 (blocks 13 to 15, 33 Conv) and part 6 (output stage, 4 Conv) are parsed and optimized as in step 9 and then compiled on the always-on machine. Check: parts in a row vs. whole model, maximum difference 0.
+
+**Status 25.11.2026:** parts 5 and 6 optimized, compilation running.
+
+**Tested with (steps 1 to 11):** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1), 22. to 25.11.2026; Raspberry Pi 5 with HailoRT 5.1.1, kernel 6.18.50+rpt-rpi-2712, 24.11.2026.
 
 ### Next steps (TODO)
 
-- Compile only the first blocks of the model (`--end-node-names`) to see whether the wide depthwise kernels fit on the chip and how the compile time grows with the model size.
-- If parts compile: split the model into several parts, compile each part to its own `.hef` and run them one after another on the Pi (**assumption**: this avoids the partition search that crashes).
-- Shorter window (for example 5 s instead of 10 s) and compare.
-- Read the DFC User Guide 5.1.0 on context partitioning and compiler options.
-- Report the crash in the Hailo Community.
-- Then: preprocessing (64 mel bands as in NeMo) and CTC decoding, test on the CPU with a German recording, real calibration data.
+- Step 12: runtime script for the Pi: preprocessing, parts 1 to 6 one after another, CTC decoding. Then compare with Whisper-Base on the same German sentences.
+- If part 6 fails: cut the output stage again.
+- Report the compiler crash in the Hailo Community.
 
 ## 2.4 Integration of the compiled `.hef`
 
-Not reached yet.
+So far only the test part from step 6 has run on the Pi, with random input. The complete model follows in step 12.
