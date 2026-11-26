@@ -63,14 +63,14 @@ Open `http://<pi-hostname>:8000`. The server listens only on the Tailscale IP of
 |---|---|
 | `/` | Web page: model and source selection, threshold, snapshot, comparison table per model and source |
 | `/stream.mjpg` | MJPEG stream |
-| `/stats` | Current values as JSON (fps, Hailo ms, temperature, detections) |
+| `/stats` | Current values as JSON (fps, Hailo ms, CPU temperature of the Pi, detections) |
 | `/snapshot` | Saves the current frame as JPEG in `snapshots/` |
 
 Options: `--model --threshold --width --height --quality --port --host`.
 
 - Models are found in `/usr/share/hailo-models/*_h10.hef` (installed with `hailo-h10-all`) and `./models/*.hef`. The type is derived from the HEF outputs: one NMS output means detection, 1000 values classification, 3 outputs with 112 channels NanoDet, 9 outputs pose, 4 outputs segmentation. Other HEFs are listed but cannot be selected. The page shows where each model comes from: `bundled` (installed with `hailo-h10-all`), `model zoo` (link into the hailo-apps resources), `own` (file in `models/`).
 - Sources: `Camera (live)` or every `testdata/*.mp4`. While a video plays, the camera is released.
-- Measurements: every 2 s to `logs/measurements_<date>.csv` (time, source, model, type, fps, inference_ms, temp, n_detections, threshold).
+- Measurements: every 2 s to `logs/measurements_<date>.csv` (time, source, model, type, fps, inference_ms, temp_c of the Pi CPU, n_detections, threshold).
 - `hailort.log` goes to `logs/`.
 
 Post-processing per model type:
@@ -98,6 +98,7 @@ Options: `--models <file names>` (default: all detection, classification and Nan
 
 - Per model: one warm-up inference (not measured), then for every frame resize to the model input and BGR→RGB (NanoDet: letterbox 416, BGR), Hailo inference and evaluation.
 - Output: `results/benchmark_<video>_<time>_summary.csv`, `..._frames.csv`, and `results/frames/*.jpg` (sample frames with boxes). To keep a run, append its summary rows to [`../results/benchmark_summary.csv`](../results/benchmark_summary.csv) (same columns) and commit the file.
+- Columns that need a note: `throughput_fps` counts only resizing and the Hailo call per frame. It leaves out the NanoDet post-processing on the CPU and the video decoding, so it is higher than the fps in the stream. `temp_start_c` and `temp_end_c` are the CPU temperature of the Raspberry Pi, not of the Hailo-10H.
 - Own test video: any video works; pass it with `--video`. We recorded test video A with Picamera2 at 1280×720 and 30 fps with the H.264 encoder (on the Pi 5, Picamera2 encodes H.264 in software with FFmpeg, [Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 7.1.1). It is not in the repository because it shows a person.
 
 ## NanoDet check

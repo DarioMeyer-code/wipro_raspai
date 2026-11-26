@@ -18,6 +18,7 @@ Default paths: models/nanodet.hef and models/nanodet.onnx (change with --hef / -
 Output:  images with boxes in results/nanodet/
 """
 import argparse
+import math
 import os
 import statistics
 import time
@@ -43,7 +44,7 @@ STD = np.array([57.375, 57.12, 58.395], np.float32)
 def stats(ms):
     s = sorted(ms)
     return (f"median {statistics.median(s):6.2f} ms | mean {statistics.mean(s):6.2f} ms | "
-            f"p95 {s[int(0.95 * len(s)) - 1]:6.2f} ms | {1000 / statistics.mean(s):6.1f} frames/s")
+            f"p95 {s[math.ceil(0.95 * len(s)) - 1]:6.2f} ms | {1000 / statistics.mean(s):6.1f} frames/s")
 
 
 def onnx_to_hef_layout(outs):
@@ -115,6 +116,8 @@ def main():
     ap.add_argument("--compare-cpu", action="store_true", help="also run the ONNX model on the CPU")
     ap.add_argument("--runs", type=int, default=100, help="timed runs per image with --compare-cpu")
     a = ap.parse_args()
+    if a.runs < 1:
+        ap.error("--runs must be at least 1")
 
     missing = [p for p in a.images if cv2.imread(p) is None]
     if missing:

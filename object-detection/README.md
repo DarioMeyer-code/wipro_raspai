@@ -181,7 +181,7 @@ What the stream does:
 1. Picamera2 delivers two streams, `main` (1280×720) for display and `lores` (640×640) for the model, as section 9.8 of the Picamera2 manual suggests. The camera's ISP does the scaling, not the CPU. Autofocus has to be enabled explicitly.
 2. `lores` goes through `picamera2.devices.Hailo` to the selected HEF.
 3. Boxes, skeletons or masks are drawn on `main` with OpenCV and sent as an MJPEG stream by FastAPI. The server listens only on the Tailscale IP of the Pi.
-4. In the browser you choose model, source (live camera or a test video) and threshold, save snapshots and see fps, Hailo time and temperature. Measurements are written to a CSV file every 2 seconds.
+4. In the browser you choose model, source (live camera or a test video) and threshold, save snapshots and see fps, Hailo time and the CPU temperature of the Raspberry Pi. Measurements are written to a CSV file every 2 seconds.
 
 Setup, start and all options are in [`code/README.md`](code/README.md).
 

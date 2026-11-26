@@ -20,6 +20,7 @@ Stop the stream first: the Hailo and the camera can only be used by one process.
 """
 import argparse
 import csv
+import math
 import os
 import statistics
 import sys
@@ -170,7 +171,7 @@ def main():
                 "model": name, "type": info["type"], "frames": len(inf_times),
                 "inference_ms_mean": round(statistics.mean(inf_times), 2),
                 "inference_ms_median": round(statistics.median(inf_times), 2),
-                "inference_ms_p95": round(sorted(inf_times)[int(0.95 * len(inf_times)) - 1], 2),
+                "inference_ms_p95": round(sorted(inf_times)[math.ceil(0.95 * len(inf_times)) - 1], 2),   # nearest rank
                 "preprocess_ms_mean": round(statistics.mean(pre_times), 2),
                 "throughput_fps": round(len(inf_times) / t_hailo_total, 1),
                 "results_per_frame": round(statistics.mean(counts), 2),
@@ -184,6 +185,8 @@ def main():
                   f"p95 {row['inference_ms_p95']}) | {row['throughput_fps']:6.1f} fps | "
                   f"{row['results_per_frame']} results/frame | {row['top_labels']}", flush=True)
 
+    if not summary:
+        sys.exit("No model was measured.")
     with open(base + "_summary.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(summary[0].keys()))
         w.writeheader()

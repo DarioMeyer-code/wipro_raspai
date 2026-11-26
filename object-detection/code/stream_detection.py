@@ -21,7 +21,7 @@ Based on: Picamera2 example mjpeg_server.py and the Hailo class picamera2.device
 Sam Meech-Ward, "Every Developer Needs a Raspberry Pi" (https://www.youtube.com/watch?v=Vp4glSVPT8o).
 
 Start:  ./venv/bin/python stream_detection.py   ->  http://<pi-hostname>:8000 (Tailscale only)
-Stop:   Ctrl+C, or ./stop_stream.sh
+Stop:   Ctrl+C
 """
 import os
 
@@ -131,6 +131,7 @@ def tailscale_ip():
 
 
 def cpu_temp():
+    """Temperature of the Raspberry Pi SoC (not of the Hailo-10H)."""
     try:
         return int(open("/sys/class/thermal/thermal_zone0/temp").read()) / 1000
     except Exception:
@@ -189,7 +190,7 @@ class Detector:
             self.picam2 = None
 
     def set_source(self, name):
-        if name != CAMERA and not os.path.exists(os.path.join(TESTDATA, name)):
+        if name not in discover_sources():               # only the camera or a file in testdata/
             raise ValueError(f"Source not found: {name}")
         with self.src_lock:
             if self.cap:
@@ -216,6 +217,8 @@ class Detector:
             if not ok:                                    # end of video -> start again
                 self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                 ok, frame = self.cap.read()
+            if not ok or frame is None:
+                raise RuntimeError(f"Video cannot be read: {self.source}")
             main = cv2.resize(frame, (self.main_w, self.main_h))
             lores = cv2.cvtColor(cv2.resize(frame, (640, 640), interpolation=cv2.INTER_AREA),
                                  cv2.COLOR_BGR2RGB)
@@ -236,7 +239,7 @@ class Detector:
             raise ValueError("ImageNet labels missing (labels/imagenet_classes.txt)")
         t = time.time()
         # Pause inference while switching: loading a model during a running inference
-        # on the same Hailo device froze the program (T-OD-16).
+        # on the same Hailo device froze the program.
         with self.lock:
             if self.hailo:
                 self.hailo.close()
@@ -293,63 +296,67 @@ class Detector:
     def loop(self):
         n, t0, inf_sum, det_sum = 0, time.time(), 0.0, 0
         while self.running:
-            main, lores = self.get_frame()
-            with self.lock:
-                name, info, hailo = self.model_name, self.model_info, self.hailo
-                if info["type"] == "nanodet":                 # BGR main image as letterbox, as in the calibration
-                    inp, sc, _, px, py = pp.nanodet_preprocess(main, self.model_w, "letterbox")
+            try:
+                main, lores = self.get_frame()
+                with self.lock:
+                    name, info, hailo = self.model_name, self.model_info, self.hailo
+                    if info["type"] == "nanodet":                 # BGR main image as letterbox, as in the calibration
+                        inp, sc, _, px, py = pp.nanodet_preprocess(main, self.model_w, "letterbox")
+                    else:
+                        inp = lores
+                        if (self.model_w, self.model_h) != (640, 640):
+                            inp = cv2.resize(lores, (self.model_w, self.model_h), interpolation=cv2.INTER_AREA)
+                    t_inf = time.time()
+                    result = hailo.run(inp)
+                    inf_ms = (time.time() - t_inf) * 1000
+                    if isinstance(result, dict):   # copy: holding the raw buffers makes close() hang when switching models
+                        result = {k: np.array(v, copy=True) for k, v in result.items()}
+                post_ms = None
+                if info["type"] == "nanodet":                     # post-processing on the CPU
+                    t_post = time.time()
+                    raw = pp.nanodet_decode({k: np.asarray(v) for k, v in result.items()}, self.model_w,
+                                         min(self.threshold, 0.35))
+                    post_ms = (time.time() - t_post) * 1000
+
+                if (name, self.source) != getattr(self, "_cur_model", None):   # restart the measuring window after a model or source switch
+                    self._cur_model = (name, self.source)
+                    n, t0, inf_sum, det_sum = 0, time.time(), 0.0, 0
+
+                if info["type"] == "detection":
+                    dets = self.draw_detection(main, result)
+                elif info["type"] == "nanodet":
+                    dets = self.draw_nanodet(main, raw, (sc, px, py))
+                elif info["type"] in ("pose", "segmentation"):   # post-processing and drawing on the CPU
+                    t_post = time.time()
+                    if info["type"] == "pose":
+                        dets = pp.pose(result, (self.model_w, self.model_h), main, self.threshold)
+                    else:
+                        dets = pp.segmentation(result, (self.model_w, self.model_h), main, self.threshold, labels=COCO)
+                    post_ms = (time.time() - t_post) * 1000
                 else:
-                    inp = lores
-                    if (self.model_w, self.model_h) != (640, 640):
-                        inp = cv2.resize(lores, (self.model_w, self.model_h), interpolation=cv2.INTER_AREA)
-                t_inf = time.time()
-                result = hailo.run(inp)
-                inf_ms = (time.time() - t_inf) * 1000
-                if isinstance(result, dict):   # copy: holding the raw buffers makes close() hang when switching (T-OD-15)
-                    result = {k: np.array(v, copy=True) for k, v in result.items()}
-            post_ms = None
-            if info["type"] == "nanodet":                     # post-processing on the CPU
-                t_post = time.time()
-                raw = pp.nanodet_decode({k: np.asarray(v) for k, v in result.items()}, self.model_w,
-                                     min(self.threshold, 0.35))
-                post_ms = (time.time() - t_post) * 1000
+                    dets = self.draw_classification(main, result)
 
-            if (name, self.source) != getattr(self, "_cur_model", None):   # restart the measuring window after a model or source switch
-                self._cur_model = (name, self.source)
-                n, t0, inf_sum, det_sum = 0, time.time(), 0.0, 0
+                post_txt = f" + Post {post_ms:.0f} ms" if post_ms is not None else ""
+                status = (f"{self.stats['fps']:.1f} fps | Hailo {inf_ms:.0f} ms{post_txt} | "
+                          f"CPU {self.stats['temp_c']:.0f} C | {name} | {self.source}")
+                cv2.putText(main, status, (10, self.main_h - 12), cv2.FONT_HERSHEY_SIMPLEX,
+                            0.6, (255, 255, 255), 2)
+                ok, jpg = cv2.imencode(".jpg", main, [cv2.IMWRITE_JPEG_QUALITY, self.jpeg_quality])
+                if ok:
+                    with self.cond:
+                        self.frame = jpg.tobytes()
+                        self.cond.notify_all()
 
-            if info["type"] == "detection":
-                dets = self.draw_detection(main, result)
-            elif info["type"] == "nanodet":
-                dets = self.draw_nanodet(main, raw, (sc, px, py))
-            elif info["type"] in ("pose", "segmentation"):   # post-processing and drawing on the CPU
-                t_post = time.time()
-                if info["type"] == "pose":
-                    dets = pp.pose(result, (self.model_w, self.model_h), main, self.threshold)
-                else:
-                    dets = pp.segmentation(result, (self.model_w, self.model_h), main, self.threshold, labels=COCO)
-                post_ms = (time.time() - t_post) * 1000
-            else:
-                dets = self.draw_classification(main, result)
-
-            post_txt = f" + Post {post_ms:.0f} ms" if post_ms is not None else ""
-            status = (f"{self.stats['fps']:.1f} fps | Hailo {inf_ms:.0f} ms{post_txt} | "
-                      f"{self.stats['temp_c']:.0f} C | {name} | {self.source}")
-            cv2.putText(main, status, (10, self.main_h - 12), cv2.FONT_HERSHEY_SIMPLEX,
-                        0.6, (255, 255, 255), 2)
-            ok, jpg = cv2.imencode(".jpg", main, [cv2.IMWRITE_JPEG_QUALITY, self.jpeg_quality])
-            if ok:
-                with self.cond:
-                    self.frame = jpg.tobytes()
-                    self.cond.notify_all()
-
-            n += 1
-            inf_sum += inf_ms
-            det_sum += len(dets)
-            self.stats.update({"inference_ms": round(inf_ms, 1), "detections": dets})
-            if time.time() - t0 >= 2.0:
-                self.record(name, info["type"], n / (time.time() - t0), inf_sum / n, det_sum / n)
-                n, t0, inf_sum, det_sum = 0, time.time(), 0.0, 0
+                n += 1
+                inf_sum += inf_ms
+                det_sum += len(dets)
+                self.stats.update({"inference_ms": round(inf_ms, 1), "detections": dets})
+                if time.time() - t0 >= 2.0:
+                    self.record(name, info["type"], n / (time.time() - t0), inf_sum / n, det_sum / n)
+                    n, t0, inf_sum, det_sum = 0, time.time(), 0.0, 0
+            except Exception as e:                     # keep the stream alive, show the error in the log
+                print(f"[{datetime.now():%H:%M:%S}] Error in the inference loop: {e}", flush=True)
+                time.sleep(1)
 
     def record(self, name, mtype, fps, inf_ms, n_det):
         temp = cpu_temp()
@@ -366,7 +373,7 @@ class Detector:
                                     round(fps, 2), round(inf_ms, 2), round(temp, 1),
                                     round(n_det, 2), self.threshold])
         print(f"[{datetime.now():%H:%M:%S}] {self.source} | {name} | {fps:.1f} fps | Hailo {inf_ms:.1f} ms | "
-              f"{temp:.1f} C | {[d['label'] for d in self.stats['detections']]}", flush=True)
+              f"CPU {temp:.1f} C | {[d['label'] for d in self.stats['detections']]}", flush=True)
 
     def frames(self):
         # End the stream when the server shuts down; otherwise an open browser blocks Ctrl+C and pkill
@@ -406,7 +413,7 @@ Threshold: <input id="th" type="number" min="0.05" max="0.95" step="0.05" style=
 <details><summary>Raw data /stats</summary><div id="s"></div></details>
 <script>
 function msg(t){document.getElementById('m').textContent=t}
-function snap(){fetch('/snapshot',{method:'POST'}).then(r=>r.json()).then(j=>msg('Saved: '+j.file))}
+function snap(){fetch('/snapshot',{method:'POST'}).then(r=>r.json()).then(j=>msg(j.ok?('Saved: '+j.file):('Error: '+j.error)))}
 function setSource(n){msg('Switching source ...');fetch('/source?name='+encodeURIComponent(n),{method:'POST'})
  .then(r=>r.json()).then(j=>msg(j.ok?('Source: '+n):('Error: '+j.error)))}
 fetch('/sources').then(r=>r.json()).then(j=>{const s=document.getElementById('source');
@@ -421,7 +428,7 @@ fetch('/models').then(r=>r.json()).then(j=>{const s=document.getElementById('mod
  document.getElementById('th').value=j.threshold});
 setInterval(()=>fetch('/stats').then(r=>r.json()).then(j=>{
  document.getElementById('s').textContent=JSON.stringify(j.current,null,1);
- let h='<tr><th>Model | Source</th><th>Samples (2 s each)</th><th>fps</th><th>Hailo ms</th><th>Results/frame</th><th>max °C</th></tr>';
+ let h='<tr><th>Model | Source</th><th>Samples (2 s each)</th><th>fps</th><th>Hailo ms</th><th>Results/frame</th><th>max CPU °C</th></tr>';
  for(const [k,v] of Object.entries(j.summary)){h+=`<tr><td>${k}</td><td>${v.samples}</td><td>${v.fps.toFixed(1)}</td>
  <td>${v.inference_ms.toFixed(1)}</td><td>${v.detections.toFixed(2)}</td><td>${v.temp_max.toFixed(1)}</td></tr>`}
  document.getElementById('t').innerHTML=h}),1000)
@@ -496,9 +503,11 @@ def main():
         name = f"Stream_{os.path.splitext(det.model_name)[0]}_{src}_{datetime.now():%Y%m%d_%H%M%S}.jpg"
         with det.cond:
             data = det.frame
+        if not data:                                     # no frame yet right after the start
+            return JSONResponse({"ok": False, "error": "no frame yet"}, status_code=503)
         with open(os.path.join(SNAP_DIR, name), "wb") as f:
             f.write(data)
-        return {"file": name}
+        return {"ok": True, "file": name}
 
     host = args.host or tailscale_ip()
     print(f"Stream: http://{host}:{args.port}", flush=True)

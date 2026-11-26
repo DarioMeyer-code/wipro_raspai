@@ -5,7 +5,7 @@
 - NO normalization: values 0..255, mean/std are in the model script
 - Layout NHWC float32: (N, 416, 416, 3)
 
-Usage:  python make_calib.py <image_dir> <output.npy> [--count 512]
+Usage:  python make_calib.py <image_dir> <output.npy> [--count 512] [--seed 0]
 """
 import argparse
 import random

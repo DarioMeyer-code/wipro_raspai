@@ -65,7 +65,7 @@ def nanodet_preprocess(img, size, mode):
     h, w = img.shape[:2]
     if mode == "stretch":
         return cv2.resize(img, (size, size)), size / w, size / h, 0, 0
-    scale = min(size / w, size / h)                       # as in make_calib.py
+    scale = min(size / w, size / h)                       # same geometry as make_calib.py (PIL there, OpenCV here)
     nw, nh = int(round(w * scale)), int(round(h * scale))
     canvas = np.zeros((size, size, 3), np.uint8)
     px, py = (size - nw) // 2, (size - nh) // 2
@@ -98,7 +98,7 @@ def nanodet_decode(outputs, in_size, thr, iou=0.6):
     boxes, scores, classes = map(np.concatenate, (boxes, scores, classes))
     xywh = [[float(x1), float(y1), float(x2 - x1), float(y2 - y1)] for x1, y1, x2, y2 in boxes]
     idx = cv2.dnn.NMSBoxes(xywh, scores.tolist(), thr, iou)
-    return [(boxes[i], float(scores[i]), int(classes[i])) for i in np.array(idx).flatten()]
+    return [(boxes[i], float(scores[i]), int(classes[i])) for i in np.array(idx, dtype=int).flatten()]
 
 
 # ---------------- Pose ----------------
@@ -107,7 +107,8 @@ JOINT_PAIRS = [[0, 1], [1, 3], [0, 2], [2, 4], [5, 6], [5, 7], [7, 9], [6, 8], [
 
 
 def pose(raw, model_size, img, threshold, joint_threshold=0.5):
-    """raw = dict from hailo.run(); model_size = (w, h); draws on img and returns the detections."""
+    """raw = dict from hailo.run(); model_size = (w, h); draws on img and returns the detections.
+    Only square inputs (640x640): pose_utils expects (h, w) and fixed grid sizes 20/40/80."""
     # copy: postproc_yolov8_pose modifies the arrays it gets (in place)
     res = postproc_yolov8_pose(1, {k: np.array(v, copy=True) for k, v in raw.items()}, model_size)
     sx, sy = img.shape[1] / model_size[0], img.shape[0] / model_size[1]
@@ -178,7 +179,7 @@ def segmentation(raw, model_size, img, threshold, nc=80, max_draw=20, labels=Non
     if not len(p):
         return []
     xywh = np.stack([p[:, 0] - p[:, 2] / 2, p[:, 1] - p[:, 3] / 2, p[:, 2], p[:, 3]], 1)
-    idx = np.array(cv2.dnn.NMSBoxesBatched(xywh.tolist(), sc.tolist(), cid.tolist(), threshold, SEG_IOU)).flatten()
+    idx = np.array(cv2.dnn.NMSBoxesBatched(xywh.tolist(), sc.tolist(), cid.tolist(), threshold, SEG_IOU), dtype=int).flatten()
     idx = idx[np.argsort(-sc[idx])][:max_draw]
 
     ih, iw = img.shape[:2]
