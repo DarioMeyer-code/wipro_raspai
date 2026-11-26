@@ -13,7 +13,7 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 | Path | Status |
 |---|---|
 | Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
-| Unsupported model (chapter 2) | QuartzNet 15x5 German: recognises German on the CPU; cannot be compiled in one piece, so we compile it in 6 parts. Parts 1 to 4 compiled, parts 5 and 6 running, run on the Pi open |
+| Unsupported model (chapter 2) | QuartzNet 15x5 German: recognises German on the CPU, but cannot be compiled completely for the Hailo-10H. Blocks 1 to 12 and the output stage compile in parts (138 of 171 convolutions); blocks 13 to 15 crash the compiler even one by one. Not pursued further |
 | Measurements (chapter 3) | Not started; one end-to-end run with the sample file, one English and one German sentence recorded with the Jabra |
 
 | Folder / file | Content |
@@ -222,14 +222,8 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 |---|---|
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)). Pieces of three residual blocks compile in 1.5 to 5 h each, so we cut the model into 6 parts, calibrated with German speech. On the CPU the model recognises German, and the parts in a row give the same result as the whole model |
-| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | A test part runs on the Pi at about 18 ms per 10 s window. The complete model is open |
-
----|---|
-| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
-| [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parsing works after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). Compiling the whole model fails: first run stopped after about 5 h, second run crashed after about 12 h of partition search ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)). The first three blocks alone compile in 1 h 35 min with 8 contexts, so we split the model into parts |
-| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | First part runs on the Pi with random input: 55.85 fps, about 18 ms per 10 s window. Complete model open |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognises German |
+| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached; we stop, because the goal was the complete model on the Hailo ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)). Running blocks 13 to 15 on the CPU is documented as a possible way around |
 
 ---
 
@@ -310,7 +304,7 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 ### T-STT-03 Compiler finds no partition into contexts and crashes
 
-**Symptom:** `hailo compiler` fails the single-context attempt, then searches for a partition into contexts for hours and finally crashes. It happened for the whole QuartzNet ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-compile-the-whole-model-failed)) and for part 5 of the first split ([2.3, step 10](build_hef_fromExternalModel/README.md#step-10-compile-the-parts-always-on-machine)).
+**Symptom:** `hailo compiler` crashes with an internal assertion. For large pieces it first fails the single-context attempt and searches for a partition into contexts for hours: the whole QuartzNet ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-compile-the-whole-model-failed)) and the parts with blocks 13 to 15 ([steps 10 and 11](build_hef_fromExternalModel/README.md#step-10-compile-the-parts-always-on-machine)). Single blocks 13 and 14 crash at once, during the single-context attempt ([step 12](build_hef_fromExternalModel/README.md#step-12-blocks-13-14-and-15-one-by-one-failed)).
 
 Whole model, first run (PC, i7-4790): after the pre-partition (21 min) the log stayed at the last line below for about 5 h, with the container still working (about 450 % CPU, 7.2 GiB RAM). We stopped it.
 
@@ -338,11 +332,19 @@ Part 5 (blocks 13 to 15 and the output stage, 25.11.2026): the single-context at
 [info] Single context flow failed: Recoverable single context error - Failed to save enough resources to fit in the required parameters (in a recoverable manner): SCs: 238/180, 16bit SCs: 0/45, APUs: 91/90, IAs: 91/120, L3 weights: 160/480, L3 ios: 1357/480, LCUs: 91/60
 ```
 
-**Cause:** the piece is too large for the chip at once (`357/80`, or `1357/480` for the memory of intermediate results in part 5), so the compiler has to split it into contexts, and for these pieces its search ends in a failed internal check (assertion). This is a crash of the compiler itself, not a setting on our side and not a lack of memory. We found no report of this assertion in the Hailo Community (searched 24.11.2026). Pieces of three residual blocks with 256 or 512 channels compiled. **Assumption:** the crash depends on the size of the piece; the exact limit is not known.
+Single block 13 (26.11.2026), right after the pre-partition:
 
-**Fix:** none for large pieces with DFC 5.1.0. Workaround: cut the model into smaller parts, compile each part on its own and run them one after another ([2.3, why large pieces fail](build_hef_fromExternalModel/README.md#why-large-pieces-fail-to-compile), [steps 8 to 11](build_hef_fromExternalModel/README.md#step-8-cut-the-model-into-parts-and-create-calibration-data)).
+```
+[info] Trying to compile the network in a single context
+compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated_l4_output_blocks == estimated_l4_output_blocks' failed.
+[error] BackendAllocatorException: Compilation failed with unexpected crash
+```
 
-**Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23. to 25.11.2026.
+**Cause:** not fully known. The crash is a failed internal check of the compiler (assertion), not a setting on our side and not a lack of memory. For large pieces the chip is too small at once (`357/80`, or `1357/480` for the memory of intermediate results), and the search for a partition ends in this crash. But the blocks with kernel 75 crash even one by one, without a partition search, so size is not the only trigger. Pieces of three blocks with kernels 33 to 63 and the output stage with kernel 87 compiled. A mini test shows that a single layer with kernel 75, and one sub-block with it, compile ([step 13](build_hef_fromExternalModel/README.md#step-13-mini-test-with-single-layers)), so the kernel width alone is not the trigger. **Assumption:** the combination of five sub-blocks with the residual connection triggers the error, or the real weights and optimization level 2 used for the parts; we did not test this further. We found no report of this assertion in the Hailo Community (searched 24.11.2026).
+
+**Fix:** none with DFC 5.1.0. Cutting the model into smaller parts helps for blocks 1 to 12 and the output stage ([steps 8 to 12](build_hef_fromExternalModel/README.md#step-8-cut-the-model-into-parts-and-create-calibration-data)), not for blocks 13 to 15. Possible way around, not pursued: run these blocks on the CPU ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)).
+
+**Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23. to 26.11.2026.
 
 ---
 
@@ -358,7 +360,7 @@ Part 5 (blocks 13 to 15 and the output stage, 25.11.2026): the single-context at
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
 - The model processes audio in 10 s windows (MODELS.rst).
 - Whisper writes German in standard spelling (ß), not in Swiss spelling (ss).
-- External model QuartzNet: DFC 5.1.0 cannot compile it in one piece; parts of at most three residual blocks compile, each in 1.5 to 5 h ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+- External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
 - Proper names are misrecognised: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
 - Reported by other users, not yet checked by us: a user with the same hardware got transcriptions that matched at most about 40 % of what was said, using `voice_assistant` with Whisper-Base ([thread](https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003)). Whisper-Small on HailoRT 5.2.0 often answers in English although `language="de"` is set; Whisper-Base does not show this ([thread](https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32)).
 

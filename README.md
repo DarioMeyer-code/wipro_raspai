@@ -14,7 +14,7 @@ This README covers everything general: platform, setup, remote access, monitorin
 | Initial setup | Raspberry Pi 5 with AI HAT+ 2 ready for all capabilities: OS, Hailo software, remote access, monitoring | Running and verified (`hailortcli fw-control identify`); open: assembly notes, Tailscale and VNC details, Netdata versions | [Chapter 2](#2-setup), scripts in [setup/](setup/) |
 | Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection) and DistilGPT2 (conversational AI) | [setup_dataflow_compiler_external_models/](setup_dataflow_compiler_external_models/README.md) |
 | Conversational AI | Offline text chat with a local LLM via REST API or browser UI | Official model running, measurements partial | [conversational-ai/](conversational-ai/README.md) |
-| Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German); external model QuartzNet compiled in parts (4 of 6 done), run on the Pi open | [speech-to-text/](speech-to-text/README.md) |
+| Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German); external model QuartzNet does not compile completely (138 of 171 convolutions), not pursued further | [speech-to-text/](speech-to-text/README.md) |
 | Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done, external model open | [object-detection/](object-detection/README.md) |
 
 ---

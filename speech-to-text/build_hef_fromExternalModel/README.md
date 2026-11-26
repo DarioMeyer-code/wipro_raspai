@@ -2,12 +2,13 @@
 
 This folder holds chapter 2 of the [speech-to-text README](../README.md). It documents whether a speech recognition model that Hailo has **not** prepared, neither the architecture nor the weights, can be compiled for the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0). Problems are explained in detail in [chapter 4 of the capability README](../README.md#4-troubleshooting-for-chapters-1-and-2).
 
-**Status (25.11.2026):** the German QuartzNet 15x5 cannot be compiled in one piece, but it can be compiled in parts.
+**Status (26.11.2026): not reached.** The German QuartzNet 15x5 cannot be compiled completely for the Hailo-10H with DFC 5.1.0.
 
-- The whole model and a part that was still too large make the compiler crash ([why](#why-large-pieces-fail-to-compile), [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
-- We therefore cut the model into six parts. Parts 1 to 4 are compiled; parts 5 and 6 are being compiled.
+- The whole model is too large; the compiler crashes ([why](#why-the-compiler-fails), [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+- Cut into parts, blocks 1 to 12 and the output stage compile: 138 of 171 convolutions.
+- Blocks 13 to 15 (512 channels, depthwise kernel 75) crash the compiler even one by one. A single layer with kernel 75 compiles on its own (step 13), so the cause lies in the combination within a block.
 - On the CPU, the model and our preprocessing recognise German, and the parts in a row give exactly the same result as the whole model.
-- Open: compile parts 5 and 6, run all parts on the Pi, compare with Whisper-Base.
+- Our goal was the complete model on the Hailo, so we stop here ([why we stop here](#why-we-stop-here)). Running blocks 13 to 15 on the CPU of the Pi would be a possible way around, which we do not pursue.
 
 > **Prerequisite:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
 
@@ -15,7 +16,9 @@ This folder holds chapter 2 of the [speech-to-text README](../README.md). It doc
 |---|---|
 | [`to_conv2d.py`](to_conv2d.py) | Rewrites the 1D QuartzNet ONNX into an equivalent 2D model the parser accepts and checks it against the original (step 4) |
 | [`quartznet_cpu.py`](quartznet_cpu.py) | Preprocessing (64 mel bands as in NeMo, NumPy only), CTC decoding and a CPU test of the ONNX models with a WAV file (step 7) |
-| [`split_parts.py`](split_parts.py) | Cuts the 10 s 2D model into parts, writes the calibration data for each part and checks the parts against the whole model (steps 8 and 11) |
+| [`split_parts.py`](split_parts.py) | Cuts the 10 s 2D model into parts, writes the calibration data for each part and checks the parts against the whole model (steps 8, 11 and 12) |
+| [`make_mini_tests.py`](make_mini_tests.py) | Small test models (single layers with the shapes of QuartzNet) to find the layer that crashes the compiler (step 13) |
+| [`quartznet_hailo.py`](quartznet_hailo.py) | Prepared to run all compiled parts one after another on the Pi; not used, because the model does not compile completely. Tested only with a stand-in for the Hailo API |
 
 Model files, calibration data and logs are not committed. They stay in `~/hailo/work/quartznet_de/` on the PC.
 
@@ -29,8 +32,9 @@ Model files, calibration data and logs are not committed. They stay in `~/hailo/
 | 6 | Compile only the first three blocks | Works: 1 h 35 min, 8 contexts, about 18 ms per 10 s window on the Pi |
 | 7 | Test the model on the CPU | Recognises German; our preprocessing matches NeMo |
 | 8 to 10 | Cut into 5 parts, calibrate with German speech, optimize, compile | Parts 1 to 4 compile; part 5 crashes like step 5 |
-| 11 | Cut part 5 again (6 parts in total) | Parts 5 and 6 optimized, compilation running |
-| 12 | Run on the Pi, compare with Whisper-Base | Open |
+| 11 | Cut part 5 again (6 parts) | Output stage compiles; blocks 13 to 15 crash |
+| 12 | Blocks 13, 14 and 15 one by one (8 parts) | All three crash, each after about 50 min |
+| 13 | Mini test with single layers | All 7 test models compile, also a single layer with kernel 75 |
 
 ---
 
@@ -126,7 +130,7 @@ hailo compiler quartznet_de_random_opt.har
 | 1 (22.11.2026) | PC with GPU | Still searching a partition into contexts after about 5 h, stopped by us |
 | 2 (23./24.11.2026) | Always-on machine | Compiler crash after 12 h 38 min, no `.hef` |
 
-What happened and why: [Why large pieces fail to compile](#why-large-pieces-fail-to-compile). The log lines: [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes).
+What happened and why: [Why the compiler fails](#why-the-compiler-fails). The log lines: [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes).
 
 ### Step 6: Compile only the first three blocks (successful)
 
@@ -154,18 +158,18 @@ quartznet_de_10s_2d: fps: 55.85
 
 The part processes about 56 windows of 10 s per second, about 18 ms per window. `run2` measures throughput with random input; it does not recognise speech.
 
-### Why large pieces fail to compile
+### Why the compiler fails
 
-**How the compiler places a model.** The Hailo-10H has a fixed amount of resources (compute units, memory for weights and for intermediate results, control units). The compiler first tries to place the whole network at once ("single context"). If it does not fit, it splits the network into several contexts that the chip loads one after another, and searches for a good split ("Finding the best partition to contexts").
+**How the compiler places a model.** The Hailo-10H has a fixed amount of resources; the compile log reports them per cluster as control, compute and memory utilization. The compiler first tries to place the whole network at once ("single context"). If it does not fit, it splits the network into several contexts that the chip loads one after another, and searches for a good split ("Finding the best partition to contexts").
 
-**How we noticed that the model is too large.** The log says it directly:
+**How we noticed that the model is too large.** The log says it directly when the single-context attempt fails:
 
-- Whole model: `Single Context Partition Failed`, `Resources presolve failed: lcus=(357/80)`. The model needs about 4.5 times the control units that fit at once.
-- Part 5 in step 10 (blocks 13 to 15 and the output stage): `SCs: 238/180`, `APUs: 91/90`, `LCUs: 91/60`, `L3 ios: 1357/480`. Several resources are exceeded, the memory for intermediate results almost three times.
+- Whole model: `Resources presolve failed: lcus=(357/80)`. The model needs 357 units of one resource (LCUs) where 80 are available, about 4.5 times as many.
+- Blocks 13 to 15 with the output stage (step 10): `SCs: 238/180`, `LCUs: 91/60`, `L3 ios: 1357/480`. Several resources are exceeded, the memory for intermediate results (`L3 ios`) almost three times.
 
-**What then went wrong.** For these large pieces the search for a split did not end: after 5 h without result (stopped), after 12 h with a crash of the compiler, and for part 5 after about 5 h with the same crash. The crash is a failed internal check of the compiler (an assertion), not a setting on our side and not a lack of memory ([T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+**What then went wrong.** For these pieces the search for a split did not end with a result: after 5 h (stopped by us), after 12 h and after about 5 h the compiler crashed with a failed internal check (an assertion). This is a crash of the compiler itself, not a setting on our side and not a lack of memory ([T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
 
-**What worked.** Pieces of three residual blocks compiled, with 256 or 512 channels, in 1.5 to 5 hours each. So we take over the work the compiler fails at: we cut the model ourselves into parts that are small enough, compile each part to its own `.hef` and run them one after another on the Pi. The output of one part is the input of the next; apart from quantization the result is the same as for the whole model.
+**What worked, and what not.** Pieces of three residual blocks with kernels 33 to 63 compiled in 1.5 to 5 hours each, and so did the output stage with kernel 87. So we cut the model ourselves into parts small enough for the compiler. This worked for 138 of 171 convolutions. The blocks with kernel 75 crash even one by one, already in the single-context attempt (step 12), so for them the size of the piece is not the cause. **Assumption:** a specific combination in these blocks (512 channels, depthwise kernel 75, five layers in a row) triggers the error. Step 13 rules out the kernel width alone: a single layer with kernel 75 compiles.
 
 ### Step 7: Test the model on the CPU (successful)
 
@@ -235,7 +239,7 @@ for k in 1 2 3 4 5; do hailo compiler part${k}_opt.har > compile_part$k.log 2>&1
 | 4 | Blocks 10 to 12 (512 channels, kernel 63) | 4 h 54 min | `part4.hef`, 6.0 MiB |
 | 5 | Blocks 13 to 15 (kernel 75) and output stage (kernel 87 with dilation 2, 1024 channels) | crash after 5 h 12 min | no `.hef` |
 
-Parts with 512 channels take about twice as long as parts with 256. Part 5 failed in the same way as the whole model ([Why large pieces fail to compile](#why-large-pieces-fail-to-compile)).
+Parts with 512 channels take about twice as long as parts with 256. Part 5 failed in the same way as the whole model ([Why the compiler fails](#why-the-compiler-fails)).
 
 ### Step 11: Cut part 5 again
 
@@ -246,18 +250,55 @@ python3 split_parts.py --blocks 3 6 9 12 15 --out parts6 --test test_de.wav
 cmp parts/calib_part4.npy parts6/calib_part4.npy && echo "parts 1-4 identical"
 ```
 
-Parts 1 to 4 and their calibration data come out identical (same cuts, same calibration windows; `cmp` confirms it), so the compiled `part1.hef` to `part4.hef` stay valid. Only the new part 5 (blocks 13 to 15, 33 Conv) and part 6 (output stage, 4 Conv) are parsed and optimized as in step 9 and then compiled on the always-on machine. Check: parts in a row vs. whole model, maximum difference 0.
+Parts 1 to 4 and their calibration data come out identical (same cuts, same calibration windows; `cmp` confirms it), so the compiled `part1.hef` to `part4.hef` stay valid. Only the new parts are parsed and optimized as in step 9 and compiled on the always-on machine:
 
-**Status 25.11.2026:** parts 5 and 6 optimized, compilation running.
+| Part | Content | Compile time | Result |
+|---|---|---|---|
+| 5 | Blocks 13 to 15 (512 channels, kernel 75), 33 Conv | 4 h 48 min | Crash: single context fails (`SCs: 193/180`, `LCUs: 70/60`, `L3 ios: 995/480`), then the same assertion during the partition search |
+| 6 | Output stage (kernel 87 with dilation 2, 1024 channels, output), 4 Conv | 29 min | `part6.hef` |
 
-**Tested with (steps 1 to 11):** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1), 22. to 25.11.2026; Raspberry Pi 5 with HailoRT 5.1.1, kernel 6.18.50+rpt-rpi-2712, 24.11.2026.
+### Step 12: Blocks 13, 14 and 15 one by one (failed)
+
+We cut once more, after every block from 13 on (`--blocks 3 6 9 12 13 14 15`, 8 parts). Parts 1 to 4 and the output stage (now part 8) come out identical again (`cmp`), so only the three single blocks are new:
+
+| Part | Content | Compile time | Result |
+|---|---|---|---|
+| 5 | Block 13 (11 Conv) | 50 min | Crash with the same assertion, already during `Trying to compile the network in a single context` |
+| 6 | Block 14 (11 Conv) | 51 min | Crash |
+| 7 | Block 15 (11 Conv) | 51 min | Crash |
+
+Unlike before, block 13 crashes in the single-context attempt, without a partition search. A single block is therefore not too large; something in these blocks makes the compiler fail.
+
+### Step 13: Mini test with single layers
+
+[`make_mini_tests.py`](make_mini_tests.py) writes small models with the shapes of QuartzNet (512 channels, width 500, random weights): a single depthwise layer with kernel 63, 67, 71, 75 and 87 (dilation 2), and one sub-block (depthwise, pointwise, ReLU) with kernel 63 and 75. Each one is parsed, optimized with random data and compiled. If the layer with kernel 75 alone crashes and the one with 63 does not, the kernel width is the trigger.
+
+To keep the test short, we used optimization level 0 (no fine-tuning) and stopped each case after one hour (`timeout 3600`). All seven compile on the Garuda PC:
+
+| Test model | Content | Result | Time (parse, optimize, compile) |
+|---|---|---|---|
+| `dw_k63` | depthwise, kernel 63 | OK | 16 min 44 s |
+| `dw_k67` | depthwise, kernel 67 | OK | 18 min 13 s |
+| `dw_k71` | depthwise, kernel 71 | OK | 19 min 3 s |
+| `dw_k75` | depthwise, kernel 75 | OK | 19 min 48 s |
+| `dw_k87_dil2` | depthwise, kernel 87, dilation 2 | OK | 23 min 6 s |
+| `sub_k63` | depthwise kernel 63, pointwise, ReLU | OK | 19 min 18 s |
+| `sub_k75` | depthwise kernel 75, pointwise, ReLU | OK | 23 min 12 s |
+
+The kernel width alone is therefore not the trigger, and neither is one sub-block with kernel 75. In our tests the crash appears only with a whole block. **Assumption:** the cause is either the five sub-blocks of a block together with the residual connection, or a difference between the test and the real parts: the parts use the real weights, real calibration data and optimization level 2, the test models random weights and level 0. We did not test this further.
+
+**Tested with (steps 1 to 13):** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1), 22. to 26.11.2026 (mini test 26.11.2026); Raspberry Pi 5 with HailoRT 5.1.1, kernel 6.18.50+rpt-rpi-2712, 24.11.2026.
+
+### Why we stop here
+
+Our goal for this capability was to run an unsupported model **completely** on the Hailo-10H. With DFC 5.1.0 this is not possible for QuartzNet: 33 of 171 convolutions (blocks 13 to 15) cannot be compiled, neither together nor one by one.
+
+**Possible way around, not pursued:** run blocks 13 to 15 on the CPU of the Pi with ONNX Runtime and everything else on the Hailo. `split_parts.py` already writes these blocks as separate ONNX files. **Assumption, not measured:** the three blocks need about 2.3 billion multiply-accumulate operations per 10 s window, which the CPU of the Pi 5 should handle in well under a second. We do not follow this, because then the model would no longer run completely on the Hailo.
 
 ### Next steps (TODO)
 
-- Step 12: runtime script for the Pi: preprocessing, parts 1 to 6 one after another, CTC decoding. Then compare with Whisper-Base on the same German sentences.
-- If part 6 fails: cut the output stage again.
-- Report the compiler crash in the Hailo Community.
+- Report the compiler crash in the Hailo Community. The smallest model that reproduces it is a single block with kernel 75 (part 5 of step 12).
 
 ## 2.4 Integration of the compiled `.hef`
 
-So far only the test part from step 6 has run on the Pi, with random input. The complete model follows in step 12.
+Not reached: the model does not compile completely ([why we stop here](#why-we-stop-here)). Only the test part from step 6 has run on the Pi, with random input (about 18 ms per 10 s window).
