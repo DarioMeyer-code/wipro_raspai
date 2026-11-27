@@ -195,12 +195,12 @@ Chapter 2 lives in its own folder [`build_hef_fromExternalModel/`](build_hef_fro
 
 Our model is [NanoDet-Plus-m-1.5x](https://huggingface.co/opencv/object_detection_nanodet) from the OpenCV Zoo (Apache-2.0). It detects the same 80 COCO classes as the YOLO models, but it is a different architecture, is not part of the Hailo Model Zoo v5.1.0, and Hailo provides no recipe for it.
 
-| Section | Where it is now |
+| Section | Content |
 |---|---|
-| 2.1 Research | [Model selection: Research](build_hef_fromExternalModel/README.md#research) |
-| 2.2 Our chosen model | [Model selection: Our chosen model](build_hef_fromExternalModel/README.md#our-chosen-model) |
-| 2.3 Compile to `.hef` | [Overview](build_hef_fromExternalModel/README.md#1-overview) and steps 1 to 6 |
-| 2.4 Integration of the compiled `.hef` | [Step 7: Test on the Raspberry Pi](build_hef_fromExternalModel/README.md#step-7-test-on-the-raspberry-pi) and [Postprocessing on the Pi](build_hef_fromExternalModel/README.md#postprocessing-on-the-pi) |
+| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Candidates and the criteria for choosing one |
+| [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | NanoDet-Plus-m-1.5x (416×416) |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Steps 1 to 6 with the Dataflow Compiler 5.1.0 |
+| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Test on the Pi and post-processing on the CPU |
 
 Measurement results for NanoDet are in [3.2](#32-results).
 

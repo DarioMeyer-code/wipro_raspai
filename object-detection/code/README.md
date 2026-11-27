@@ -21,7 +21,7 @@ The tools create `logs/`, `results/` and `snapshots/` in this folder. Git ignore
 
 ## Setup (once)
 
-Requirements: the setup from the [root README](../../README.md#2-setup) is complete (Hailo packages, camera), and hailo-apps is installed for the test videos and the test image ([README 1.3](../README.md#hailo-apps-hailo-apps)).
+Requirements: the setup from the [root README](../../README.md#2-setup) is complete (Hailo packages, camera), and hailo-apps is installed for the test videos and the test image ([README 1.3](../README.md#hailo-apps)).
 
 Clone the repository on the Pi and work in this folder. The scripts use the system packages Picamera2, HailoRT, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo. The venv must include the system packages (`--system-site-packages`), because the libcamera Python bindings are not on PyPI ([Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 9.5):
 
@@ -40,7 +40,7 @@ Optional:
   ```bash
   wget -O models/nanodet.onnx "https://huggingface.co/opencv/object_detection_nanodet/resolve/main/object_detection_nanodet_2022nov.onnx"
   ```
-- Models from the Hailo Model Zoo in the stream and the benchmark: link them into `models/`, for example `ln -s /usr/local/hailo/resources/models/hailo10h/yolov11n.hef models/` (download with hailo-apps, see [README 1.3](../README.md#hailo-apps-hailo-apps)).
+- Models from the Hailo Model Zoo in the stream and the benchmark: link them into `models/`, for example `ln -s /usr/local/hailo/resources/models/hailo10h/yolov11n.hef models/` (download with hailo-apps, see [README 1.3](../README.md#hailo-apps)).
 
 ## Browser stream
 
@@ -48,6 +48,8 @@ Optional:
 ./venv/bin/python stream_detection.py                       # stop with Ctrl+C
 ./venv/bin/python stream_detection.py --model yolov8m_h10.hef --threshold 0.5 --port 8000
 ```
+
+If the terminal does not react to Ctrl+C, run `pkill -INT -f stream_detection.py` from a second SSH session.
 
 To keep it running after you close the SSH session, start it in the background and stop it with `pkill`:
 
@@ -110,4 +112,4 @@ Options: `--models <file names>` (default: all detection, classification and Nan
 
 `bus.jpg` is an example image installed with hailo-apps in `/usr/local/hailo/resources/images/`; any other image works too. Images with boxes are saved to `results/nanodet/`. With `--compare-cpu`, the lines `PHASE_CPU_START/END` and `PHASE_HAILO_START/END` give Unix times to read CPU load and temperature for each phase in Netdata.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–22.11.2026. On 22.11.2026 stopping the stream was tested with an open browser connection. On 20.11.2026 the setup above was repeated in an empty folder with only the files of this repository: stream with all model types, `nanodet_check.py --compare-cpu`, benchmark on test video B.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–22.11.2026.
