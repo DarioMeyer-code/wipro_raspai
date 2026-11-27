@@ -4,7 +4,7 @@
 
 Live object detection on Camera Module 3 video, with the neural network running on the Hailo-10H of the AI HAT+ 2. The same camera pipeline also runs image classification, pose estimation and instance segmentation, and an external model (NanoDet) that we compiled ourselves.
 
-**Use case:** the camera image is analysed continuously. Each frame gets bounding boxes with class name and confidence for the 80 everyday object classes of the COCO dataset, for example person, cup, cell phone or potted plant. You watch the result in the browser over Tailscale, with no monitor attached to the Pi. The only extra hardware is the Camera Module 3.
+**Use case:** the camera image is analyzed continuously. Each frame gets bounding boxes with class name and confidence for the 80 everyday object classes of the [COCO dataset](https://cocodataset.org/), for example person, cup, cell phone or potted plant. You watch the result in the browser over Tailscale, with no monitor attached to the Pi. The only extra hardware is the Camera Module 3.
 
 **Status (25.11.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H and was benchmarked on test videos A, B and C. Still open is the form of the effort section (chapter 5).
 
@@ -57,7 +57,7 @@ Models we ran:
 | `yolov5n_seg_h10` | Instance segmentation | Raspberry Pi | rpicam demo, stream | Runs. The rpicam demo opens its own window and needs the Pi desktop ([1.3](#rpicam-apps-documentation-demos)) |
 | `resnet_v1_50_h10` | Classification | Raspberry Pi | rpicam demo, stream, benchmark | Runs |
 
-Each model first ran on the official path of its source, the rpicam demos and picamera2-examples for Raspberry Pi models and hailo-apps for Model Zoo models. For measurements, all models then ran in our stream and benchmark ([own extension](#own-extension-browser-stream-and-benchmark)). From the Model Zoo we picked YOLOv11 n, m and x to compare model sizes. We assume that other models of the same task run the same way (option `--hef-path` in hailo-apps). We did not test them.
+Most models first ran on an official path (column "How we ran it"). `yolov11m_h10` and YOLOv11 n, m and x ran only in our stream and benchmark. We downloaded the YOLOv11 models with hailo-apps to compare model sizes. For measurements, all models ran in our stream and benchmark ([own extension](#own-extension-browser-stream-and-benchmark)). We assume that other models of the same task run the same way (option `--hef-path` in hailo-apps). We did not test them.
 
 `yolov11m_h10` and `yolov11m`, and `yolov8m_pose_h10` and `yolov8m_pose`, are the same networks from both sources, stored as different files.
 
@@ -68,7 +68,7 @@ What the models return:
 | Object detection | One box per object, with one of the 80 COCO classes and a percentage | How confident the model is that the box contains an object of this class. Our stream shows only boxes above the threshold (default 50 %). It is not a measured accuracy. |
 | Instance segmentation | As object detection, plus a mask with the pixels of each object | As for object detection |
 | Pose estimation | One box per person and 17 keypoints (nose, eyes, ears, shoulders, elbows, wrists, hips, knees, ankles), joined into a skeleton | Confidence for the person as above. Each keypoint has its own value, and our stream draws keypoints above 50 %. |
-| Classification | The three most likely of the 1000 ImageNet classes for the whole image, without boxes | The last layer of the model (`softmax1` in `hailortcli parse-hef`) splits 100 % across the 1000 classes. ImageNet has no class for persons, so an image of a person in a room gets low values. |
+| Classification | The three most likely of the 1000 [ImageNet](https://www.image-net.org/) classes for the whole image, without boxes | The last layer of the model (`softmax1` in `hailortcli parse-hef`) splits 100 % across the 1000 classes. ImageNet has no class for persons, so an image of a person in a room gets low values. |
 
 ### 1.3 Setup example with one model
 
@@ -174,7 +174,7 @@ To watch the detections live, the documentation demos and the picamera2-examples
 
 ![Browser stream with model selection](images/stream_webpage.jpg)
 
-*Browser stream with `yolov8m_h10` on test video B, with model and source selection, threshold and a comparison per model.*
+*Browser stream with `yolov8m_h10` on test video B (`example.mp4` from hailo-apps), with model and source selection, threshold and a comparison per model.*
 
 What the stream does:
 
@@ -218,7 +218,7 @@ We measure on videos instead of the live camera, because every model gets exactl
 | B | Street with pedestrians and vehicles | hailo-apps, `/usr/local/hailo/resources/videos/example.mp4` | 336 (1280×720, 30 fps) |
 | C | Drone view, many small objects | hailo-apps, `/usr/local/hailo/resources/videos/tiling_visdrone_720p.mp4` | 315 (1280×720, 29.8 fps) |
 
-Videos B and C come with hailo-apps, so you can repeat our measurements, for example with `./venv/bin/python benchmark_video.py --video /usr/local/hailo/resources/videos/example.mp4` (setup and options in [`code/README.md`](code/README.md)). The benchmark gives every model one warm-up inference and then measures each frame. Threshold 0.5 unless stated otherwise. Pose and segmentation were measured live in the browser stream on video B. CPU load and the temperature of the Raspberry Pi's main chip (SoC, system on a chip) come from Netdata ([root README 2.6](../README.md#26-monitoring-dashboard-netdata)). There is no ground truth, so detection counts are qualitative.
+Videos B and C come with hailo-apps, so you can repeat our measurements, for example with `./venv/bin/python benchmark_video.py --video /usr/local/hailo/resources/videos/example.mp4` (setup and options in [`code/README.md`](code/README.md)). The benchmark gives every model one warm-up inference and then measures each frame. Threshold 0.5 unless stated otherwise. Pose and segmentation were measured in the browser stream with test video B as source, because the benchmark script does not support them. CPU load and the temperature of the Raspberry Pi's main chip (SoC, system on a chip) come from Netdata ([root README 2.6](../README.md#26-monitoring-dashboard-netdata)). There is no ground truth, so detection counts are qualitative.
 
 What the values mean:
 
@@ -244,7 +244,7 @@ Hailo ms and results per frame from [`results/benchmark_summary.csv`](results/be
 
 Classification has no count, because it always returns the three most likely classes for the whole image.
 
-Pose and segmentation, live in the stream on video B:
+Pose and segmentation, in the browser stream with test video B:
 
 | Model | Chip alone (fps) | Hailo ms | Post-processing on the CPU | fps in the stream |
 |---|---|---|---|---|
@@ -254,7 +254,7 @@ Pose and segmentation, live in the stream on video B:
 
 ![Pose in the browser stream](images/stream_pose_video_b.jpg)
 
-*`yolov8m_pose_h10` on test video B in the browser stream.*
+*`yolov8m_pose_h10` on test video B (`example.mp4` from hailo-apps) in the browser stream.*
 
 Observations:
 
@@ -273,7 +273,7 @@ Observations:
 | CPU (original ONNX, float32, OpenCV, 4 threads) | 68.1 ms | 32.8 / 83 % |
 | Hailo-10H (HEF, int8) | 14.5 ms | 3.6 / 10 % |
 
-On this image, quantisation to 8 bit made practically no difference. The bus scored 0.74 on the CPU and 0.73 on the Hailo, persons differed by 0.01 at most. With a stretched instead of letterboxed input, the bus dropped to 0.60. NanoDet's scores are lower than YOLO's (about 0.35 to 0.75 instead of 0.85 to 0.95), so its own threshold of 0.35 suits it better than 0.5.
+On this image, quantization to 8 bit made practically no difference. The bus scored 0.74 on the CPU and 0.73 on the Hailo, persons differed by 0.01 at most. With a stretched instead of letterboxed input, the bus dropped to 0.60. NanoDet's scores are lower than YOLO's (about 0.35 to 0.75 instead of 0.85 to 0.95), so its own threshold of 0.35 suits it better than 0.5.
 
 ![NanoDet on bus.jpg](images/nanodet_bus_hailo.jpg)
 
@@ -293,11 +293,11 @@ Video A, number of frames (out of 900) that contain the class, threshold 0.5. So
 
 No model wins everywhere. `yolov11m` finds the wall clock that `yolov8m_h10` misses, `yolov8m_h10` is better with the cup, `yolov11n` loses phone and cup, and the largest model `yolov11x` sees the clock only below the threshold. On the drone view (video C) the counts differ strongly. `yolov8m_h10` reports 16 results per frame, mostly cars, the YOLOv11 models of size n and m 2 to 4, NanoDet none at 0.5 and 0.6 at its own threshold of 0.35. Without ground truth we cannot say which count is right.
 
-A lower threshold does not change this picture. At 0.25, `yolov11n` still finds the cup and the phone in only one frame each, so the small model does not recognise them. A lower threshold mainly adds uncertain detections. `yolov11n` then reports "vase" for the plant pot in 865 of 900 frames, and `yolov8m_h10` finds the clock in 481 frames instead of 3. At 0.5, a repeat run gave exactly the same counts as the table.
+A lower threshold does not change this picture. At 0.25, `yolov11n` still finds the cup and the phone in only one frame each, so the small model does not recognize them. A lower threshold mainly adds uncertain detections. `yolov11n` then reports "vase" for the plant pot in 865 of 900 frames, and `yolov8m_h10` finds the clock in 481 frames instead of 3. At 0.5, a repeat run gave exactly the same counts as the table.
 
 Cup and cell phone are among the 80 COCO classes of all models, so the difference lies in the models themselves. Two values describe a model:
 
-- **Parameters:** the numbers a network learns during training. More parameters let a model tell finer details apart, but make it slower. `yolov11n` has 2.6 million, `yolov8m` 25.9 million.
+- **Parameters:** the numbers a network learns during training. More parameters let a model tell finer details apart, but make it slower. `yolov11n` has 2.6 million, `yolov8m` 25.9 million ([Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/), [Ultralytics YOLOv8](https://docs.ultralytics.com/models/yolov8/)).
 - **mAP (mean average precision):** how well a model finds the objects in the COCO test images, on a scale from 0 to 100. On the Hailo-10H, Hailo lists 38.1 for `yolov11n` and 49.3 for `yolov8m` ([Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst)). NanoDet-Plus-m-1.5x reaches 34.1 ([NanoDet](https://github.com/RangiLyu/nanodet)).
 
 We assume that small objects held in the hand, like the cup and the phone, are the first ones the smaller models miss. In addition, the YOLO models drop every box below 0.2 already on the chip, so a lower threshold cannot bring them back.
@@ -356,20 +356,19 @@ Entries are numbered `T-OD-xx` ([root README, chapter 5](../README.md#5-troubles
 
 ### Effort
 
-- Documentation demos and picamera2-examples: the packages are already installed with `hailo-h10-all`, the examples run unchanged. The work was in finding out which demos work on the Hailo-10H (T-OD-01 to T-OD-03).
-- hailo-apps: installation about 7 minutes plus the version check beforehand.
-- Own extension: browser stream, benchmark and post-processing for pose and segmentation.
-- External model: compiling on an x86 host with GPU (compile step 8 min 19 s, see chapter 2) and our own post-processing on the Pi.
+We rate the effort of each part on three levels. The rating is our own expert estimate as the people who did the work. Expert estimation is the most common way to estimate software effort, and formal models are not clearly more accurate ([Jørgensen, 2004](https://doi.org/10.1016/S0164-1212(02)00156-5)). A part gets the highest level for which at least one criterion applies.
 
-Approximate effort of the project team, from our time log (hours are recorded as story points, 1 story point = 2 h). **TODO:** decide whether this section states our effort or the expected effort for a reader who follows this guide.
+| Criterion | Low | Medium | High |
+|---|---|---|---|
+| Instructions | Official steps work as documented (you may need to skip parts that do not support the Hailo-10H) | Official steps must be changed or extended | No instructions available, own way worked out |
+| Infrastructure | Raspberry Pi with software from official instructions | Additional software not covered by official instructions | Second computer for compiling (for example an x86 host with the Dataflow Compiler) |
+| Own code | None | Own scripts | Own post-processing of the model |
 
-| Part | Hours |
-|---|---|
-| Official paths: documentation demos (6 h), picamera2-examples (2 h), hailo-apps (4 h) | 12 |
-| Own extension: browser stream, benchmark, pose and segmentation in the stream | 9 |
-| External model: research and plan (2 h), DFC environment in Docker (6 h, also used for conversational AI), compilation of NanoDet (3 h), test and integration on the Pi (7 h) | 18 |
-| This README (structure, troubleshooting) | 3 |
-| **Total** | **about 42** |
+- picamera2-examples (**Low**): the packages are already installed with `hailo-h10-all`, the examples run unchanged.
+- Documentation demos (**Low**): the packages are already installed as well. Use the three demos that have a Hailo-10H model (T-OD-01 to T-OD-03).
+- hailo-apps (**Low**): installation with the official installer, about 7 minutes plus the version check beforehand. Activate the environment in every new terminal.
+- Own extension (**Medium**): own scripts for the browser stream, benchmark and post-processing for pose and segmentation.
+- External model (**High**): compiling on an x86 host with GPU (compile step 8 min 19 s, see chapter 2) and our own post-processing on the Pi.
 
 ### Limits
 
@@ -391,6 +390,7 @@ Suitable for live object detection on a camera image without a cloud connection,
 
 Accessed between 12.10. and 25.11.2026.
 
+- Jørgensen, M. (2004). A review of studies on expert estimation of software development effort. *Journal of Systems and Software*, 70(1–2), 37–60. https://doi.org/10.1016/S0164-1212(02)00156-5
 - Raspberry Pi Ltd.: AI software. https://www.raspberrypi.com/documentation/computers/ai.html
 - rpicam-apps. https://github.com/raspberrypi/rpicam-apps · model selection of the Hailo stage: https://github.com/raspberrypi/rpicam-apps/blob/main/post_processing_stages/hailo/hailo_postprocessing_stage.cpp
 - Raspberry Pi Ltd.: The Picamera2 Library, release 7 (27.10.2026), describes Picamera2 0.3.37. https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf
@@ -400,6 +400,7 @@ Accessed between 12.10. and 25.11.2026.
 - Hailo Model Zoo v5.1.0. https://github.com/hailo-ai/hailo_model_zoo · Hailo-10H models: https://github.com/hailo-ai/hailo_model_zoo/tree/v5.1.0/docs/public_models/HAILO10H · object detection with mAP: https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst
 - Hailo Community: Hailo-10H on RPi5, DFC conversion failures with transformer-based models. https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979
 - OpenCV Zoo, NanoDet-Plus. https://huggingface.co/opencv/object_detection_nanodet · original project with mAP values: https://github.com/RangiLyu/nanodet
-- Ultralytics (YOLO). https://github.com/ultralytics/ultralytics
+- Ultralytics: YOLO11 and YOLOv8 model pages (number of parameters). https://docs.ultralytics.com/models/yolo11/ · https://docs.ultralytics.com/models/yolov8/
+- COCO dataset. https://cocodataset.org/
+- ImageNet. https://www.image-net.org/
 - Sam Meech-Ward: Every Developer Needs a Raspberry Pi (YouTube). https://www.youtube.com/watch?v=Vp4glSVPT8o
-- PyTorch Hub ImageNet classes. https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt
