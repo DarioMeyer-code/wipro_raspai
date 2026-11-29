@@ -72,6 +72,7 @@ Options: `--model --threshold --width --height --quality --port --host`.
 
 - Models are found in `/usr/share/hailo-models/*_h10.hef` (installed with `hailo-h10-all`) and `./models/*.hef`. The type is derived from the HEF outputs: one NMS output means detection, 1000 values classification, 3 outputs with 112 channels NanoDet, 9 outputs pose, 4 outputs segmentation. Other HEFs are listed but cannot be selected. The page shows where each model comes from: `bundled` (installed with `hailo-h10-all`), `model zoo` (link into the hailo-apps resources), `own` (file in `models/`).
 - Sources: `Camera (live)` or every `testdata/*.mp4`. While a video plays, the camera is released.
+- The stream processes one frame at a time. If a model needs more than about 33 ms per frame, camera frames are skipped, while a test video plays more slowly, because every frame of the video is processed ([README 3.2](../README.md#32-results)).
 - Measurements: every 2 s to `logs/measurements_<date>.csv` (time, source, model, type, fps, inference_ms, temp_c of the Pi CPU, n_detections, threshold).
 - `hailort.log` goes to `logs/`.
 

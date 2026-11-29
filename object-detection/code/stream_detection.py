@@ -222,7 +222,8 @@ class Detector:
             main = cv2.resize(frame, (self.main_w, self.main_h))
             lores = cv2.cvtColor(cv2.resize(frame, (640, 640), interpolation=cv2.INTER_AREA),
                                  cv2.COLOR_BGR2RGB)
-            # play the video at its original speed, like a camera
+            # play the video at most at its original speed. If the model is slower, every frame is still
+            # processed and the video plays more slowly (the camera skips frames instead).
             self.next_t += 1.0 / self.video_fps
             delay = self.next_t - time.time()
             if delay > 0:
