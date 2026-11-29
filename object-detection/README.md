@@ -6,7 +6,7 @@ Live object detection on Camera Module 3 video, with the neural network running 
 
 **Use case:** the camera image is analyzed continuously. Each frame gets bounding boxes with class name and confidence for the 80 everyday object classes of the [COCO dataset](https://cocodataset.org/), for example person, cup, cell phone or potted plant. You watch the result in the browser over Tailscale, with no monitor attached to the Pi. The only extra hardware is the Camera Module 3.
 
-**Status (25.11.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H and was benchmarked on test videos A, B and C. Still open is the form of the effort section (chapter 5).
+**Status (29.11.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H and was benchmarked on test videos A, B and C.
 
 Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and `rpicam-hello --list-cameras` lists the camera.
 
@@ -50,7 +50,7 @@ Models we ran:
 | `yolov11m_h10` | Object detection | Raspberry Pi | stream, benchmark | Runs |
 | `yolov5m_wo_spp` | Object detection | Model Zoo | `hailo-detect` | Runs |
 | `yolov11n`, `yolov11m` | Object detection | Model Zoo | stream, benchmark | Runs |
-| `yolov11x` | Object detection | Model Zoo | stream, benchmark | Runs, but about 57 ms per frame is too slow for 30 fps live video ([3.2](#32-results)) |
+| `yolov11x` | Object detection | Model Zoo | stream, benchmark, `hailo-detect` | Runs. About 15 fps in our browser stream, about 29 fps in hailo-apps ([3.2](#32-results)) |
 | `yolov8s_pose_h10` | Pose estimation | Raspberry Pi | `pose.py`, stream | Runs |
 | `yolov8m_pose_h10` | Pose estimation | Raspberry Pi | rpicam demo, `hailo-pose`, stream | Runs, except in the rpicam demo, which shows the video without skeleton ([T-OD-03](#t-od-03-pose-demo-draws-no-skeletons)) |
 | `yolov8m_pose` | Pose estimation | Model Zoo | `hailo-pose` | Runs |
@@ -222,7 +222,7 @@ Videos B and C come with hailo-apps, so you can repeat our measurements, for exa
 
 What the values mean:
 
-- **Hailo ms:** time of one `hailo.run()` call from Python. It covers sending the frame to the Hailo-10H, the inference and returning the outputs. Post-processing on the CPU, drawing and video decoding are not included.
+- **Hailo ms:** time of one `hailo.run()` call from Python. It covers sending the frame to the Hailo-10H, the inference and returning the outputs. Post-processing on the CPU, drawing and video decoding are not included. Our scripts process one frame at a time. Programs that work on several frames at once, such as hailo-apps, can reach more frames per second than 1000 divided by Hailo ms ([3.2](#32-results)).
 - **Chip alone:** how many frames per second the Hailo-10H manages by itself, measured with Hailo's test tool, without Python and image transfer.
 - **fps in the stream:** frames per second of the whole loop (getting the frame, Hailo, post-processing on the CPU and drawing), whose steps run one after the other. The camera delivers at most 30 frames per second.
 
@@ -259,7 +259,9 @@ Pose and segmentation, in the browser stream with test video B:
 Observations:
 
 - The Hailo time depends on the model, not on the scene. On videos A, B and C it differs by less than 1 ms per model (values for A in the CSV file), and p95 lies only about 0.5 ms above the median.
-- Model size decides the speed. `yolov11x` needs about 57 ms per frame and is too slow for 30 fps live video. Models up to size m keep up with the camera.
+- Model size decides the time per frame on the Hailo-10H. Processed one frame at a time, as in our benchmark and stream, models up to size m need less than 33 ms per call, which is the interval between two frames at 30 fps. `yolov11x` needs about 57 ms.
+- Our browser stream handles one frame at a time: get the frame, run the Hailo, draw, encode and send it. Only then does it take the next frame. With the camera, frames that arrive in the meantime are skipped, because Picamera2 keeps the last frame it received and may return it on the next request ([Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 4.2.1). With a test video, the stream reads every frame in order, so the video plays more slowly instead (`get_frame()` in [`code/stream_detection.py`](code/stream_detection.py)). Measured with the camera on 29.11.2026, 300 frames per model: `yolov8m_h10` about 28 fps, `yolov11x` about 15 fps (about every second camera frame). With test video B, `yolov11x` plays at about 46 % of the original speed.
+- hailo-apps runs the same models in a GStreamer pipeline. Its stages work in parallel, and the detection app uses batch size 2 by default (`detection_pipeline.py`). With `hailo-detect`, `yolov11x` reached about 29 fps with the camera and with test video B (29.11.2026). Large models therefore run close to real time in hailo-apps, but not in our stream.
 - The same network from both sources (`yolov11m_h10` and `yolov11m`) runs at the same speed.
 - From Python, a frame takes longer than the chip alone needs (`yolov8m_h10`: 26.6 ms instead of 13 ms at 76 fps), because the image is transferred and the outputs are returned and converted. For `yolov5n_seg_h10`, with about 3.8 million output values per frame, this share is largest (83 ms instead of 21 ms). We did not measure the share of each step.
 - No throttling (`vcgencmd get_throttled` returns `0x0`), and the main chip of the Raspberry Pi stayed below about 60 °C.
@@ -302,7 +304,7 @@ Cup and cell phone are among the 80 COCO classes of all models, so the differenc
 
 We assume that small objects held in the hand, like the cup and the phone, are the first ones the smaller models miss. In addition, the YOLO models drop every box below 0.2 already on the chip, so a lower threshold cannot bring them back.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, scripts in [`code/`](code/README.md), 13.10.–24.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, scripts in [`code/`](code/README.md), hailo-apps 26.10.0, 13.10.–29.11.2026.
 
 ---
 
@@ -376,13 +378,14 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - The official examples are built for a local desktop. For remote work you need your own stream.
 - The camera can be opened by one process at a time (`Device or resource busy`). Stop the stream before you run a benchmark or another camera program.
 - Pose and segmentation need post-processing on the CPU (about 28 ms per frame), which limits them to 8 to 15 fps in our stream.
+- Our browser stream processes one frame at a time. Large models such as `yolov11x` reach about 15 fps in it, while hailo-apps reaches about 29 fps with the same model. For large models in live use, build on hailo-apps or process several frames at once.
 - An external model needs an x86 host with the Dataflow Compiler and its own post-processing on the Pi. Transformer-based detectors (DETR family) were not attempted. Community reports describe them failing at the parse step on the Hailo-10H ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979)).
 - Accuracy was only assessed qualitatively, without annotated data.
 - The guide was tested with the versions in the *Tested with* lines. The official documentation and tools changed during the project, and later versions may behave differently.
 
 ### Conclusion
 
-Suitable for live object detection on a camera image without a cloud connection, for example to count people, for simple monitoring or for teaching demos of edge AI. The official models run on all three official paths. picamera2-examples and hailo-apps work as described, while the documentation demos are only partly usable on the AI HAT+ 2. To work without a monitor and to measure, you need your own stream, such as ours. Medium-sized detection models keep up with the camera in real time. The largest models, pose estimation and segmentation are noticeably slower, because part of their work runs on the CPU. Compiling an own model works for classic convolutional networks, but needs a separate computer with the Dataflow Compiler and took the largest part of our effort. For a first setup, start with picamera2-examples or hailo-apps and a medium-sized model.
+Suitable for live object detection on a camera image without a cloud connection, for example to count people, for simple monitoring or for teaching demos of edge AI. The official models run on all three official paths. picamera2-examples and hailo-apps work as described, while the documentation demos are only partly usable on the AI HAT+ 2. To work without a monitor and to measure, you need your own stream, such as ours. In our stream, small models process every camera frame and medium-sized models about 28 of 30 frames per second. The largest model is slower because of its own computing time on the Hailo-10H, and it runs close to real time only in hailo-apps. Pose estimation and segmentation are slower because part of their work runs on the CPU. Compiling an own model works for classic convolutional networks, but needs a separate computer with the Dataflow Compiler and took the largest part of our effort. For a first setup, start with picamera2-examples or hailo-apps and a medium-sized model.
 
 ---
 
