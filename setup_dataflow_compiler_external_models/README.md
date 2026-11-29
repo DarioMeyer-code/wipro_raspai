@@ -26,7 +26,7 @@ This guide describes how we set up the **Hailo Dataflow Compiler (DFC)** to comp
 | **Dataflow Compiler (DFC)** | Converts a trained model (ONNX/TFLite) into a `.hef` file for the Hailo chip: **Parse → Optimize (quantization) → Compile** | x86_64 PC (in our case inside a Docker container) |
 | **HailoRT** | Runtime that executes `.hef` files on the chip | Raspberry Pi with Hailo-10H |
 | **Hailo Model Zoo** | Pre-trained models with ready-made `.hef` files | – (download) |
-| **Hailo AI Software Suite** | Bundle of DFC, HailoRT, Model Zoo and example apps in matching versions | x86_64 PC |
+| **Hailo AI Software Suite** | Bundle of DFC, HailoRT, Model Zoo and example apps in matching versions (for the Hailo-10H since Suite 2025-07) | x86_64 PC |
 
 **Workflow:**
 
@@ -53,16 +53,20 @@ Custom model (ONNX/TFLite)
 - Hailo officially supports only **Ubuntu** (the DFC User Guide describes Ubuntu + venv + `pip install` of the wheel).
 - Our machine runs **Garuda Linux** (Arch-based), which is not officially supported.
 - Garuda ships a newer Python version, and some dependencies have different package names on Arch.
-- **Solution:** A Docker container running Ubuntu 24.04. Inside it we reproduce **exactly the Ubuntu setup described in the User Guide**. The container has its own Python, so the host Python is irrelevant.
+- **Solution:** A Docker container running Ubuntu 24.04 with Python 3.12, because the downloaded wheel is built for Python 3.12 (`py312`). Inside the container we follow the installation steps of the DFC User Guide (venv and `pip install` of the wheel). The container has its own Python, so the host Python is irrelevant.
+- **Ubuntu and Python version:** The DFC User Guide 5.1.0 contradicts itself. Its changelog for v5.1.0 says "Added support for Ubuntu 24.04, and Python 3.12" and drops Ubuntu 20.04 and Python 3.8 (chapter 2, p. 9). Its *System Requirements* still list Ubuntu 20.04 or 22.04 and Python 3.8 to 3.10 (chapter 3.1, p. 23). We follow the changelog, which matches the wheel. The [Model Zoo 5.1.0 requirements](https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/GETTING_STARTED.rst) also list Ubuntu 22.04/24.04 and Python 3.10 to 3.12.
 
-> Note: The instructions for building our own Docker image do **not** come from Hailo. Hailo only provides an official Docker image as part of the *AI Software Suite*, and that is available **for Hailo-8 only**. Our Dockerfile implements the installation instructions from the DFC User Guide inside a container.
+> Note: The instructions for building our own Docker image do **not** come from Hailo. Hailo provides an official Docker image as part of the *AI Software Suite* (Suite 2025-10 contains DFC 5.1.0 for the Hailo-10H). We do not use it, see [Why not the Hailo AI Software Suite?](#why-not-the-hailo-ai-software-suite). Our Dockerfile implements the installation instructions from the DFC User Guide inside a container.
 
 ### Why not the Hailo AI Software Suite?
 
-- The **"Hailo AI Software Suite – Docker"** variant exists only for **Hailo-8** (DFC 3.x / HailoRT 4.x).
-- We have a **Hailo-10H** (HailoRT 5.x) and therefore need **DFC 5.x**.
-- The "regular" suite is an installer for Ubuntu and causes trouble on Garuda.
-- **Therefore:** Download only the **DFC wheel** (`.whl`) and install it into an Ubuntu image ourselves.
+The Hailo AI Software Suite bundles DFC, HailoRT, Model Zoo, Model Zoo GenAI and TAPPAS in matching versions. Suite 2025-10 contains DFC 5.1.0 for the Hailo-10H (Suite User Guide 2026-10, chapter 5.1, table 2). We do not use it, for three reasons:
+
+- The Docker and the self-extracting installer variants require an Ubuntu 22.04/24.04 host (Suite User Guide, chapters 4.1.1 and 4.2.1). Our host runs Garuda Linux.
+- The Docker variant requires the Hailo PCIe driver to be installed on the host as a `.deb` package (chapter 4.1.2).
+- For compiling we only need the DFC. HailoRT and TAPPAS run on the Raspberry Pi, not in the build container.
+
+Instead we follow the manual installation path (Suite User Guide, chapter 4.3) and install only the DFC wheel (`.whl`) into an Ubuntu 24.04 image, as described in the DFC User Guide.
 
 ### Why does the wheel have to be downloaded manually?
 
@@ -134,9 +138,11 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 
 **Relevant parts of the DFC User Guide** (in the Developer Zone under *Documentation* → *Dataflow Compiler*; **select the matching version, in our case 5.1.0**):
 
-- *System Requirements*: supported OS, Python, GPU, CUDA and cuDNN versions
+- *System Requirements*: supported OS, Python, GPU, CUDA and cuDNN versions (in 5.1.0 the OS and Python lines are outdated, see [Why Docker?](#why-docker))
 - *Installation*: Ubuntu + venv + `pip install` of the wheel (this is what our Dockerfile reproduces)
 - Chapters on *Parsing*, *Model Optimization* and *Compilation*: for the next steps
+
+**Hailo AI SW Suite User Guide** (Developer Zone → *Documentation* → *AI Software Suite*; we used release 2026-10): chapter 4 for the installation variants and chapter 5.1, table 2 *Release versions compatibility for Accelerators* for the DFC and HailoRT versions that belong together.
 
 > The download links for the PDF guides in the Developer Zone are signed and expire. That is why only the path through the Developer Zone is given here, not direct links.
 >
@@ -503,7 +509,7 @@ CUDA_VISIBLE_DEVICES=0 python -c "import hailo_model_optimization, tensorflow as
 ### 7.8 Early Misunderstandings (for context)
 
 - **"x64 vs. x86":** The wheel `…linux_x86_64.whl` works on any 64-bit Intel/AMD PC. x64, x86_64 and AMD64 all refer to the same thing. It would not work on ARM (Raspberry Pi, Apple Silicon).
-- **Hailo-8 vs. Hailo-10H:** HailoRT 5.x means Hailo-10H, which requires DFC 5.x. Packages for Hailo-8 (DFC 3.x, the Docker suite) do not fit.
+- **Hailo-8 vs. Hailo-10H:** HailoRT 5.x means Hailo-10H, which requires DFC 5.x. Packages for Hailo-8 (DFC 3.x, HailoRT 4.x) do not fit.
 - **Host Python:** The host's Python is irrelevant for the container. The container brings its own Python.
 
 ---

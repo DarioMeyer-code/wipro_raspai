@@ -138,7 +138,10 @@ apt policy hailo-h10-all h10-hailort-pcie-driver | cat
 
 Consequences:
 
-- Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x (we use DFC 5.1.0). HEFs from newer compilers usually do not run on an older HailoRT.
+- Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x (we use DFC 5.1.0). Hailo releases DFC and HailoRT as pairs with the same version number; Suite 2025-10 pairs DFC 5.1.0 with HailoRT 5.1.0 (Hailo AI SW Suite User Guide 2026-10, chapter 5.1, table 2, Developer Zone). HEFs from newer compilers usually do not run on an older HailoRT:
+  - HailoRT returns `HAILO_HEF_NOT_SUPPORTED` with the note "Make sure the DFC version is compatible" (HailoRT User Guide 5.1.0, p. 166, Developer Zone).
+  - For GenAI models, the DFC version "must match the HailoRT runtime version" (DFC User Guide 5.1.0, p. 155, Developer Zone).
+  - A Hailo-10H example from the forum: HailoRT 5.1.0 reports `HAILO_HEF_FILE_CORRUPTED` for a Model Zoo 5.1.1 HEF; the answer is to use the 5.1.0 HEF ([Hailo Community](https://community.hailo.ai/t/hailo-10h-failed-to-configure-network-groups-7-and-hef-file-corrupted-91-errors-when-testing-tiny-yolov4-hef/18171)).
 - `hailo-apps` supports HailoRT 5.1.1 for the Hailo-10H (supported: 5.1.1, 5.2.0 and 5.3.0 with the matching TAPPAS Core).
 - External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef_fromExternalModel](conversational-ai/build_hef_fromExternalModel/README.md#why-we-stop-here)).
 
