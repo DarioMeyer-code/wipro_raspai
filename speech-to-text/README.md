@@ -6,7 +6,7 @@ Offline transcription of spoken language into text, with the Whisper model runni
 
 **Use case:** you record a short voice note or dictation (German or English) with the Jabra SPEAK 510 and get the text back on the Pi, for example to file notes from a meeting or a lab session without sending audio to a cloud service. Extra hardware: Jabra SPEAK 510 (USB).
 
-**Status (01.12.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line. Measurements for English and German are in chapter 3. The external model QuartzNet could not be compiled completely (chapter 2). Not tested: the web UI with recording from the Jabra and the second official app `speech_recognition`.
+**Status (01.12.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line. Measurements for English and German are in chapter 3. In German, Whisper-Base on the Hailo-10H sometimes writes the control token `<|de|>` instead of words; the cause lies in the implementation on the Hailo-10H (3.2). The external model QuartzNet could not be compiled completely (chapter 2). Not tested: the web UI with recording from the Jabra and the second official app `speech_recognition`.
 
 Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
 
@@ -14,12 +14,12 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 |---|---|
 | Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
 | Unsupported model (chapter 2) | QuartzNet 15x5 German: recognises German on the CPU, but cannot be compiled completely for the Hailo-10H. Blocks 1 to 12 and the output stage compile in parts (138 of 171 convolutions); blocks 13 to 15 crash the compiler even one by one. Not pursued further |
-| Measurements (chapter 3) | Done for Whisper-Base (01.12.2026): own recordings and reference clips in English and German, 8 to 72 s, three runs each ([3.2](#32-results)) |
+| Measurements (chapter 3) | Done for Whisper-Base (01.12.2026): own recordings and reference clips in English and German, 8 to 72 s, three runs each ([3.2](#32-results)). Analysis of the `<|de|>` failures in German: they come from the implementation on the Hailo-10H; the original Whisper-Base on the CPU has none ([3.2](#32-results)) |
 
 | Folder / file | Content |
 |---|---|
-| [`code/`](code/README.md) | Our scripts: `stt_file.py` (language selection, timing, word error rate, web UI), `benchmark_stt.py` (measurements in chapter 3) and `stt_loop_tests.py` (follow-up test in 3.2) |
-| [`results/`](results/) | Result file of the follow-up test in 3.2 |
+| [`code/`](code/README.md) | Our scripts: `stt_file.py` (language selection, timing, word error rate, web UI), `benchmark_stt.py` (measurements in chapter 3) and three scripts for the analysis of the German failures in 3.2 (`stt_loop_tests.py`, `stt_chunk_test.py`, `stt_cpu_reference.py`) |
+| [`results/`](results/) | Result files of the analysis in 3.2 (follow-up test, chunking test, CPU reference) |
 | [`simplyExplained.md`](simplyExplained.md) | Simple explanation of the `<|de|>` failures in German (3.2): cause, tests, next steps |
 
 ### Hardware: microphone
@@ -187,7 +187,7 @@ audio 9.0 s (16000 Hz, 1 ch) · transcription 0.62 s · RTF 0.069 · segments 1 
 | Reference | Hallo, ich heisse Fabio und wohne in Rothenburg. |
 | Transcribed | Hallo, ich heiße Fabio und ich wohne in Rotenburg. |
 
-The script counts 3 of 8 words as wrong (37.5 %). Only one of them is a clear recognition error:
+The script counted 3 of 8 words as wrong (37.5 %). Since 30.11.2026 it counts "ß" as "ss", so the same recording now gives 25 % (2 of 8 words, `benchmark_stt.py`, 01.12.2026, see 3.2). Only one of the three is a clear recognition error:
 
 - "heiße" instead of "heisse": Whisper writes standard German spelling with ß, not Swiss spelling. The script compares the words character by character and counts this as an error.
 - "ich" is inserted. The reference sentence was written before the recording; we did not check whether it was spoken.
@@ -205,7 +205,7 @@ Reference: [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps
 | D2 | Gen-AI Model Zoo 5.1.1: inference API of Whisper-Base is "CPP" | The Python API `hailo_platform.genai.Speech2Text` is available in HailoRT 5.1.1 and works | Step 1 and step 3 |
 | D3 | `simple_whisper_chat` README: WAV files with any sample rate, mono or stereo | The script reads the samples as 16-bit values and passes them on without resampling or downmixing (`simple_whisper_chat.py`, commit `c61f843`). **Assumption** (not tested): other sample rates or stereo files give wrong text. Record 16 kHz mono | Next steps above |
 
-No problems so far, so there are no troubleshooting entries yet.
+Found later in the measurements: in German, the output sometimes contains the control token `<|de|>` instead of words, and parts of the recording are missing ([T-STT-03](#t-stt-03-german-output-contains-de-instead-of-words)). The test sentence of step 5 is not affected.
 
 **Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1 (`hailo-h10-all` 5.1.1), hailo-apps 26.10.0 (commit `c61f843`), Whisper-Base from Gen-AI Model Zoo v5.1.0, 15.11.2026.
 
@@ -338,6 +338,7 @@ Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-trouble
 |---|---|---|
 | T-STT-01 | Parser: `Invalid kernel shape for base dw layer` on 1D convolutions | 2.3 |
 | T-STT-02 | Compiler finds no partition into contexts and crashes | 2.3 |
+| T-STT-03 | German output contains `<|de|>` instead of words, and parts of the recording are missing | 1.3, 3.2 |
 
 ### T-STT-01 Parser: `Invalid kernel shape for base dw layer` on 1D convolutions
 
@@ -401,6 +402,20 @@ compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated
 
 **Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23. to 26.11.2026.
 
+### T-STT-03 German output contains `<|de|>` instead of words
+
+**Symptom:** with `language="de"`, some transcripts contain the control token `<|de|>` instead of words, up to 25 times in a row (`Technik<|de|><|de|>…`), and the rest of that 10 s window is missing; sometimes a whole window is skipped. It happens at the same place in every run: 3 of 8 German test files, none of the English ones (3.2).
+
+**Cause:** the implementation of Whisper-Base on the Hailo-10H. The original Whisper-Base on the CPU of the Pi, with the same 10 s input and the same token limit, writes no control token on the same audio (CPU reference in 3.2). Whether the A8W8 quantisation or the decoding loop of HailoRT is responsible cannot be told from outside, because HailoRT does not publish the decoding loop. A repetition runs until the limit of 31 text tokens per segment; after a segment that ends with `<|de|>`, the API moves on by almost a whole window, so that audio is missing from the text (3.2).
+
+**Fix:** none in HailoRT 5.1.1, because `generate_all_segments` has no decoding parameters (3.2). Workarounds:
+
+- Check the text for `<|` and transcribe the recording again with 0.5 s of silence in front. This removed the failure in all 3 failed files (follow-up test in 3.2); 3 files are too few to rely on it.
+- Cut the audio at speech pauses into pieces up to 10 s before passing them to the API. This lowers the word error rate slightly, but can create the failure in other files (chunking test in 3.2).
+- If accuracy matters more than speed, run the original Whisper-Base on the CPU of the Pi: no failures and less than half the word errors, but about 8 times slower (CPU reference in 3.2; setup in the header of [`code/stt_cpu_reference.py`](code/stt_cpu_reference.py)).
+
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, 01.12.2026.
+
 ---
 
 ## 5. Implementation effort and conclusion
@@ -418,6 +433,7 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - Whisper-Base with `simple_whisper_chat` (**Low**): hailo-apps was already installed for object detection; only the model download (step 2) was missing.
 - German and other languages (**Medium**): the official example is fixed to English, so we wrote [`code/stt_file.py`](code/README.md).
 - Measurements (**Medium**): own script [`code/benchmark_stt.py`](code/benchmark_stt.py).
+- Analysis of the German `<|de|>` failures (**Medium**): three own scripts and, for the CPU reference, PyTorch and openai-whisper in a separate venv on the Pi (3.2).
 - External model QuartzNet (**High**): no instructions, compiling on an x86 host with GPU, model cut into parts (chapter 2).
 - `speech_recognition` with separate encoder and decoder HEFs: not run. The HEFs load with `hailortcli parse-hef` (1.2).
 
@@ -451,7 +467,6 @@ Accessed between 29.10. and 01.12.2026.
   - `speech_recognition`: https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/standalone_apps/speech_recognition
 - Hailo Model Zoo, Hailo-10H audio classification. https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO10H/HAILO10H_audio_classification.rst
 - hailocs/hailo-whisper. https://github.com/hailocs/hailo-whisper
-- OpenAI Whisper base (Hugging Face). https://huggingface.co/openai/whisper-base
 
 **Literature**
 - Radford, A. et al. (2022): Robust Speech Recognition via Large-Scale Weak Supervision. https://arxiv.org/abs/2212.04356
@@ -463,4 +478,3 @@ Accessed between 29.10. and 01.12.2026.
 **Forum threads (Hailo Community)**
 - Speech-to-text does not work well / upgrading to HailoRT 5.2.0 / using Whisper-Small. https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003
 - Automatic Speech Recognition Pipeline with Whisper model. https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32
-- Speech2text_example does not work on HAILO-10H with HailoRT 5.2.0. https://community.hailo.ai/t/speech2text-example-does-not-work-on-hailo-10h-with-hailort-5-2-0/18583
