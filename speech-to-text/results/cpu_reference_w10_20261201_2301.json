@@ -1,0 +1,4709 @@
+{
+ "date": "2026-12-01T23:01:36",
+ "model": "base",
+ "window_s": 10,
+ "sample_len": 32,
+ "torch": "2.15.0+cpu",
+ "whisper": "20250625",
+ "chunk_json": "loop_tests/chunk_test_20261201_2025.json",
+ "runs": [
+  {
+   "file": "test_de.wav",
+   "group": "own",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    9.0
+   ],
+   "seconds": 3.07,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.0,
+     "text": " Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+     "tokens": 18,
+     "avg_logprob": -0.285,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.099
+    }
+   ],
+   "text": "Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 8,
+   "wer_without_special": 0.25,
+   "hailo_wer_without_special": 0.25,
+   "hailo_special_tokens": 0,
+   "reference": "Hallo, ich heisse Fabio und wohne in Rothenburg."
+  },
+  {
+   "file": "test_de.wav",
+   "group": "own",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.0
+   ],
+   "seconds": 2.73,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.0,
+     "text": " Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+     "tokens": 18,
+     "avg_logprob": -0.285,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.099
+    }
+   ],
+   "text": "Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 8,
+   "wer_without_special": 0.25,
+   "hailo_wer_without_special": 0.25,
+   "hailo_special_tokens": 0,
+   "reference": "Hallo, ich heisse Fabio und wohne in Rothenburg."
+  },
+  {
+   "file": "test_de.wav",
+   "group": "own",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    6.0,
+    3.0
+   ],
+   "seconds": 4.78,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.0,
+     "text": " Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+     "tokens": 18,
+     "avg_logprob": -0.255,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.158
+    },
+    {
+     "start_sec": 6.0,
+     "end_sec": 7.08,
+     "text": " Ich bin ein",
+     "tokens": 5,
+     "avg_logprob": -2.04,
+     "compression_ratio": 0.8,
+     "no_speech_prob": 0.777
+    },
+    {
+     "start_sec": 7.08,
+     "end_sec": 8.0,
+     "text": " Erschlusser.",
+     "tokens": 8,
+     "avg_logprob": -2.04,
+     "compression_ratio": 0.8,
+     "no_speech_prob": 0.777
+    }
+   ],
+   "text": "Hallo, ich heiße Fabio und ich wohne in Rotenburg. Ich bin ein Erschlusser.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 6,
+   "ref_words": 8,
+   "wer_without_special": 0.75,
+   "hailo_wer_without_special": 0.25,
+   "hailo_special_tokens": 4,
+   "reference": "Hallo, ich heisse Fabio und wohne in Rothenburg."
+  },
+  {
+   "file": "test_de.wav",
+   "group": "own",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    4.0
+   ],
+   "seconds": 3.7,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Hallo, ich heiße Fabio und ich wohne ich.",
+     "tokens": 15,
+     "avg_logprob": -0.597,
+     "compression_ratio": 0.93,
+     "no_speech_prob": 0.37
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 6.0,
+     "text": " in Rotenburg.",
+     "tokens": 7,
+     "avg_logprob": -0.639,
+     "compression_ratio": 0.62,
+     "no_speech_prob": 0.123
+    }
+   ],
+   "text": "Hallo, ich heiße Fabio und ich wohne ich. in Rotenburg.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 3,
+   "ref_words": 8,
+   "wer_without_special": 0.375,
+   "hailo_wer_without_special": 0.375,
+   "hailo_special_tokens": 0,
+   "reference": "Hallo, ich heisse Fabio und wohne in Rothenburg."
+  },
+  {
+   "file": "test_en.wav",
+   "group": "own",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    8.0
+   ],
+   "seconds": 3.07,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.5,
+     "text": " Go. Hello my name is Forpio. I'm living here in Rottenburg in",
+     "tokens": 21,
+     "avg_logprob": -0.549,
+     "compression_ratio": 0.94,
+     "no_speech_prob": 0.388
+    }
+   ],
+   "text": "Go. Hello my name is Forpio. I'm living here in Rottenburg in",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 12,
+   "wer_without_special": 0.1667,
+   "hailo_wer_without_special": 0.1667,
+   "hailo_special_tokens": 0,
+   "reference": "Go. Hello my name is Fabio I'm living here in Rothenburg in"
+  },
+  {
+   "file": "test_en.wav",
+   "group": "own",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    8.0
+   ],
+   "seconds": 3.09,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.5,
+     "text": " Go. Hello my name is Forpio. I'm living here in Rottenburg in",
+     "tokens": 21,
+     "avg_logprob": -0.549,
+     "compression_ratio": 0.94,
+     "no_speech_prob": 0.388
+    }
+   ],
+   "text": "Go. Hello my name is Forpio. I'm living here in Rottenburg in",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 12,
+   "wer_without_special": 0.1667,
+   "hailo_wer_without_special": 0.1667,
+   "hailo_special_tokens": 0,
+   "reference": "Go. Hello my name is Fabio I'm living here in Rothenburg in"
+  },
+  {
+   "file": "test_en.wav",
+   "group": "own",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    4.66,
+    3.34
+   ],
+   "seconds": 4.14,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.0,
+     "text": " Goat. Hello my name is Forpio. I'm living.",
+     "tokens": 17,
+     "avg_logprob": -0.713,
+     "compression_ratio": 0.84,
+     "no_speech_prob": 0.137
+    },
+    {
+     "start_sec": 4.66,
+     "end_sec": 7.7,
+     "text": " here in Rottenborg in",
+     "tokens": 8,
+     "avg_logprob": -0.62,
+     "compression_ratio": 0.78,
+     "no_speech_prob": 0.092
+    }
+   ],
+   "text": "Goat. Hello my name is Forpio. I'm living. here in Rottenborg in",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 3,
+   "ref_words": 12,
+   "wer_without_special": 0.25,
+   "hailo_wer_without_special": 0.4167,
+   "hailo_special_tokens": 0,
+   "reference": "Go. Hello my name is Fabio I'm living here in Rothenburg in"
+  },
+  {
+   "file": "test_en.wav",
+   "group": "own",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    3.0
+   ],
+   "seconds": 3.9,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.08,
+     "text": " Goat. Hello my name is for you. I'm living",
+     "tokens": 15,
+     "avg_logprob": -0.667,
+     "compression_ratio": 0.84,
+     "no_speech_prob": 0.334
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 8.0,
+     "text": " here in Rottenborg in...",
+     "tokens": 9,
+     "avg_logprob": -0.697,
+     "compression_ratio": 0.8,
+     "no_speech_prob": 0.205
+    }
+   ],
+   "text": "Goat. Hello my name is for you. I'm living here in Rottenborg in...",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 4,
+   "ref_words": 12,
+   "wer_without_special": 0.3333,
+   "hailo_wer_without_special": 0.4167,
+   "hailo_special_tokens": 0,
+   "reference": "Go. Hello my name is Fabio I'm living here in Rothenburg in"
+  },
+  {
+   "file": "en_long30.wav",
+   "group": "long30",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    47.27
+   ],
+   "seconds": 34.53,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.1,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.2,
+     "compression_ratio": 1.22,
+     "no_speech_prob": 0.028
+    },
+    {
+     "start_sec": 4.1,
+     "end_sec": 8.66,
+     "text": " In English, forwarded to the French baskets of flowers of which they had made a plentiful",
+     "tokens": 22,
+     "avg_logprob": -0.121,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.021
+    },
+    {
+     "start_sec": 8.66,
+     "end_sec": 14.18,
+     "text": " provision to greet the arrival of the young princess. The French, in return, invited the",
+     "tokens": 20,
+     "avg_logprob": -0.136,
+     "compression_ratio": 1.24,
+     "no_speech_prob": 0.061
+    },
+    {
+     "start_sec": 14.18,
+     "end_sec": 18.66,
+     "text": " English to a supper, which was to be given the next day.",
+     "tokens": 16,
+     "avg_logprob": -0.254,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.119
+    },
+    {
+     "start_sec": 18.66,
+     "end_sec": 24.1,
+     "text": " Congratulations were poured in upon the princess everywhere during her journey, from the",
+     "tokens": 16,
+     "avg_logprob": -0.254,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.119
+    },
+    {
+     "start_sec": 24.18,
+     "end_sec": 28.54,
+     "text": " Respect paid her on all sides, she seemed like a queen.",
+     "tokens": 15,
+     "avg_logprob": -0.113,
+     "compression_ratio": 1.24,
+     "no_speech_prob": 0.061
+    },
+    {
+     "start_sec": 28.54,
+     "end_sec": 34.32,
+     "text": " And from the adoration with which she was treated by two or three, she appeared an object",
+     "tokens": 21,
+     "avg_logprob": -0.191,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.004
+    },
+    {
+     "start_sec": 34.32,
+     "end_sec": 35.42,
+     "text": " of worship.",
+     "tokens": 5,
+     "avg_logprob": -0.191,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.004
+    },
+    {
+     "start_sec": 35.42,
+     "end_sec": 39.5,
+     "text": " The Queen Mother gave the French the most affectionate reception.",
+     "tokens": 14,
+     "avg_logprob": -0.171,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.027
+    },
+    {
+     "start_sec": 39.5,
+     "end_sec": 44.22,
+     "text": " France was her native country, and she has suffered too much unhappiness in England for",
+     "tokens": 21,
+     "avg_logprob": -0.271,
+     "compression_ratio": 1.23,
+     "no_speech_prob": 0.036
+    },
+    {
+     "start_sec": 44.22,
+     "end_sec": 46.7,
+     "text": " England to have made her forget France.",
+     "tokens": 10,
+     "avg_logprob": -0.271,
+     "compression_ratio": 1.23,
+     "no_speech_prob": 0.036
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. In English, forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day. Congratulations were poured in upon the princess everywhere during her journey, from the Respect paid her on all sides, she seemed like a queen. And from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen Mother gave the French the most affectionate reception. France was her native country, and she has suffered too much unhappiness in England for England to have made her forget France.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 3,
+   "ref_words": 126,
+   "wer_without_special": 0.0238,
+   "hailo_wer_without_special": 0.1111,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE"
+  },
+  {
+   "file": "en_long30.wav",
+   "group": "long30",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    3.56,
+    10.0,
+    9.86,
+    4.62,
+    7.2,
+    5.76,
+    6.27
+   ],
+   "seconds": 26.9,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 3.0,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.306,
+     "compression_ratio": 0.89,
+     "no_speech_prob": 0.043
+    },
+    {
+     "start_sec": 3.56,
+     "end_sec": 9.24,
+     "text": " The English foated to the French baskets of flowers of which they had made a plentiful provision",
+     "tokens": 22,
+     "avg_logprob": -0.194,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.067
+    },
+    {
+     "start_sec": 9.24,
+     "end_sec": 13.48,
+     "text": " to greet the arrival of the young princess. The French in return",
+     "tokens": 15,
+     "avg_logprob": -0.243,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.022
+    },
+    {
+     "start_sec": 13.48,
+     "end_sec": 15.48,
+     "text": " I'm sorry.",
+     "tokens": 6,
+     "avg_logprob": -1.62,
+     "compression_ratio": 0.56,
+     "no_speech_prob": 0.697
+    },
+    {
+     "start_sec": 13.56,
+     "end_sec": 18.68,
+     "text": " invited the English to a supper, which was to be given the next day.",
+     "tokens": 18,
+     "avg_logprob": -0.299,
+     "compression_ratio": 1.28,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 18.68,
+     "end_sec": 22.76,
+     "text": " Congratulations were poured in upon the princess everywhere during her journey.",
+     "tokens": 14,
+     "avg_logprob": -0.299,
+     "compression_ratio": 1.28,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 23.42,
+     "end_sec": 27.82,
+     "text": " From the respect paid her on all sides, she seemed like a queen.",
+     "tokens": 17,
+     "avg_logprob": -0.237,
+     "compression_ratio": 0.98,
+     "no_speech_prob": 0.01
+    },
+    {
+     "start_sec": 28.04,
+     "end_sec": 32.66,
+     "text": " and from the adoration with which she was treated by two or three,",
+     "tokens": 17,
+     "avg_logprob": -0.297,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.015
+    },
+    {
+     "start_sec": 32.66,
+     "end_sec": 35.18,
+     "text": " she appeared an object of worship.",
+     "tokens": 9,
+     "avg_logprob": -0.297,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.015
+    },
+    {
+     "start_sec": 35.24,
+     "end_sec": 40.76,
+     "text": " The Queen Mother gave the French the most affectionate reception. France was her native country.",
+     "tokens": 20,
+     "avg_logprob": -0.233,
+     "compression_ratio": 1.1,
+     "no_speech_prob": 0.002
+    },
+    {
+     "start_sec": 41.0,
+     "end_sec": 47.0,
+     "text": " and she has suffered too much unhappiness in England for England to have made her forget France.",
+     "tokens": 23,
+     "avg_logprob": -0.222,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.009
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. The English foated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return I'm sorry. invited the English to a supper, which was to be given the next day. Congratulations were poured in upon the princess everywhere during her journey. From the respect paid her on all sides, she seemed like a queen. and from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen Mother gave the French the most affectionate reception. France was her native country. and she has suffered too much unhappiness in England for England to have made her forget France.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 5,
+   "ref_words": 126,
+   "wer_without_special": 0.0397,
+   "hailo_wer_without_special": 0.119,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE"
+  },
+  {
+   "file": "en_long30.wav",
+   "group": "long30",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    3.56,
+    6.0,
+    6.0,
+    2.52,
+    5.34,
+    4.62,
+    6.0,
+    4.96,
+    2.0,
+    5.92,
+    0.35
+   ],
+   "seconds": 26.88,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 3.0,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.306,
+     "compression_ratio": 0.89,
+     "no_speech_prob": 0.043
+    },
+    {
+     "start_sec": 3.56,
+     "end_sec": 9.4,
+     "text": " The English forwarded to the French baskets of flowers of which they had made a plentiful provision to",
+     "tokens": 23,
+     "avg_logprob": -0.283,
+     "compression_ratio": 1.15,
+     "no_speech_prob": 0.102
+    },
+    {
+     "start_sec": 9.56,
+     "end_sec": 15.16,
+     "text": " the arrival of the young princess. The French in return invited the English to a supper.",
+     "tokens": 20,
+     "avg_logprob": -0.299,
+     "compression_ratio": 1.07,
+     "no_speech_prob": 0.131
+    },
+    {
+     "start_sec": 15.56,
+     "end_sec": 17.96,
+     "text": " which was to be given the next day.",
+     "tokens": 11,
+     "avg_logprob": -0.33,
+     "compression_ratio": 0.81,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 18.08,
+     "end_sec": 23.08,
+     "text": " Congratulations, report in upon the Princess everywhere during her journey.",
+     "tokens": 14,
+     "avg_logprob": -0.45,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.021
+    },
+    {
+     "start_sec": 23.42,
+     "end_sec": 27.82,
+     "text": " From the respect paid her on all sides, she seemed like a queen.",
+     "tokens": 17,
+     "avg_logprob": -0.237,
+     "compression_ratio": 0.98,
+     "no_speech_prob": 0.01
+    },
+    {
+     "start_sec": 28.04,
+     "end_sec": 34.04,
+     "text": " and from the adoration with which she was treated by two or three, she appeared in ob-",
+     "tokens": 22,
+     "avg_logprob": -0.383,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.041
+    },
+    {
+     "start_sec": 34.04,
+     "end_sec": 39.04,
+     "text": " project of worship. The Queen Mother gave the French the most affectionate reception.",
+     "tokens": 18,
+     "avg_logprob": -0.415,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.125
+    },
+    {
+     "start_sec": 39.0,
+     "end_sec": 41.0,
+     "text": " France was her native country.",
+     "tokens": 8,
+     "avg_logprob": -0.357,
+     "compression_ratio": 0.79,
+     "no_speech_prob": 0.015
+    },
+    {
+     "start_sec": 41.0,
+     "end_sec": 47.0,
+     "text": " and she has suffered too much unhappiness in England for England to have made her forget France.",
+     "tokens": 23,
+     "avg_logprob": -0.224,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 46.92,
+     "end_sec": 48.92,
+     "text": " I'm sorry.",
+     "tokens": 6,
+     "avg_logprob": -1.727,
+     "compression_ratio": 0.56,
+     "no_speech_prob": 0.635
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. The English forwarded to the French baskets of flowers of which they had made a plentiful provision to the arrival of the young princess. The French in return invited the English to a supper. which was to be given the next day. Congratulations, report in upon the Princess everywhere during her journey. From the respect paid her on all sides, she seemed like a queen. and from the adoration with which she was treated by two or three, she appeared in ob- project of worship. The Queen Mother gave the French the most affectionate reception. France was her native country. and she has suffered too much unhappiness in England for England to have made her forget France. I'm sorry.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 10,
+   "ref_words": 126,
+   "wer_without_special": 0.0794,
+   "hailo_wer_without_special": 0.1825,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE"
+  },
+  {
+   "file": "en_long30.wav",
+   "group": "long30",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    2.27
+   ],
+   "seconds": 26.88,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.0,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.507,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.115
+    },
+    {
+     "start_sec": 4.0,
+     "end_sec": 6.0,
+     "text": " The English, forward,",
+     "tokens": 7,
+     "avg_logprob": -0.507,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.115
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.38,
+     "text": " it to the French baskets of flowers of which they had made a plentiful provision to",
+     "tokens": 20,
+     "avg_logprob": -0.378,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.076
+    },
+    {
+     "start_sec": 9.38,
+     "end_sec": 10.38,
+     "text": " greet the...",
+     "tokens": 5,
+     "avg_logprob": -0.378,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.076
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.8,
+     "text": " of the young princess. The French in return invited the English to a",
+     "tokens": 16,
+     "avg_logprob": -0.423,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.414
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 18.0,
+     "text": " which was to be given the next day.",
+     "tokens": 11,
+     "avg_logprob": -0.449,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.185
+    },
+    {
+     "start_sec": 18.0,
+     "end_sec": 20.0,
+     "text": " Congratulations were pulled.",
+     "tokens": 6,
+     "avg_logprob": -0.449,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.185
+    },
+    {
+     "start_sec": 20.0,
+     "end_sec": 24.0,
+     "text": " board in upon the princess everywhere during her journey.",
+     "tokens": 12,
+     "avg_logprob": -0.387,
+     "compression_ratio": 1.04,
+     "no_speech_prob": 0.32
+    },
+    {
+     "start_sec": 24.0,
+     "end_sec": 25.0,
+     "text": " From the respect paid",
+     "tokens": 6,
+     "avg_logprob": -0.387,
+     "compression_ratio": 1.04,
+     "no_speech_prob": 0.32
+    },
+    {
+     "start_sec": 25.0,
+     "end_sec": 30.0,
+     "text": " her on all sides, she seemed like a queen. And from the adoration with",
+     "tokens": 19,
+     "avg_logprob": -0.257,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.225
+    },
+    {
+     "start_sec": 30.0,
+     "end_sec": 37.0,
+     "text": " which she was treated by two or three, she appeared an object of worship.",
+     "tokens": 18,
+     "avg_logprob": -0.346,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.029
+    },
+    {
+     "start_sec": 35.0,
+     "end_sec": 40.0,
+     "text": " The Queen mother gave the French the most affectionate reception. France was her name.",
+     "tokens": 19,
+     "avg_logprob": -0.289,
+     "compression_ratio": 1.1,
+     "no_speech_prob": 0.071
+    },
+    {
+     "start_sec": 40.0,
+     "end_sec": 44.96,
+     "text": " of country and she has suffered too much unhappiness in England for England to have",
+     "tokens": 20,
+     "avg_logprob": -0.221,
+     "compression_ratio": 1.12,
+     "no_speech_prob": 0.459
+    },
+    {
+     "start_sec": 45.0,
+     "end_sec": 46.6,
+     "text": " made her forget France.",
+     "tokens": 7,
+     "avg_logprob": -0.718,
+     "compression_ratio": 0.74,
+     "no_speech_prob": 0.069
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. The English, forward, it to the French baskets of flowers of which they had made a plentiful provision to greet the... of the young princess. The French in return invited the English to a which was to be given the next day. Congratulations were pulled. board in upon the princess everywhere during her journey. From the respect paid her on all sides, she seemed like a queen. And from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen mother gave the French the most affectionate reception. France was her name. of country and she has suffered too much unhappiness in England for England to have made her forget France.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 10,
+   "ref_words": 126,
+   "wer_without_special": 0.0794,
+   "hailo_wer_without_special": 0.1746,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE"
+  },
+  {
+   "file": "en_long60.wav",
+   "group": "long60",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    72.09
+   ],
+   "seconds": 49.0,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.1,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.2,
+     "compression_ratio": 1.22,
+     "no_speech_prob": 0.028
+    },
+    {
+     "start_sec": 4.1,
+     "end_sec": 8.66,
+     "text": " In English, forwarded to the French baskets of flowers of which they had made a plentiful",
+     "tokens": 22,
+     "avg_logprob": -0.12,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.021
+    },
+    {
+     "start_sec": 8.66,
+     "end_sec": 14.18,
+     "text": " provision to greet the arrival of the young princess. The French in return invited the",
+     "tokens": 18,
+     "avg_logprob": -0.126,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.059
+    },
+    {
+     "start_sec": 14.18,
+     "end_sec": 18.66,
+     "text": " English to a supper, which was to be given the next day.",
+     "tokens": 16,
+     "avg_logprob": -0.254,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.123
+    },
+    {
+     "start_sec": 18.66,
+     "end_sec": 24.1,
+     "text": " Congratulations were poured in upon the princess everywhere during her journey, from the",
+     "tokens": 16,
+     "avg_logprob": -0.254,
+     "compression_ratio": 1.26,
+     "no_speech_prob": 0.123
+    },
+    {
+     "start_sec": 24.18,
+     "end_sec": 28.54,
+     "text": " Respect paid her on all sides, she seemed like a queen.",
+     "tokens": 15,
+     "avg_logprob": -0.113,
+     "compression_ratio": 1.24,
+     "no_speech_prob": 0.063
+    },
+    {
+     "start_sec": 28.54,
+     "end_sec": 35.18,
+     "text": " from the adoration with which she was treated by two or three, she appeared an object of worship.",
+     "tokens": 23,
+     "avg_logprob": -0.215,
+     "compression_ratio": 1.23,
+     "no_speech_prob": 0.004
+    },
+    {
+     "start_sec": 35.18,
+     "end_sec": 40.94,
+     "text": " The Queen Mother gave the French the most affectionate reception. France was her native country,",
+     "tokens": 20,
+     "avg_logprob": -0.112,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.013
+    },
+    {
+     "start_sec": 40.94,
+     "end_sec": 46.46,
+     "text": " and she has suffered too much unhappiness in England for England to have made her forget France.",
+     "tokens": 23,
+     "avg_logprob": -0.12,
+     "compression_ratio": 1.24,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 46.46,
+     "end_sec": 52.94,
+     "text": " She taught her daughter, then, by her own affection for it that love for a country where",
+     "tokens": 21,
+     "avg_logprob": -0.165,
+     "compression_ratio": 1.32,
+     "no_speech_prob": 0.093
+    },
+    {
+     "start_sec": 52.94,
+     "end_sec": 58.94,
+     "text": " they had both been hospitably received and were a brilliant future open for them.",
+     "tokens": 19,
+     "avg_logprob": -0.155,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 58.94,
+     "end_sec": 64.14,
+     "text": " The account had thrown himself back on his seat, leaning his shoulders against the partition",
+     "tokens": 18,
+     "avg_logprob": -0.157,
+     "compression_ratio": 1.27,
+     "no_speech_prob": 0.093
+    },
+    {
+     "start_sec": 64.14,
+     "end_sec": 66.46,
+     "text": " of the tent and remained thus.",
+     "tokens": 9,
+     "avg_logprob": -0.157,
+     "compression_ratio": 1.27,
+     "no_speech_prob": 0.093
+    },
+    {
+     "start_sec": 66.46,
+     "end_sec": 73.46,
+     "text": " face buried in his hands with heaving chest and restless limbs.",
+     "tokens": 15,
+     "avg_logprob": -0.384,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.055
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. In English, forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper, which was to be given the next day. Congratulations were poured in upon the princess everywhere during her journey, from the Respect paid her on all sides, she seemed like a queen. from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen Mother gave the French the most affectionate reception. France was her native country, and she has suffered too much unhappiness in England for England to have made her forget France. She taught her daughter, then, by her own affection for it that love for a country where they had both been hospitably received and were a brilliant future open for them. The account had thrown himself back on his seat, leaning his shoulders against the partition of the tent and remained thus. face buried in his hands with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 9,
+   "ref_words": 190,
+   "wer_without_special": 0.0474,
+   "hailo_wer_without_special": 0.1789,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_long60.wav",
+   "group": "long60",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    3.56,
+    10.0,
+    9.86,
+    4.62,
+    7.2,
+    5.76,
+    8.5,
+    8.88,
+    8.78,
+    4.93
+   ],
+   "seconds": 40.62,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 3.0,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.306,
+     "compression_ratio": 0.89,
+     "no_speech_prob": 0.043
+    },
+    {
+     "start_sec": 3.56,
+     "end_sec": 9.24,
+     "text": " The English foated to the French baskets of flowers of which they had made a plentiful provision",
+     "tokens": 22,
+     "avg_logprob": -0.194,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.067
+    },
+    {
+     "start_sec": 9.24,
+     "end_sec": 13.48,
+     "text": " to greet the arrival of the young princess. The French in return",
+     "tokens": 15,
+     "avg_logprob": -0.243,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.022
+    },
+    {
+     "start_sec": 13.48,
+     "end_sec": 15.48,
+     "text": " I'm sorry.",
+     "tokens": 6,
+     "avg_logprob": -1.62,
+     "compression_ratio": 0.56,
+     "no_speech_prob": 0.697
+    },
+    {
+     "start_sec": 13.56,
+     "end_sec": 18.68,
+     "text": " invited the English to a supper, which was to be given the next day.",
+     "tokens": 18,
+     "avg_logprob": -0.299,
+     "compression_ratio": 1.28,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 18.68,
+     "end_sec": 22.76,
+     "text": " Congratulations were poured in upon the princess everywhere during her journey.",
+     "tokens": 14,
+     "avg_logprob": -0.299,
+     "compression_ratio": 1.28,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 23.42,
+     "end_sec": 27.82,
+     "text": " From the respect paid her on all sides, she seemed like a queen.",
+     "tokens": 17,
+     "avg_logprob": -0.237,
+     "compression_ratio": 0.98,
+     "no_speech_prob": 0.01
+    },
+    {
+     "start_sec": 28.04,
+     "end_sec": 32.66,
+     "text": " and from the adoration with which she was treated by two or three,",
+     "tokens": 17,
+     "avg_logprob": -0.297,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.015
+    },
+    {
+     "start_sec": 32.66,
+     "end_sec": 35.18,
+     "text": " she appeared an object of worship.",
+     "tokens": 9,
+     "avg_logprob": -0.297,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.015
+    },
+    {
+     "start_sec": 35.24,
+     "end_sec": 40.76,
+     "text": " The Queen Mother gave the French the most affectionate reception. France was her native country.",
+     "tokens": 20,
+     "avg_logprob": -0.233,
+     "compression_ratio": 1.1,
+     "no_speech_prob": 0.002
+    },
+    {
+     "start_sec": 41.0,
+     "end_sec": 46.44,
+     "text": " and she has suffered too much unhappiness in England for England to have made her forget France.",
+     "tokens": 23,
+     "avg_logprob": -0.261,
+     "compression_ratio": 1.27,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 47.56,
+     "end_sec": 49.24,
+     "text": " She taught her daughter then...",
+     "tokens": 8,
+     "avg_logprob": -0.261,
+     "compression_ratio": 1.27,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 49.5,
+     "end_sec": 55.26,
+     "text": " by her own affection for it, that love for a country where they had both been hospitably received",
+     "tokens": 23,
+     "avg_logprob": -0.114,
+     "compression_ratio": 1.34,
+     "no_speech_prob": 0.016
+    },
+    {
+     "start_sec": 55.26,
+     "end_sec": 58.26,
+     "text": " and where a brilliant future opened for them.",
+     "tokens": 11,
+     "avg_logprob": -0.384,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 58.38,
+     "end_sec": 64.1,
+     "text": " The Count had thrown himself back on his seat, leaning his shoulders against the partition",
+     "tokens": 18,
+     "avg_logprob": -0.292,
+     "compression_ratio": 1.21,
+     "no_speech_prob": 0.048
+    },
+    {
+     "start_sec": 64.1,
+     "end_sec": 66.46,
+     "text": " of the tent and remained thus.",
+     "tokens": 9,
+     "avg_logprob": -0.292,
+     "compression_ratio": 1.21,
+     "no_speech_prob": 0.048
+    },
+    {
+     "start_sec": 66.46,
+     "end_sec": 67.46,
+     "text": " His face.",
+     "tokens": 5,
+     "avg_logprob": -0.292,
+     "compression_ratio": 1.21,
+     "no_speech_prob": 0.048
+    },
+    {
+     "start_sec": 67.16,
+     "end_sec": 71.16,
+     "text": " buried in his hands with heaving chest and restless limbs.",
+     "tokens": 14,
+     "avg_logprob": -0.31,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.012
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. The English foated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return I'm sorry. invited the English to a supper, which was to be given the next day. Congratulations were poured in upon the princess everywhere during her journey. From the respect paid her on all sides, she seemed like a queen. and from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen Mother gave the French the most affectionate reception. France was her native country. and she has suffered too much unhappiness in England for England to have made her forget France. She taught her daughter then... by her own affection for it, that love for a country where they had both been hospitably received and where a brilliant future opened for them. The Count had thrown himself back on his seat, leaning his shoulders against the partition of the tent and remained thus. His face. buried in his hands with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 1.12,
+   "word_errors": 6,
+   "ref_words": 190,
+   "wer_without_special": 0.0316,
+   "hailo_wer_without_special": 0.0895,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_long60.wav",
+   "group": "long60",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    3.56,
+    6.0,
+    6.0,
+    2.52,
+    5.34,
+    4.62,
+    6.0,
+    4.96,
+    2.0,
+    5.92,
+    2.58,
+    6.0,
+    2.88,
+    3.56,
+    5.22,
+    4.93
+   ],
+   "seconds": 39.48,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 3.0,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.306,
+     "compression_ratio": 0.89,
+     "no_speech_prob": 0.043
+    },
+    {
+     "start_sec": 3.56,
+     "end_sec": 9.4,
+     "text": " The English forwarded to the French baskets of flowers of which they had made a plentiful provision to",
+     "tokens": 23,
+     "avg_logprob": -0.283,
+     "compression_ratio": 1.15,
+     "no_speech_prob": 0.102
+    },
+    {
+     "start_sec": 9.56,
+     "end_sec": 15.16,
+     "text": " the arrival of the young princess. The French in return invited the English to a supper.",
+     "tokens": 20,
+     "avg_logprob": -0.299,
+     "compression_ratio": 1.07,
+     "no_speech_prob": 0.131
+    },
+    {
+     "start_sec": 15.56,
+     "end_sec": 17.96,
+     "text": " which was to be given the next day.",
+     "tokens": 11,
+     "avg_logprob": -0.33,
+     "compression_ratio": 0.81,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 18.08,
+     "end_sec": 23.08,
+     "text": " Congratulations, report in upon the Princess everywhere during her journey.",
+     "tokens": 14,
+     "avg_logprob": -0.45,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.021
+    },
+    {
+     "start_sec": 23.42,
+     "end_sec": 27.82,
+     "text": " From the respect paid her on all sides, she seemed like a queen.",
+     "tokens": 17,
+     "avg_logprob": -0.237,
+     "compression_ratio": 0.98,
+     "no_speech_prob": 0.01
+    },
+    {
+     "start_sec": 28.04,
+     "end_sec": 34.04,
+     "text": " and from the adoration with which she was treated by two or three, she appeared in ob-",
+     "tokens": 22,
+     "avg_logprob": -0.383,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.041
+    },
+    {
+     "start_sec": 34.04,
+     "end_sec": 39.04,
+     "text": " project of worship. The Queen Mother gave the French the most affectionate reception.",
+     "tokens": 18,
+     "avg_logprob": -0.415,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.125
+    },
+    {
+     "start_sec": 39.0,
+     "end_sec": 41.0,
+     "text": " France was her native country.",
+     "tokens": 8,
+     "avg_logprob": -0.357,
+     "compression_ratio": 0.79,
+     "no_speech_prob": 0.015
+    },
+    {
+     "start_sec": 41.0,
+     "end_sec": 47.0,
+     "text": " and she has suffered too much unhappiness in England for England to have made her forget France.",
+     "tokens": 23,
+     "avg_logprob": -0.224,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 46.92,
+     "end_sec": 48.92,
+     "text": " She taught her daughter then.",
+     "tokens": 8,
+     "avg_logprob": -0.617,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.126
+    },
+    {
+     "start_sec": 49.5,
+     "end_sec": 55.26,
+     "text": " by her own affection for it, that love for a country where they had both been hospitably received.",
+     "tokens": 24,
+     "avg_logprob": -0.316,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.027
+    },
+    {
+     "start_sec": 55.26,
+     "end_sec": 55.74,
+     "text": " And",
+     "tokens": 3,
+     "avg_logprob": -0.316,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.027
+    },
+    {
+     "start_sec": 55.5,
+     "end_sec": 58.0,
+     "text": " and where a brilliant future opened for them.",
+     "tokens": 11,
+     "avg_logprob": -0.473,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.004
+    },
+    {
+     "start_sec": 58.38,
+     "end_sec": 62.38,
+     "text": " The Count had thrown himself back on his seat.",
+     "tokens": 12,
+     "avg_logprob": -0.342,
+     "compression_ratio": 0.9,
+     "no_speech_prob": 0.021
+    },
+    {
+     "start_sec": 61.94,
+     "end_sec": 66.74,
+     "text": " Leaning his shoulders against the partition of the tent and remain thus his face",
+     "tokens": 17,
+     "avg_logprob": -0.22,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.021
+    },
+    {
+     "start_sec": 67.16,
+     "end_sec": 71.16,
+     "text": " buried in his hands with heaving chest and restless limbs.",
+     "tokens": 14,
+     "avg_logprob": -0.31,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.012
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. The English forwarded to the French baskets of flowers of which they had made a plentiful provision to the arrival of the young princess. The French in return invited the English to a supper. which was to be given the next day. Congratulations, report in upon the Princess everywhere during her journey. From the respect paid her on all sides, she seemed like a queen. and from the adoration with which she was treated by two or three, she appeared in ob- project of worship. The Queen Mother gave the French the most affectionate reception. France was her native country. and she has suffered too much unhappiness in England for England to have made her forget France. She taught her daughter then. by her own affection for it, that love for a country where they had both been hospitably received. And and where a brilliant future opened for them. The Count had thrown himself back on his seat. Leaning his shoulders against the partition of the tent and remain thus his face buried in his hands with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 11,
+   "ref_words": 190,
+   "wer_without_special": 0.0579,
+   "hailo_wer_without_special": 0.1421,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_long60.wav",
+   "group": "long60",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    2.1
+   ],
+   "seconds": 41.93,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.0,
+     "text": " Concorde returned to its place amidst the tents.",
+     "tokens": 13,
+     "avg_logprob": -0.507,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.115
+    },
+    {
+     "start_sec": 4.0,
+     "end_sec": 6.0,
+     "text": " The English, forward,",
+     "tokens": 7,
+     "avg_logprob": -0.507,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.115
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.38,
+     "text": " it to the French baskets of flowers of which they had made a plentiful provision to",
+     "tokens": 20,
+     "avg_logprob": -0.378,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.076
+    },
+    {
+     "start_sec": 9.38,
+     "end_sec": 10.38,
+     "text": " greet the...",
+     "tokens": 5,
+     "avg_logprob": -0.378,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.076
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.8,
+     "text": " of the young princess. The French in return invited the English to a",
+     "tokens": 16,
+     "avg_logprob": -0.423,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.414
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 18.0,
+     "text": " which was to be given the next day.",
+     "tokens": 11,
+     "avg_logprob": -0.449,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.185
+    },
+    {
+     "start_sec": 18.0,
+     "end_sec": 20.0,
+     "text": " Congratulations were pulled.",
+     "tokens": 6,
+     "avg_logprob": -0.449,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.185
+    },
+    {
+     "start_sec": 20.0,
+     "end_sec": 24.0,
+     "text": " board in upon the princess everywhere during her journey.",
+     "tokens": 12,
+     "avg_logprob": -0.387,
+     "compression_ratio": 1.04,
+     "no_speech_prob": 0.32
+    },
+    {
+     "start_sec": 24.0,
+     "end_sec": 25.0,
+     "text": " From the respect paid",
+     "tokens": 6,
+     "avg_logprob": -0.387,
+     "compression_ratio": 1.04,
+     "no_speech_prob": 0.32
+    },
+    {
+     "start_sec": 25.0,
+     "end_sec": 30.0,
+     "text": " her on all sides, she seemed like a queen. And from the adoration with",
+     "tokens": 19,
+     "avg_logprob": -0.257,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.225
+    },
+    {
+     "start_sec": 30.0,
+     "end_sec": 37.0,
+     "text": " which she was treated by two or three, she appeared an object of worship.",
+     "tokens": 18,
+     "avg_logprob": -0.346,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.029
+    },
+    {
+     "start_sec": 35.0,
+     "end_sec": 40.0,
+     "text": " The Queen mother gave the French the most affectionate reception. France was her name.",
+     "tokens": 19,
+     "avg_logprob": -0.289,
+     "compression_ratio": 1.1,
+     "no_speech_prob": 0.071
+    },
+    {
+     "start_sec": 40.0,
+     "end_sec": 44.96,
+     "text": " of country and she has suffered too much unhappiness in England for England to have",
+     "tokens": 20,
+     "avg_logprob": -0.221,
+     "compression_ratio": 1.12,
+     "no_speech_prob": 0.459
+    },
+    {
+     "start_sec": 45.0,
+     "end_sec": 49.96,
+     "text": " made her forget friends. She taught her daughter, then, by her",
+     "tokens": 16,
+     "avg_logprob": -0.363,
+     "compression_ratio": 1.02,
+     "no_speech_prob": 0.082
+    },
+    {
+     "start_sec": 49.96,
+     "end_sec": 51.96,
+     "text": " I'm going to do it.",
+     "tokens": 9,
+     "avg_logprob": -1.7,
+     "compression_ratio": 0.7,
+     "no_speech_prob": 0.756
+    },
+    {
+     "start_sec": 50.0,
+     "end_sec": 54.96,
+     "text": " own affection for it, that love for a country where they had both been hospitably received.",
+     "tokens": 22,
+     "avg_logprob": -0.281,
+     "compression_ratio": 1.14,
+     "no_speech_prob": 0.167
+    },
+    {
+     "start_sec": 55.0,
+     "end_sec": 58.92,
+     "text": " and where a brilliant future opened for them.",
+     "tokens": 11,
+     "avg_logprob": -0.544,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.22
+    },
+    {
+     "start_sec": 58.92,
+     "end_sec": 59.92,
+     "text": " The count had thrown...",
+     "tokens": 7,
+     "avg_logprob": -0.544,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.22
+    },
+    {
+     "start_sec": 60.0,
+     "end_sec": 65.0,
+     "text": " himself back on his seat, leaning his shoulders against the partition of the tent and",
+     "tokens": 18,
+     "avg_logprob": -0.24,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.417
+    },
+    {
+     "start_sec": 65.0,
+     "end_sec": 70.0,
+     "text": " and remained thus. His face buried in his hands with heaving chest.",
+     "tokens": 17,
+     "avg_logprob": -0.415,
+     "compression_ratio": 1.02,
+     "no_speech_prob": 0.039
+    },
+    {
+     "start_sec": 70.0,
+     "end_sec": 72.0,
+     "text": " and restless limbs.",
+     "tokens": 7,
+     "avg_logprob": -0.573,
+     "compression_ratio": 0.7,
+     "no_speech_prob": 0.016
+    }
+   ],
+   "text": "Concorde returned to its place amidst the tents. The English, forward, it to the French baskets of flowers of which they had made a plentiful provision to greet the... of the young princess. The French in return invited the English to a which was to be given the next day. Congratulations were pulled. board in upon the princess everywhere during her journey. From the respect paid her on all sides, she seemed like a queen. And from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen mother gave the French the most affectionate reception. France was her name. of country and she has suffered too much unhappiness in England for England to have made her forget friends. She taught her daughter, then, by her I'm going to do it. own affection for it, that love for a country where they had both been hospitably received. and where a brilliant future opened for them. The count had thrown... himself back on his seat, leaning his shoulders against the partition of the tent and and remained thus. His face buried in his hands with heaving chest. and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 18,
+   "ref_words": 190,
+   "wer_without_special": 0.0947,
+   "hailo_wer_without_special": 0.1579,
+   "hailo_special_tokens": 0,
+   "reference": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_6930-75918-0001.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    14.22
+   ],
+   "seconds": 6.83,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.44,
+     "text": " The English voted to the French baskets of flowers of which they had made a plentiful provision",
+     "tokens": 21,
+     "avg_logprob": -0.196,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 5.44,
+     "end_sec": 8.48,
+     "text": " to greet the arrival of the young princess.",
+     "tokens": 11,
+     "avg_logprob": -0.196,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.0,
+     "text": " the English to a supper, which was to be given the next day.",
+     "tokens": 17,
+     "avg_logprob": -0.345,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.084
+    }
+   ],
+   "text": "The English voted to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. the English to a supper, which was to be given the next day.",
+   "special_tokens": 0,
+   "gap_s": 1.52,
+   "word_errors": 6,
+   "ref_words": 43,
+   "wer_without_special": 0.1395,
+   "hailo_wer_without_special": 0.1395,
+   "hailo_special_tokens": 0,
+   "reference": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+  },
+  {
+   "file": "en_6930-75918-0001.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    10.0,
+    4.22
+   ],
+   "seconds": 6.93,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.44,
+     "text": " The English voted to the French baskets of flowers of which they had made a plentiful provision",
+     "tokens": 21,
+     "avg_logprob": -0.196,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 5.44,
+     "end_sec": 8.48,
+     "text": " to greet the arrival of the young princess.",
+     "tokens": 11,
+     "avg_logprob": -0.196,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.0,
+     "text": " the English to a supper, which was to be given the next day.",
+     "tokens": 17,
+     "avg_logprob": -0.351,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.073
+    }
+   ],
+   "text": "The English voted to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. the English to a supper, which was to be given the next day.",
+   "special_tokens": 0,
+   "gap_s": 1.52,
+   "word_errors": 6,
+   "ref_words": 43,
+   "wer_without_special": 0.1395,
+   "hailo_wer_without_special": 0.3953,
+   "hailo_special_tokens": 0,
+   "reference": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+  },
+  {
+   "file": "en_6930-75918-0001.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    6.0,
+    5.7,
+    2.52
+   ],
+   "seconds": 8.66,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.84,
+     "text": " The English, forwarded to the French baskets of flowers of which they had made a plentiful",
+     "tokens": 22,
+     "avg_logprob": -0.324,
+     "compression_ratio": 1.15,
+     "no_speech_prob": 0.019
+    },
+    {
+     "start_sec": 4.84,
+     "end_sec": 6.24,
+     "text": " provision to greet the",
+     "tokens": 6,
+     "avg_logprob": -0.324,
+     "compression_ratio": 1.15,
+     "no_speech_prob": 0.019
+    },
+    {
+     "start_sec": 6.0,
+     "end_sec": 13.0,
+     "text": " arrival of the young princess. The French in return invited the English to a supper.",
+     "tokens": 19,
+     "avg_logprob": -0.365,
+     "compression_ratio": 1.04,
+     "no_speech_prob": 0.041
+    },
+    {
+     "start_sec": 11.7,
+     "end_sec": 14.1,
+     "text": " which was to be given the next day.",
+     "tokens": 11,
+     "avg_logprob": -0.322,
+     "compression_ratio": 0.81,
+     "no_speech_prob": 0.007
+    }
+   ],
+   "text": "The English, forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper. which was to be given the next day.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 0,
+   "ref_words": 43,
+   "wer_without_special": 0.0,
+   "hailo_wer_without_special": 0.0698,
+   "hailo_special_tokens": 0,
+   "reference": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+  },
+  {
+   "file": "en_6930-75918-0001.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    4.22
+   ],
+   "seconds": 8.19,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " The English voted to the French baskets of flowers of which they had made a plentiful.",
+     "tokens": 21,
+     "avg_logprob": -0.322,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.02
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.84,
+     "text": " provision to greet the arrival of the young princess. The French in return in",
+     "tokens": 17,
+     "avg_logprob": -0.321,
+     "compression_ratio": 1.03,
+     "no_speech_prob": 0.119
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.0,
+     "text": " the English to a supper, which was to be given the next day.",
+     "tokens": 17,
+     "avg_logprob": -0.351,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.073
+    }
+   ],
+   "text": "The English voted to the French baskets of flowers of which they had made a plentiful. provision to greet the arrival of the young princess. The French in return in the English to a supper, which was to be given the next day.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 43,
+   "wer_without_special": 0.0465,
+   "hailo_wer_without_special": 0.0465,
+   "hailo_special_tokens": 0,
+   "reference": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+  },
+  {
+   "file": "en_6930-75918-0004.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    11.06
+   ],
+   "seconds": 7.06,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.68,
+     "text": " She taught her daughter, then, by her own affection for it, that love for a country where",
+     "tokens": 22,
+     "avg_logprob": -0.137,
+     "compression_ratio": 1.29,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 5.68,
+     "end_sec": 12.68,
+     "text": " they had both been hospitably received and were a brilliant future open for them.",
+     "tokens": 19,
+     "avg_logprob": -0.328,
+     "compression_ratio": 1.08,
+     "no_speech_prob": 0.006
+    }
+   ],
+   "text": "She taught her daughter, then, by her own affection for it, that love for a country where they had both been hospitably received and were a brilliant future open for them.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 3,
+   "ref_words": 31,
+   "wer_without_special": 0.0968,
+   "hailo_wer_without_special": 0.0323,
+   "hailo_special_tokens": 0,
+   "reference": "SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM"
+  },
+  {
+   "file": "en_6930-75918-0004.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    2.24,
+    8.82
+   ],
+   "seconds": 7.65,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 2.0,
+     "text": " She taught her daughter then.",
+     "tokens": 8,
+     "avg_logprob": -0.588,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.047
+    },
+    {
+     "start_sec": 2.24,
+     "end_sec": 8.0,
+     "text": " by her own affection for it, that love for a country where they had both been hospitably received",
+     "tokens": 23,
+     "avg_logprob": -0.107,
+     "compression_ratio": 1.34,
+     "no_speech_prob": 0.013
+    },
+    {
+     "start_sec": 8.0,
+     "end_sec": 10.8,
+     "text": " and where a brilliant future opened for them.",
+     "tokens": 11,
+     "avg_logprob": -0.435,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.007
+    }
+   ],
+   "text": "She taught her daughter then. by her own affection for it, that love for a country where they had both been hospitably received and where a brilliant future opened for them.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 1,
+   "ref_words": 31,
+   "wer_without_special": 0.0323,
+   "hailo_wer_without_special": 0.0323,
+   "hailo_special_tokens": 0,
+   "reference": "SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM"
+  },
+  {
+   "file": "en_6930-75918-0004.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    2.24,
+    6.0,
+    2.83
+   ],
+   "seconds": 7.09,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 2.0,
+     "text": " She taught her daughter then.",
+     "tokens": 8,
+     "avg_logprob": -0.588,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.047
+    },
+    {
+     "start_sec": 2.24,
+     "end_sec": 8.0,
+     "text": " by her own affection for it, that love for a country where they had both been hospitably received.",
+     "tokens": 24,
+     "avg_logprob": -0.319,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.04
+    },
+    {
+     "start_sec": 8.0,
+     "end_sec": 8.48,
+     "text": " And",
+     "tokens": 3,
+     "avg_logprob": -0.319,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.04
+    },
+    {
+     "start_sec": 8.24,
+     "end_sec": 11.24,
+     "text": " and where a brilliant future opened for them.",
+     "tokens": 11,
+     "avg_logprob": -0.534,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.003
+    }
+   ],
+   "text": "She taught her daughter then. by her own affection for it, that love for a country where they had both been hospitably received. And and where a brilliant future opened for them.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 31,
+   "wer_without_special": 0.0645,
+   "hailo_wer_without_special": 0.0968,
+   "hailo_special_tokens": 0,
+   "reference": "SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM"
+  },
+  {
+   "file": "en_6930-75918-0004.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    1.06
+   ],
+   "seconds": 6.61,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " She taught her daughter, then, by her own affection for it that love for a-",
+     "tokens": 20,
+     "avg_logprob": -0.329,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.033
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 10.0,
+     "text": " country where they had both been hospitably received and where a brilliant future",
+     "tokens": 17,
+     "avg_logprob": -0.379,
+     "compression_ratio": 1.14,
+     "no_speech_prob": 0.381
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 17.0,
+     "text": " for them.",
+     "tokens": 5,
+     "avg_logprob": -0.82,
+     "compression_ratio": 0.53,
+     "no_speech_prob": 0.243
+    }
+   ],
+   "text": "She taught her daughter, then, by her own affection for it that love for a- country where they had both been hospitably received and where a brilliant future for them.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 31,
+   "wer_without_special": 0.0645,
+   "hailo_wer_without_special": 0.0968,
+   "hailo_special_tokens": 0,
+   "reference": "SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM"
+  },
+  {
+   "file": "en_6930-75918-0005.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    13.16
+   ],
+   "seconds": 6.61,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.48,
+     "text": " The Count had thrown himself back on his seat, leaning his shoulders against the partition",
+     "tokens": 18,
+     "avg_logprob": -0.188,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.031
+    },
+    {
+     "start_sec": 5.48,
+     "end_sec": 7.84,
+     "text": " of the tent and remained thus.",
+     "tokens": 9,
+     "avg_logprob": -0.188,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.031
+    },
+    {
+     "start_sec": 7.84,
+     "end_sec": 14.84,
+     "text": " face buried in his hands with heaving chest and restless limbs.",
+     "tokens": 15,
+     "avg_logprob": -0.37,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.018
+    }
+   ],
+   "text": "The Count had thrown himself back on his seat, leaning his shoulders against the partition of the tent and remained thus. face buried in his hands with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 1,
+   "ref_words": 33,
+   "wer_without_special": 0.0303,
+   "hailo_wer_without_special": 0.0303,
+   "hailo_special_tokens": 0,
+   "reference": "THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_6930-75918-0005.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.86,
+    3.3
+   ],
+   "seconds": 7.59,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.48,
+     "text": " The Count had thrown himself back on his seat, leaning his shoulders against the partition",
+     "tokens": 18,
+     "avg_logprob": -0.178,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.024
+    },
+    {
+     "start_sec": 5.48,
+     "end_sec": 7.84,
+     "text": " of the tent and remained thus.",
+     "tokens": 9,
+     "avg_logprob": -0.178,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.024
+    },
+    {
+     "start_sec": 7.84,
+     "end_sec": 9.84,
+     "text": " His face buried in his hands.",
+     "tokens": 9,
+     "avg_logprob": -0.523,
+     "compression_ratio": 0.81,
+     "no_speech_prob": 0.095
+    },
+    {
+     "start_sec": 9.86,
+     "end_sec": 13.86,
+     "text": " with heaving chest and restless limbs.",
+     "tokens": 10,
+     "avg_logprob": -0.434,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.005
+    }
+   ],
+   "text": "The Count had thrown himself back on his seat, leaning his shoulders against the partition of the tent and remained thus. His face buried in his hands. with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 0,
+   "ref_words": 33,
+   "wer_without_special": 0.0,
+   "hailo_wer_without_special": 0.0303,
+   "hailo_special_tokens": 0,
+   "reference": "THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_6930-75918-0005.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    3.3,
+    5.16,
+    4.7
+   ],
+   "seconds": 6.73,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 3.2,
+     "text": " The Count had thrown himself back on his seat.",
+     "tokens": 12,
+     "avg_logprob": -0.378,
+     "compression_ratio": 0.9,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 3.3,
+     "end_sec": 8.1,
+     "text": " Leaning his shoulders against the partition of the tent and remain thus his face",
+     "tokens": 17,
+     "avg_logprob": -0.246,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.026
+    },
+    {
+     "start_sec": 8.46,
+     "end_sec": 12.46,
+     "text": " buried in his hands with heaving chest and restless limbs.",
+     "tokens": 14,
+     "avg_logprob": -0.341,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.004
+    }
+   ],
+   "text": "The Count had thrown himself back on his seat. Leaning his shoulders against the partition of the tent and remain thus his face buried in his hands with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 1,
+   "ref_words": 33,
+   "wer_without_special": 0.0303,
+   "hailo_wer_without_special": 0.0606,
+   "hailo_special_tokens": 0,
+   "reference": "THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_6930-75918-0005.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    3.16
+   ],
+   "seconds": 6.97,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.94,
+     "text": " The count had thrown himself back on his seat, leaning his shoulders against the",
+     "tokens": 17,
+     "avg_logprob": -0.242,
+     "compression_ratio": 1.07,
+     "no_speech_prob": 0.063
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.76,
+     "text": " Partition of the tent and remain thus. His face buried in his hands.",
+     "tokens": 18,
+     "avg_logprob": -0.416,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.116
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 13.0,
+     "text": " with heaving chest and restless limbs.",
+     "tokens": 10,
+     "avg_logprob": -0.379,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.002
+    }
+   ],
+   "text": "The count had thrown himself back on his seat, leaning his shoulders against the Partition of the tent and remain thus. His face buried in his hands. with heaving chest and restless limbs.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 1,
+   "ref_words": 33,
+   "wer_without_special": 0.0303,
+   "hailo_wer_without_special": 0.0303,
+   "hailo_special_tokens": 0,
+   "reference": "THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS"
+  },
+  {
+   "file": "en_6930-75918-0014.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    16.84
+   ],
+   "seconds": 11.24,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.24,
+     "text": " But continued Rau, not interrupted by this movement of his friend, heaven be praised the",
+     "tokens": 20,
+     "avg_logprob": -0.276,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.043
+    },
+    {
+     "start_sec": 6.24,
+     "end_sec": 11.6,
+     "text": " French who are pronounced to be thoughtless and indiscreet, reckless even, are capable",
+     "tokens": 20,
+     "avg_logprob": -0.189,
+     "compression_ratio": 1.31,
+     "no_speech_prob": 0.234
+    },
+    {
+     "start_sec": 11.6,
+     "end_sec": 16.6,
+     "text": " of bringing a calm and sound judgment to bear on matters of such high importance.",
+     "tokens": 18,
+     "avg_logprob": -0.366,
+     "compression_ratio": 1.14,
+     "no_speech_prob": 0.004
+    }
+   ],
+   "text": "But continued Rau, not interrupted by this movement of his friend, heaven be praised the French who are pronounced to be thoughtless and indiscreet, reckless even, are capable of bringing a calm and sound judgment to bear on matters of such high importance.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 1,
+   "ref_words": 43,
+   "wer_without_special": 0.0233,
+   "hailo_wer_without_special": 0.0233,
+   "hailo_special_tokens": 0,
+   "reference": "BUT CONTINUED RAOUL NOT INTERRUPTED BY THIS MOVEMENT OF HIS FRIEND HEAVEN BE PRAISED THE FRENCH WHO ARE PRONOUNCED TO BE THOUGHTLESS AND INDISCREET RECKLESS EVEN ARE CAPABLE OF BRINGING A CALM AND SOUND JUDGMENT TO BEAR ON MATTERS OF SUCH HIGH IMPORTANCE"
+  },
+  {
+   "file": "en_6930-75918-0014.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.72,
+    7.12
+   ],
+   "seconds": 10.13,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.2,
+     "text": " But continued Rao, not interrupted by this movement of his friend, heaven be praised the",
+     "tokens": 20,
+     "avg_logprob": -0.275,
+     "compression_ratio": 1.25,
+     "no_speech_prob": 0.056
+    },
+    {
+     "start_sec": 6.2,
+     "end_sec": 9.68,
+     "text": " French who are pronounced to be thoughtless and indiscreet.",
+     "tokens": 15,
+     "avg_logprob": -0.357,
+     "compression_ratio": 0.95,
+     "no_speech_prob": 0.153
+    },
+    {
+     "start_sec": 9.72,
+     "end_sec": 15.72,
+     "text": " reckless even are capable of bringing a calm and sound judgment to bear on matters of such high",
+     "tokens": 20,
+     "avg_logprob": -0.3,
+     "compression_ratio": 1.2,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 15.72,
+     "end_sec": 17.72,
+     "text": " importance.",
+     "tokens": 4,
+     "avg_logprob": -0.3,
+     "compression_ratio": 1.2,
+     "no_speech_prob": 0.009
+    }
+   ],
+   "text": "But continued Rao, not interrupted by this movement of his friend, heaven be praised the French who are pronounced to be thoughtless and indiscreet. reckless even are capable of bringing a calm and sound judgment to bear on matters of such high importance.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 1,
+   "ref_words": 43,
+   "wer_without_special": 0.0233,
+   "hailo_wer_without_special": 0.0465,
+   "hailo_special_tokens": 0,
+   "reference": "BUT CONTINUED RAOUL NOT INTERRUPTED BY THIS MOVEMENT OF HIS FRIEND HEAVEN BE PRAISED THE FRENCH WHO ARE PRONOUNCED TO BE THOUGHTLESS AND INDISCREET RECKLESS EVEN ARE CAPABLE OF BRINGING A CALM AND SOUND JUDGMENT TO BEAR ON MATTERS OF SUCH HIGH IMPORTANCE"
+  },
+  {
+   "file": "en_6930-75918-0014.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    2.44,
+    4.5,
+    3.98,
+    5.92
+   ],
+   "seconds": 11.08,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 2.4,
+     "text": " But continued row.",
+     "tokens": 6,
+     "avg_logprob": -0.805,
+     "compression_ratio": 0.69,
+     "no_speech_prob": 0.045
+    },
+    {
+     "start_sec": 2.44,
+     "end_sec": 4.92,
+     "text": " not interrupted by this movement of his friend.",
+     "tokens": 11,
+     "avg_logprob": -0.561,
+     "compression_ratio": 1.03,
+     "no_speech_prob": 0.039
+    },
+    {
+     "start_sec": 4.92,
+     "end_sec": 6.76,
+     "text": " Heaven be praised, the French.",
+     "tokens": 9,
+     "avg_logprob": -0.561,
+     "compression_ratio": 1.03,
+     "no_speech_prob": 0.039
+    },
+    {
+     "start_sec": 6.76,
+     "end_sec": 8.76,
+     "text": " I'm sorry.",
+     "tokens": 6,
+     "avg_logprob": -1.55,
+     "compression_ratio": 0.56,
+     "no_speech_prob": 0.652
+    },
+    {
+     "start_sec": 6.94,
+     "end_sec": 10.94,
+     "text": " who are pronounced to be thoughtless and indiscreet, reckless even.",
+     "tokens": 17,
+     "avg_logprob": -0.433,
+     "compression_ratio": 1.02,
+     "no_speech_prob": 0.047
+    },
+    {
+     "start_sec": 10.92,
+     "end_sec": 16.52,
+     "text": " are capable of bringing a calm and sound judgment to bear on matters of such high importance.",
+     "tokens": 20,
+     "avg_logprob": -0.264,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.001
+    }
+   ],
+   "text": "But continued row. not interrupted by this movement of his friend. Heaven be praised, the French. I'm sorry. who are pronounced to be thoughtless and indiscreet, reckless even. are capable of bringing a calm and sound judgment to bear on matters of such high importance.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 3,
+   "ref_words": 43,
+   "wer_without_special": 0.0698,
+   "hailo_wer_without_special": 0.1395,
+   "hailo_special_tokens": 0,
+   "reference": "BUT CONTINUED RAOUL NOT INTERRUPTED BY THIS MOVEMENT OF HIS FRIEND HEAVEN BE PRAISED THE FRENCH WHO ARE PRONOUNCED TO BE THOUGHTLESS AND INDISCREET RECKLESS EVEN ARE CAPABLE OF BRINGING A CALM AND SOUND JUDGMENT TO BEAR ON MATTERS OF SUCH HIGH IMPORTANCE"
+  },
+  {
+   "file": "en_6930-75918-0014.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    1.84
+   ],
+   "seconds": 9.12,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " But continued Rau, not interrupted by this movement of his friend.",
+     "tokens": 16,
+     "avg_logprob": -0.47,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.032
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 10.0,
+     "text": " Heaven be praised the French who are pronounced to be thoughtless and indiscreet.",
+     "tokens": 19,
+     "avg_logprob": -0.501,
+     "compression_ratio": 1.09,
+     "no_speech_prob": 0.152
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 15.0,
+     "text": " necklace even are capable of bringing a calm and sound judgment to bear on matters of",
+     "tokens": 18,
+     "avg_logprob": -0.485,
+     "compression_ratio": 1.15,
+     "no_speech_prob": 0.458
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 22.0,
+     "text": " such high importance.",
+     "tokens": 6,
+     "avg_logprob": -0.655,
+     "compression_ratio": 0.72,
+     "no_speech_prob": 0.015
+    }
+   ],
+   "text": "But continued Rau, not interrupted by this movement of his friend. Heaven be praised the French who are pronounced to be thoughtless and indiscreet. necklace even are capable of bringing a calm and sound judgment to bear on matters of such high importance.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 2,
+   "ref_words": 43,
+   "wer_without_special": 0.0465,
+   "hailo_wer_without_special": 0.3953,
+   "hailo_special_tokens": 0,
+   "reference": "BUT CONTINUED RAOUL NOT INTERRUPTED BY THIS MOVEMENT OF HIS FRIEND HEAVEN BE PRAISED THE FRENCH WHO ARE PRONOUNCED TO BE THOUGHTLESS AND INDISCREET RECKLESS EVEN ARE CAPABLE OF BRINGING A CALM AND SOUND JUDGMENT TO BEAR ON MATTERS OF SUCH HIGH IMPORTANCE"
+  },
+  {
+   "file": "en_6930-75918-0016.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "A_api",
+   "piece_s": [
+    10.02
+   ],
+   "seconds": 6.75,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 2.26,
+     "text": " Yes, I need repose.",
+     "tokens": 9,
+     "avg_logprob": -0.169,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.012
+    },
+    {
+     "start_sec": 2.26,
+     "end_sec": 6.3,
+     "text": " Many things have agitated me today both in mind and body.",
+     "tokens": 15,
+     "avg_logprob": -0.169,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.012
+    },
+    {
+     "start_sec": 6.3,
+     "end_sec": 13.3,
+     "text": " When you return tomorrow, I shall no longer be the same man.",
+     "tokens": 16,
+     "avg_logprob": -0.362,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.003
+    }
+   ],
+   "text": "Yes, I need repose. Many things have agitated me today both in mind and body. When you return tomorrow, I shall no longer be the same man.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 4,
+   "ref_words": 29,
+   "wer_without_special": 0.1379,
+   "hailo_wer_without_special": 0.1379,
+   "hailo_special_tokens": 0,
+   "reference": "YES I NEED REPOSE MANY THINGS HAVE AGITATED ME TO DAY BOTH IN MIND AND BODY WHEN YOU RETURN TO MORROW I SHALL NO LONGER BE THE SAME MAN"
+  },
+  {
+   "file": "en_6930-75918-0016.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.72,
+    0.29
+   ],
+   "seconds": 6.69,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 2.26,
+     "text": " Yes, I need to repose.",
+     "tokens": 10,
+     "avg_logprob": -0.204,
+     "compression_ratio": 1.12,
+     "no_speech_prob": 0.018
+    },
+    {
+     "start_sec": 2.26,
+     "end_sec": 6.3,
+     "text": " Many things have agitated me today both in mind and body.",
+     "tokens": 15,
+     "avg_logprob": -0.204,
+     "compression_ratio": 1.12,
+     "no_speech_prob": 0.018
+    },
+    {
+     "start_sec": 6.3,
+     "end_sec": 9.58,
+     "text": " When you return tomorrow, I shall no longer be the same man.",
+     "tokens": 16,
+     "avg_logprob": -0.349,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.005
+    }
+   ],
+   "text": "Yes, I need to repose. Many things have agitated me today both in mind and body. When you return tomorrow, I shall no longer be the same man.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 5,
+   "ref_words": 29,
+   "wer_without_special": 0.1724,
+   "hailo_wer_without_special": 0.1379,
+   "hailo_special_tokens": 0,
+   "reference": "YES I NEED REPOSE MANY THINGS HAVE AGITATED ME TO DAY BOTH IN MIND AND BODY WHEN YOU RETURN TO MORROW I SHALL NO LONGER BE THE SAME MAN"
+  },
+  {
+   "file": "en_6930-75918-0016.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "C_pause6",
+   "piece_s": [
+    5.86,
+    4.16
+   ],
+   "seconds": 5.63,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.6,
+     "text": " Yes, I need repose. Many things have agitated me today both in mind and body.",
+     "tokens": 22,
+     "avg_logprob": -0.292,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.022
+    },
+    {
+     "start_sec": 5.86,
+     "end_sec": 9.86,
+     "text": " When you return tomorrow, I shall no longer be the same man.",
+     "tokens": 16,
+     "avg_logprob": -0.22,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.003
+    }
+   ],
+   "text": "Yes, I need repose. Many things have agitated me today both in mind and body. When you return tomorrow, I shall no longer be the same man.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 4,
+   "ref_words": 29,
+   "wer_without_special": 0.1379,
+   "hailo_wer_without_special": 0.1379,
+   "hailo_special_tokens": 0,
+   "reference": "YES I NEED REPOSE MANY THINGS HAVE AGITATED ME TO DAY BOTH IN MIND AND BODY WHEN YOU RETURN TO MORROW I SHALL NO LONGER BE THE SAME MAN"
+  },
+  {
+   "file": "en_6930-75918-0016.wav",
+   "group": "short",
+   "language": "en",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    0.01
+   ],
+   "seconds": 5.89,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Yes, I need to repose. Many things have agitated me today both in mind.",
+     "tokens": 21,
+     "avg_logprob": -0.338,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.138
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 12.0,
+     "text": " and body. When you return tomorrow, I shall no longer be the same man.",
+     "tokens": 19,
+     "avg_logprob": -0.318,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.007
+    }
+   ],
+   "text": "Yes, I need to repose. Many things have agitated me today both in mind. and body. When you return tomorrow, I shall no longer be the same man.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 5,
+   "ref_words": 29,
+   "wer_without_special": 0.1724,
+   "hailo_wer_without_special": 0.1379,
+   "hailo_special_tokens": 0,
+   "reference": "YES I NEED REPOSE MANY THINGS HAVE AGITATED ME TO DAY BOTH IN MIND AND BODY WHEN YOU RETURN TO MORROW I SHALL NO LONGER BE THE SAME MAN"
+  },
+  {
+   "file": "de_long30.wav",
+   "group": "long30",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    32.92
+   ],
+   "seconds": 20.83,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.24,
+     "text": " Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir,",
+     "tokens": 27,
+     "avg_logprob": -0.369,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.047
+    },
+    {
+     "start_sec": 7.24,
+     "end_sec": 9.44,
+     "text": " Sie herzauben zu können?",
+     "tokens": 10,
+     "avg_logprob": -0.563,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 10.2,
+     "end_sec": 14.6,
+     "text": " Nun, der Saube ist gelungen, lachte Münchhausen.",
+     "tokens": 18,
+     "avg_logprob": -0.563,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 14.6,
+     "end_sec": 18.4,
+     "text": " Da bin ich und was mich herführt.",
+     "tokens": 12,
+     "avg_logprob": -0.378,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.038
+    },
+    {
+     "start_sec": 18.4,
+     "end_sec": 25.56,
+     "text": " Also bei ihren technischen Kenntnissen und ihrer Erfindungsgabe auf diesem Gebiet, glaube",
+     "tokens": 24,
+     "avg_logprob": -0.331,
+     "compression_ratio": 1.17,
+     "no_speech_prob": 0.071
+    },
+    {
+     "start_sec": 25.56,
+     "end_sec": 32.56,
+     "text": " Der Lord, keinem besseren Engineer und Kapitän, würde seine Wirtschaft finden zu können, als sie.",
+     "tokens": 25,
+     "avg_logprob": -0.618,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.337
+    }
+   ],
+   "text": "Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir, Sie herzauben zu können? Nun, der Saube ist gelungen, lachte Münchhausen. Da bin ich und was mich herführt. Also bei ihren technischen Kenntnissen und ihrer Erfindungsgabe auf diesem Gebiet, glaube Der Lord, keinem besseren Engineer und Kapitän, würde seine Wirtschaft finden zu können, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 12,
+   "ref_words": 59,
+   "wer_without_special": 0.2034,
+   "hailo_wer_without_special": 0.4576,
+   "hailo_special_tokens": 0,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_long30.wav",
+   "group": "long30",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.76,
+    9.9,
+    9.78,
+    3.48
+   ],
+   "seconds": 19.56,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.24,
+     "text": " Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir,",
+     "tokens": 27,
+     "avg_logprob": -0.372,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.038
+    },
+    {
+     "start_sec": 7.24,
+     "end_sec": 9.24,
+     "text": " Sie hat er selbst zu können.",
+     "tokens": 9,
+     "avg_logprob": -0.986,
+     "compression_ratio": 0.78,
+     "no_speech_prob": 0.011
+    },
+    {
+     "start_sec": 9.76,
+     "end_sec": 14.76,
+     "text": " Nun, der Zaube ist gelungen, lachte Münchhausen.",
+     "tokens": 19,
+     "avg_logprob": -0.429,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.103
+    },
+    {
+     "start_sec": 14.76,
+     "end_sec": 18.76,
+     "text": " Da bin ich, und was mich herführt?",
+     "tokens": 13,
+     "avg_logprob": -0.429,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.103
+    },
+    {
+     "start_sec": 19.66,
+     "end_sec": 25.2,
+     "text": " bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 22,
+     "avg_logprob": -0.361,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.023
+    },
+    {
+     "start_sec": 25.2,
+     "end_sec": 29.4,
+     "text": " Ich glaube der Lord, keinem besseren Engineer und Kapitän.",
+     "tokens": 17,
+     "avg_logprob": -0.503,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 29.44,
+     "end_sec": 32.64,
+     "text": " wird es eine Weltschiff finde zu können, als sie.",
+     "tokens": 16,
+     "avg_logprob": -0.705,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.007
+    }
+   ],
+   "text": "Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir, Sie hat er selbst zu können. Nun, der Zaube ist gelungen, lachte Münchhausen. Da bin ich, und was mich herführt? bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Ich glaube der Lord, keinem besseren Engineer und Kapitän. wird es eine Weltschiff finde zu können, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 18,
+   "ref_words": 59,
+   "wer_without_special": 0.3051,
+   "hailo_wer_without_special": 0.4746,
+   "hailo_special_tokens": 27,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_long30.wav",
+   "group": "long30",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    5.28,
+    5.7,
+    5.88,
+    4.98,
+    6.0,
+    5.08
+   ],
+   "seconds": 18.55,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Dicken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide.",
+     "tokens": 20,
+     "avg_logprob": -0.639,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.096
+    },
+    {
+     "start_sec": 5.28,
+     "end_sec": 9.88,
+     "text": " Und ich wünschte mir, sie herzauben zu können.",
+     "tokens": 17,
+     "avg_logprob": -0.545,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 9.88,
+     "end_sec": 10.88,
+     "text": " Nun!",
+     "tokens": 4,
+     "avg_logprob": -0.545,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 10.98,
+     "end_sec": 14.58,
+     "text": " Der Zaube ist gelungen, lachte Münchhausen.",
+     "tokens": 17,
+     "avg_logprob": -0.503,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.033
+    },
+    {
+     "start_sec": 14.58,
+     "end_sec": 16.86,
+     "text": " Da bin ich und was mich.",
+     "tokens": 9,
+     "avg_logprob": -0.503,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.033
+    },
+    {
+     "start_sec": 16.86,
+     "end_sec": 21.66,
+     "text": " herführt? Also bei ihren Technischen Kenntnissen",
+     "tokens": 15,
+     "avg_logprob": -0.562,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.061
+    },
+    {
+     "start_sec": 21.84,
+     "end_sec": 25.2,
+     "text": " und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 14,
+     "avg_logprob": -0.437,
+     "compression_ratio": 1.08,
+     "no_speech_prob": 0.054
+    },
+    {
+     "start_sec": 25.2,
+     "end_sec": 27.8,
+     "text": " Ich glaube, der Lord keinen besseren Ingenie...",
+     "tokens": 14,
+     "avg_logprob": -0.437,
+     "compression_ratio": 1.08,
+     "no_speech_prob": 0.054
+    },
+    {
+     "start_sec": 27.84,
+     "end_sec": 31.84,
+     "text": " und ich habe den, würde seine Wirtschaft finden zu gernen, als sie.",
+     "tokens": 18,
+     "avg_logprob": -0.695,
+     "compression_ratio": 0.94,
+     "no_speech_prob": 0.279
+    }
+   ],
+   "text": "Dicken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide. Und ich wünschte mir, sie herzauben zu können. Nun! Der Zaube ist gelungen, lachte Münchhausen. Da bin ich und was mich. herführt? Also bei ihren Technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Ich glaube, der Lord keinen besseren Ingenie... und ich habe den, würde seine Wirtschaft finden zu gernen, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 17,
+   "ref_words": 59,
+   "wer_without_special": 0.2881,
+   "hailo_wer_without_special": 0.4915,
+   "hailo_special_tokens": 26,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_long30.wav",
+   "group": "long30",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    2.92
+   ],
+   "seconds": 18.25,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Decken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide.",
+     "tokens": 20,
+     "avg_logprob": -0.575,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.12
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.0,
+     "text": " und ich wünschte mir, sie Herr Saubin zu können.",
+     "tokens": 17,
+     "avg_logprob": -0.442,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.087
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.56,
+     "text": " Nun, der Zaube ist gelungen, lach dem Menschhausen.",
+     "tokens": 19,
+     "avg_logprob": -0.533,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.045
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 19.0,
+     "text": " bin ich und was mich herführt also",
+     "tokens": 11,
+     "avg_logprob": -0.61,
+     "compression_ratio": 0.85,
+     "no_speech_prob": 0.063
+    },
+    {
+     "start_sec": 20.0,
+     "end_sec": 25.0,
+     "text": " bei ihren Technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 22,
+     "avg_logprob": -0.424,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.056
+    },
+    {
+     "start_sec": 25.0,
+     "end_sec": 30.0,
+     "text": " Glaube der Lord, keinen besseren Engineer und Happy-Dane würde sein.",
+     "tokens": 19,
+     "avg_logprob": -0.737,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.182
+    },
+    {
+     "start_sec": 30.0,
+     "end_sec": 32.8,
+     "text": " Welche Finde zu gernen, als sie?",
+     "tokens": 13,
+     "avg_logprob": -0.839,
+     "compression_ratio": 0.8,
+     "no_speech_prob": 0.092
+    }
+   ],
+   "text": "Decken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide. und ich wünschte mir, sie Herr Saubin zu können. Nun, der Zaube ist gelungen, lach dem Menschhausen. bin ich und was mich herführt also bei ihren Technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Glaube der Lord, keinen besseren Engineer und Happy-Dane würde sein. Welche Finde zu gernen, als sie?",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 19,
+   "ref_words": 59,
+   "wer_without_special": 0.322,
+   "hailo_wer_without_special": 0.678,
+   "hailo_special_tokens": 30,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_long60.wav",
+   "group": "long60",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    60.63
+   ],
+   "seconds": 36.97,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.24,
+     "text": " Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir,",
+     "tokens": 27,
+     "avg_logprob": -0.367,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.049
+    },
+    {
+     "start_sec": 7.24,
+     "end_sec": 9.44,
+     "text": " Sie herzauben zu können?",
+     "tokens": 10,
+     "avg_logprob": -0.571,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 10.2,
+     "end_sec": 14.6,
+     "text": " Nun, der Saube ist gelungen, lachte Münchhausen.",
+     "tokens": 18,
+     "avg_logprob": -0.571,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 14.6,
+     "end_sec": 18.4,
+     "text": " Da bin ich und was mich herführt.",
+     "tokens": 12,
+     "avg_logprob": -0.379,
+     "compression_ratio": 1.13,
+     "no_speech_prob": 0.037
+    },
+    {
+     "start_sec": 18.4,
+     "end_sec": 25.56,
+     "text": " Also bei ihren technischen Kenntnissen und ihrer Erfindungsgabe auf diesem Gebiet, glaube",
+     "tokens": 24,
+     "avg_logprob": -0.331,
+     "compression_ratio": 1.17,
+     "no_speech_prob": 0.071
+    },
+    {
+     "start_sec": 25.56,
+     "end_sec": 31.78,
+     "text": " der Lord keinen besseren Engineer und Kapitän, würde seine Weltsche finde zu können,",
+     "tokens": 22,
+     "avg_logprob": -0.547,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.272
+    },
+    {
+     "start_sec": 31.78,
+     "end_sec": 32.78,
+     "text": " als sie.",
+     "tokens": 5,
+     "avg_logprob": -0.547,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.272
+    },
+    {
+     "start_sec": 32.78,
+     "end_sec": 41.34,
+     "text": " Da stimmt, abhören sie, er schreibt, seine Entdeckung hebe, die trinenden Horme des Weltals",
+     "tokens": 32,
+     "avg_logprob": -0.619,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.04
+    },
+    {
+     "start_sec": 42.78,
+     "end_sec": 49.14,
+     "text": " der Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Ficksterrenwelt.",
+     "tokens": 24,
+     "avg_logprob": -0.347,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.225
+    },
+    {
+     "start_sec": 49.14,
+     "end_sec": 56.14,
+     "text": " Freut mich, freut mich, eine edlert, creuseler und ein gelungen Mensch.",
+     "tokens": 25,
+     "avg_logprob": -0.408,
+     "compression_ratio": 1.18,
+     "no_speech_prob": 0.465
+    },
+    {
+     "start_sec": 56.14,
+     "end_sec": 60.38,
+     "text": " Er befindet sich also immer noch in der Sloos Diensten.",
+     "tokens": 18,
+     "avg_logprob": -0.789,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.009
+    }
+   ],
+   "text": "Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir, Sie herzauben zu können? Nun, der Saube ist gelungen, lachte Münchhausen. Da bin ich und was mich herführt. Also bei ihren technischen Kenntnissen und ihrer Erfindungsgabe auf diesem Gebiet, glaube der Lord keinen besseren Engineer und Kapitän, würde seine Weltsche finde zu können, als sie. Da stimmt, abhören sie, er schreibt, seine Entdeckung hebe, die trinenden Horme des Weltals der Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Ficksterrenwelt. Freut mich, freut mich, eine edlert, creuseler und ein gelungen Mensch. Er befindet sich also immer noch in der Sloos Diensten.",
+   "special_tokens": 0,
+   "gap_s": 1.44,
+   "word_errors": 28,
+   "ref_words": 112,
+   "wer_without_special": 0.25,
+   "hailo_wer_without_special": 0.6071,
+   "hailo_special_tokens": 1,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_long60.wav",
+   "group": "long60",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.76,
+    9.88,
+    9.8,
+    9.68,
+    7.68,
+    9.2,
+    4.63
+   ],
+   "seconds": 37.31,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.24,
+     "text": " Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir,",
+     "tokens": 27,
+     "avg_logprob": -0.372,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.038
+    },
+    {
+     "start_sec": 7.24,
+     "end_sec": 9.24,
+     "text": " Sie hat er selbst zu können.",
+     "tokens": 9,
+     "avg_logprob": -0.986,
+     "compression_ratio": 0.78,
+     "no_speech_prob": 0.011
+    },
+    {
+     "start_sec": 9.76,
+     "end_sec": 14.76,
+     "text": " Nun, der Zaube ist gelungen, lachte Münchhausen.",
+     "tokens": 19,
+     "avg_logprob": -0.431,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.101
+    },
+    {
+     "start_sec": 14.76,
+     "end_sec": 18.76,
+     "text": " Da bin ich, und was mich herführt?",
+     "tokens": 13,
+     "avg_logprob": -0.431,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.101
+    },
+    {
+     "start_sec": 19.64,
+     "end_sec": 25.18,
+     "text": " bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 22,
+     "avg_logprob": -0.358,
+     "compression_ratio": 1.16,
+     "no_speech_prob": 0.025
+    },
+    {
+     "start_sec": 25.18,
+     "end_sec": 29.42,
+     "text": " Ich glaube der Lord, keinem besseren Engineer und Kapitän.",
+     "tokens": 17,
+     "avg_logprob": -0.515,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 29.44,
+     "end_sec": 32.8,
+     "text": " für du seine Weltschiff finde zu können, als sie.",
+     "tokens": 16,
+     "avg_logprob": -0.603,
+     "compression_ratio": 1.07,
+     "no_speech_prob": 0.01
+    },
+    {
+     "start_sec": 32.8,
+     "end_sec": 36.16,
+     "text": " Da stimmt, aber hören Sie.",
+     "tokens": 9,
+     "avg_logprob": -0.603,
+     "compression_ratio": 1.07,
+     "no_speech_prob": 0.01
+    },
+    {
+     "start_sec": 36.16,
+     "end_sec": 39.16,
+     "text": " Er schreibt seine Entdeckung heberdiet.",
+     "tokens": 15,
+     "avg_logprob": -0.442,
+     "compression_ratio": 0.83,
+     "no_speech_prob": 0.041
+    },
+    {
+     "start_sec": 39.12,
+     "end_sec": 46.6,
+     "text": " rennenden Räume des Weltals auf und gestärte der Reisen nach dem Mond, nach den Planeten,",
+     "tokens": 28,
+     "avg_logprob": -0.401,
+     "compression_ratio": 1.07,
+     "no_speech_prob": 0.109
+    },
+    {
+     "start_sec": 46.8,
+     "end_sec": 49.26,
+     "text": " Vielleicht gehören die Ficksterrenwelt.",
+     "tokens": 12,
+     "avg_logprob": -0.846,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.035
+    },
+    {
+     "start_sec": 50.26,
+     "end_sec": 52.26,
+     "text": " Freut mich, freut mich,",
+     "tokens": 10,
+     "avg_logprob": -0.846,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.035
+    },
+    {
+     "start_sec": 52.26,
+     "end_sec": 55.94,
+     "text": " Eine Idler, Kreisele, mit ein gelungen Mensch.",
+     "tokens": 17,
+     "avg_logprob": -0.85,
+     "compression_ratio": 0.85,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 56.0,
+     "end_sec": 60.24,
+     "text": " Er befindet sich also immer noch in der Sloos Diensten.",
+     "tokens": 18,
+     "avg_logprob": -0.814,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.019
+    }
+   ],
+   "text": "Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir, Sie hat er selbst zu können. Nun, der Zaube ist gelungen, lachte Münchhausen. Da bin ich, und was mich herführt? bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Ich glaube der Lord, keinem besseren Engineer und Kapitän. für du seine Weltschiff finde zu können, als sie. Da stimmt, aber hören Sie. Er schreibt seine Entdeckung heberdiet. rennenden Räume des Weltals auf und gestärte der Reisen nach dem Mond, nach den Planeten, Vielleicht gehören die Ficksterrenwelt. Freut mich, freut mich, Eine Idler, Kreisele, mit ein gelungen Mensch. Er befindet sich also immer noch in der Sloos Diensten.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 33,
+   "ref_words": 112,
+   "wer_without_special": 0.2946,
+   "hailo_wer_without_special": 0.5,
+   "hailo_special_tokens": 0,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_long60.wav",
+   "group": "long60",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    5.28,
+    5.7,
+    5.88,
+    4.98,
+    6.0,
+    5.12,
+    4.16,
+    4.74,
+    4.94,
+    5.44,
+    3.76,
+    4.63
+   ],
+   "seconds": 34.94,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Dicken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide.",
+     "tokens": 20,
+     "avg_logprob": -0.639,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.096
+    },
+    {
+     "start_sec": 5.28,
+     "end_sec": 9.88,
+     "text": " Und ich wünschte mir, sie herzauben zu können.",
+     "tokens": 17,
+     "avg_logprob": -0.545,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 9.88,
+     "end_sec": 10.88,
+     "text": " Nun!",
+     "tokens": 4,
+     "avg_logprob": -0.545,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.007
+    },
+    {
+     "start_sec": 10.98,
+     "end_sec": 14.58,
+     "text": " Der Zaube ist gelungen, lachte Münchhausen.",
+     "tokens": 17,
+     "avg_logprob": -0.503,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.033
+    },
+    {
+     "start_sec": 14.58,
+     "end_sec": 16.86,
+     "text": " Da bin ich und was mich.",
+     "tokens": 9,
+     "avg_logprob": -0.503,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.033
+    },
+    {
+     "start_sec": 16.86,
+     "end_sec": 21.66,
+     "text": " herführt? Also bei ihren Technischen Kenntnissen",
+     "tokens": 15,
+     "avg_logprob": -0.562,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.061
+    },
+    {
+     "start_sec": 21.84,
+     "end_sec": 25.2,
+     "text": " und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 14,
+     "avg_logprob": -0.437,
+     "compression_ratio": 1.08,
+     "no_speech_prob": 0.054
+    },
+    {
+     "start_sec": 25.2,
+     "end_sec": 27.8,
+     "text": " Ich glaube, der Lord keinen besseren Ingenie...",
+     "tokens": 14,
+     "avg_logprob": -0.437,
+     "compression_ratio": 1.08,
+     "no_speech_prob": 0.054
+    },
+    {
+     "start_sec": 27.84,
+     "end_sec": 31.84,
+     "text": " und ich habe den, würde seine Wirtschaft finden zu gernen, als sie.",
+     "tokens": 18,
+     "avg_logprob": -0.692,
+     "compression_ratio": 0.94,
+     "no_speech_prob": 0.307
+    },
+    {
+     "start_sec": 32.96,
+     "end_sec": 36.96,
+     "text": " Da stimmt, abhören sie, ihr schreibt.",
+     "tokens": 14,
+     "avg_logprob": -0.877,
+     "compression_ratio": 0.83,
+     "no_speech_prob": 0.32
+    },
+    {
+     "start_sec": 37.12,
+     "end_sec": 41.72,
+     "text": " Seine Entdeckung habe die trinenden Räume des Weltalls auf.",
+     "tokens": 21,
+     "avg_logprob": -0.546,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.003
+    },
+    {
+     "start_sec": 41.86,
+     "end_sec": 46.66,
+     "text": " und gestärte der Reisen nach dem Mond, nach den Planeten",
+     "tokens": 17,
+     "avg_logprob": -0.387,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.042
+    },
+    {
+     "start_sec": 46.8,
+     "end_sec": 49.8,
+     "text": " Vielleicht gehören die Ficksterrenwelt.",
+     "tokens": 12,
+     "avg_logprob": -0.66,
+     "compression_ratio": 1.03,
+     "no_speech_prob": 0.022
+    },
+    {
+     "start_sec": 49.8,
+     "end_sec": 52.8,
+     "text": " Freut mich, freut mich!",
+     "tokens": 10,
+     "avg_logprob": -0.66,
+     "compression_ratio": 1.03,
+     "no_speech_prob": 0.022
+    },
+    {
+     "start_sec": 52.24,
+     "end_sec": 55.92,
+     "text": " Eine Idler, Kreisele, mit ein gelungen Mensch.",
+     "tokens": 17,
+     "avg_logprob": -0.85,
+     "compression_ratio": 0.85,
+     "no_speech_prob": 0.017
+    },
+    {
+     "start_sec": 56.0,
+     "end_sec": 60.24,
+     "text": " Er befindet sich also immer noch in der Sloos Diensten.",
+     "tokens": 18,
+     "avg_logprob": -0.814,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.019
+    }
+   ],
+   "text": "Dicken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide. Und ich wünschte mir, sie herzauben zu können. Nun! Der Zaube ist gelungen, lachte Münchhausen. Da bin ich und was mich. herführt? Also bei ihren Technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Ich glaube, der Lord keinen besseren Ingenie... und ich habe den, würde seine Wirtschaft finden zu gernen, als sie. Da stimmt, abhören sie, ihr schreibt. Seine Entdeckung habe die trinenden Räume des Weltalls auf. und gestärte der Reisen nach dem Mond, nach den Planeten Vielleicht gehören die Ficksterrenwelt. Freut mich, freut mich! Eine Idler, Kreisele, mit ein gelungen Mensch. Er befindet sich also immer noch in der Sloos Diensten.",
+   "special_tokens": 0,
+   "gap_s": 1.12,
+   "word_errors": 34,
+   "ref_words": 112,
+   "wer_without_special": 0.3036,
+   "hailo_wer_without_special": 0.5268,
+   "hailo_special_tokens": 26,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_long60.wav",
+   "group": "long60",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    0.63
+   ],
+   "seconds": 35.63,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Decken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide.",
+     "tokens": 20,
+     "avg_logprob": -0.575,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.12
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.0,
+     "text": " und ich wünschte mir, sie Herr Saubin zu können.",
+     "tokens": 17,
+     "avg_logprob": -0.442,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.087
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.56,
+     "text": " Nun, der Zaube ist gelungen, lach dem Menschhausen.",
+     "tokens": 19,
+     "avg_logprob": -0.533,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.045
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 19.0,
+     "text": " bin ich und was mich herführt also",
+     "tokens": 11,
+     "avg_logprob": -0.61,
+     "compression_ratio": 0.85,
+     "no_speech_prob": 0.063
+    },
+    {
+     "start_sec": 20.0,
+     "end_sec": 25.0,
+     "text": " bei ihren Technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 22,
+     "avg_logprob": -0.424,
+     "compression_ratio": 1.01,
+     "no_speech_prob": 0.056
+    },
+    {
+     "start_sec": 25.0,
+     "end_sec": 30.0,
+     "text": " Glaube der Lord, keinen besseren Engineer und Happy-Dane würde sein.",
+     "tokens": 19,
+     "avg_logprob": -0.737,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.182
+    },
+    {
+     "start_sec": 30.0,
+     "end_sec": 33.08,
+     "text": " Welche Finde zu gernen, als sie.",
+     "tokens": 13,
+     "avg_logprob": -0.874,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.186
+    },
+    {
+     "start_sec": 33.08,
+     "end_sec": 34.76,
+     "text": " Da stimmt.",
+     "tokens": 5,
+     "avg_logprob": -0.874,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.186
+    },
+    {
+     "start_sec": 34.76,
+     "end_sec": 35.76,
+     "text": " Aber hör.",
+     "tokens": 5,
+     "avg_logprob": -0.874,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.186
+    },
+    {
+     "start_sec": 35.0,
+     "end_sec": 40.0,
+     "text": " Er schreibt seine Entdeckung heber die trennen den Hörer.",
+     "tokens": 20,
+     "avg_logprob": -0.832,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.426
+    },
+    {
+     "start_sec": 40.0,
+     "end_sec": 44.8,
+     "text": " Räume des Weltals auf und gestärte der Reisen nach dem Mond.",
+     "tokens": 20,
+     "avg_logprob": -0.516,
+     "compression_ratio": 0.93,
+     "no_speech_prob": 0.132
+    },
+    {
+     "start_sec": 45.0,
+     "end_sec": 49.8,
+     "text": " Nach den Planeten vielleicht gar in die Ficksterrenwelt.",
+     "tokens": 16,
+     "avg_logprob": -0.484,
+     "compression_ratio": 0.9,
+     "no_speech_prob": 0.0
+    },
+    {
+     "start_sec": 50.0,
+     "end_sec": 55.0,
+     "text": " Freut mich, freut mich, an der Ede, das Kreusele und ein Ge...",
+     "tokens": 23,
+     "avg_logprob": -0.902,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.248
+    },
+    {
+     "start_sec": 55.0,
+     "end_sec": 59.8,
+     "text": " Lungen Mensch. Ja, da findet sich also immer noch in der Sloos Diensten.",
+     "tokens": 23,
+     "avg_logprob": -0.719,
+     "compression_ratio": 0.95,
+     "no_speech_prob": 0.46
+    },
+    {
+     "start_sec": 60.0,
+     "end_sec": 61.0,
+     "text": " Und.",
+     "tokens": 4,
+     "avg_logprob": -1.053,
+     "compression_ratio": 0.33,
+     "no_speech_prob": 0.278
+    }
+   ],
+   "text": "Decken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide. und ich wünschte mir, sie Herr Saubin zu können. Nun, der Zaube ist gelungen, lach dem Menschhausen. bin ich und was mich herführt also bei ihren Technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Glaube der Lord, keinen besseren Engineer und Happy-Dane würde sein. Welche Finde zu gernen, als sie. Da stimmt. Aber hör. Er schreibt seine Entdeckung heber die trennen den Hörer. Räume des Weltals auf und gestärte der Reisen nach dem Mond. Nach den Planeten vielleicht gar in die Ficksterrenwelt. Freut mich, freut mich, an der Ede, das Kreusele und ein Ge... Lungen Mensch. Ja, da findet sich also immer noch in der Sloos Diensten. Und.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 42,
+   "ref_words": 112,
+   "wer_without_special": 0.375,
+   "hailo_wer_without_special": 0.6875,
+   "hailo_special_tokens": 55,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_4705_13109_000000.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    17.97
+   ],
+   "seconds": 10.5,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.24,
+     "text": " Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir,",
+     "tokens": 27,
+     "avg_logprob": -0.37,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.047
+    },
+    {
+     "start_sec": 7.24,
+     "end_sec": 9.44,
+     "text": " Sie herzauben zu können?",
+     "tokens": 10,
+     "avg_logprob": -0.564,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 10.2,
+     "end_sec": 14.6,
+     "text": " Nun, der Saube ist gelungen, lachte Münchhausen.",
+     "tokens": 18,
+     "avg_logprob": -0.564,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 14.6,
+     "end_sec": 17.76,
+     "text": " Da bin ich und was mich herführt.",
+     "tokens": 12,
+     "avg_logprob": -0.428,
+     "compression_ratio": 0.85,
+     "no_speech_prob": 0.007
+    }
+   ],
+   "text": "Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir, Sie herzauben zu können? Nun, der Saube ist gelungen, lachte Münchhausen. Da bin ich und was mich herführt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 6,
+   "ref_words": 32,
+   "wer_without_special": 0.1875,
+   "hailo_wer_without_special": 0.5312,
+   "hailo_special_tokens": 0,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt"
+  },
+  {
+   "file": "de_4705_13109_000000.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    9.76,
+    8.21
+   ],
+   "seconds": 10.11,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.24,
+     "text": " Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir,",
+     "tokens": 27,
+     "avg_logprob": -0.371,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.038
+    },
+    {
+     "start_sec": 7.24,
+     "end_sec": 9.24,
+     "text": " Sie hat er selbst zu können.",
+     "tokens": 9,
+     "avg_logprob": -0.991,
+     "compression_ratio": 0.78,
+     "no_speech_prob": 0.013
+    },
+    {
+     "start_sec": 9.76,
+     "end_sec": 14.56,
+     "text": " Nun, der Zaube ist gelungen, lachte Münchhausen.",
+     "tokens": 19,
+     "avg_logprob": -0.467,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.077
+    },
+    {
+     "start_sec": 14.56,
+     "end_sec": 17.76,
+     "text": " Da bin ich, und was mich herführt?",
+     "tokens": 13,
+     "avg_logprob": -0.467,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.077
+    }
+   ],
+   "text": "Decken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünschte mir, Sie hat er selbst zu können. Nun, der Zaube ist gelungen, lachte Münchhausen. Da bin ich, und was mich herführt?",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 8,
+   "ref_words": 32,
+   "wer_without_special": 0.25,
+   "hailo_wer_without_special": 0.3438,
+   "hailo_special_tokens": 0,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt"
+  },
+  {
+   "file": "de_4705_13109_000000.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    5.28,
+    5.7,
+    5.9,
+    1.09
+   ],
+   "seconds": 10.92,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Dicken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide.",
+     "tokens": 20,
+     "avg_logprob": -0.64,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.1
+    },
+    {
+     "start_sec": 5.28,
+     "end_sec": 9.88,
+     "text": " Und ich wünschte mir, sie herzauben zu können.",
+     "tokens": 17,
+     "avg_logprob": -0.543,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 9.88,
+     "end_sec": 10.88,
+     "text": " Nun!",
+     "tokens": 4,
+     "avg_logprob": -0.543,
+     "compression_ratio": 0.87,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 10.98,
+     "end_sec": 14.58,
+     "text": " Der Zaube ist gelungen, lachte Münchhausen.",
+     "tokens": 17,
+     "avg_logprob": -0.5,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.032
+    },
+    {
+     "start_sec": 14.58,
+     "end_sec": 16.86,
+     "text": " Da bin ich und was mich.",
+     "tokens": 9,
+     "avg_logprob": -0.5,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.032
+    },
+    {
+     "start_sec": 16.88,
+     "end_sec": 17.88,
+     "text": " herführt.",
+     "tokens": 6,
+     "avg_logprob": -0.986,
+     "compression_ratio": 0.56,
+     "no_speech_prob": 0.368
+    }
+   ],
+   "text": "Dicken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide. Und ich wünschte mir, sie herzauben zu können. Nun! Der Zaube ist gelungen, lachte Münchhausen. Da bin ich und was mich. herführt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 6,
+   "ref_words": 32,
+   "wer_without_special": 0.1875,
+   "hailo_wer_without_special": 0.4062,
+   "hailo_special_tokens": 0,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt"
+  },
+  {
+   "file": "de_4705_13109_000000.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    2.97
+   ],
+   "seconds": 10.1,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Decken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide.",
+     "tokens": 20,
+     "avg_logprob": -0.582,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.118
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 9.0,
+     "text": " und ich wünschte mir, sie Herr Saubin zu können.",
+     "tokens": 17,
+     "avg_logprob": -0.445,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.089
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.56,
+     "text": " Nun, der Zaube ist gelungen, lach dem Menschhausen.",
+     "tokens": 19,
+     "avg_logprob": -0.534,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.041
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 17.4,
+     "text": " bin ich und was mich herführt.",
+     "tokens": 11,
+     "avg_logprob": -0.634,
+     "compression_ratio": 0.84,
+     "no_speech_prob": 0.047
+    }
+   ],
+   "text": "Decken Sie, so eben walten, meine Gedanken bei Ihnen in Adelaide. und ich wünschte mir, sie Herr Saubin zu können. Nun, der Zaube ist gelungen, lach dem Menschhausen. bin ich und was mich herführt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 10,
+   "ref_words": 32,
+   "wer_without_special": 0.3125,
+   "hailo_wer_without_special": 0.6562,
+   "hailo_special_tokens": 28,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt"
+  },
+  {
+   "file": "de_4705_13109_000001.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    14.35
+   ],
+   "seconds": 8.04,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.32,
+     "text": " Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet, glaube",
+     "tokens": 24,
+     "avg_logprob": -0.335,
+     "compression_ratio": 1.17,
+     "no_speech_prob": 0.092
+    },
+    {
+     "start_sec": 7.32,
+     "end_sec": 13.36,
+     "text": " der Lord keinen besseren Engineer und Kapitän, würde seine Wälsche finden zu können,",
+     "tokens": 22,
+     "avg_logprob": -0.712,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.516
+    },
+    {
+     "start_sec": 13.36,
+     "end_sec": 14.36,
+     "text": " als sie.",
+     "tokens": 5,
+     "avg_logprob": -0.712,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.516
+    }
+   ],
+   "text": "Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet, glaube der Lord keinen besseren Engineer und Kapitän, würde seine Wälsche finden zu können, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 6,
+   "ref_words": 27,
+   "wer_without_special": 0.2222,
+   "hailo_wer_without_special": 0.7407,
+   "hailo_special_tokens": 25,
+   "reference": "also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_4705_13109_000001.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    6.88,
+    7.47
+   ],
+   "seconds": 7.61,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.0,
+     "text": " Also bei ihren Technikken Kenntnissen und ihrer Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 24,
+     "avg_logprob": -0.441,
+     "compression_ratio": 1.03,
+     "no_speech_prob": 0.038
+    },
+    {
+     "start_sec": 6.88,
+     "end_sec": 14.38,
+     "text": " Ich glaube, der Lord, keinem besseren Engineer und Happy-Dane würde seine Weltsche finde zu können, als sie.",
+     "tokens": 30,
+     "avg_logprob": -0.724,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.071
+    }
+   ],
+   "text": "Also bei ihren Technikken Kenntnissen und ihrer Erfindungsgabe auf diesem Gebiet. Ich glaube, der Lord, keinem besseren Engineer und Happy-Dane würde seine Weltsche finde zu können, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 11,
+   "ref_words": 27,
+   "wer_without_special": 0.4074,
+   "hailo_wer_without_special": 0.4815,
+   "hailo_special_tokens": 0,
+   "reference": "also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_4705_13109_000001.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    3.56,
+    3.32,
+    4.28,
+    3.19
+   ],
+   "seconds": 9.9,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.0,
+     "text": " Also bei Ihren Technischen Kenntnissen.",
+     "tokens": 13,
+     "avg_logprob": -0.54,
+     "compression_ratio": 0.89,
+     "no_speech_prob": 0.043
+    },
+    {
+     "start_sec": 3.56,
+     "end_sec": 6.86,
+     "text": " und ihre Erfindungsgabe auf diesem Gebiet.",
+     "tokens": 14,
+     "avg_logprob": -0.373,
+     "compression_ratio": 0.84,
+     "no_speech_prob": 0.004
+    },
+    {
+     "start_sec": 6.88,
+     "end_sec": 11.12,
+     "text": " Ich glaube, der Lord, keinem besseren Engineer und Kapitän.",
+     "tokens": 18,
+     "avg_logprob": -0.516,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.014
+    },
+    {
+     "start_sec": 11.16,
+     "end_sec": 13.44,
+     "text": " wird es eine Weltschieffinde zu gernen,",
+     "tokens": 15,
+     "avg_logprob": -0.709,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.011
+    },
+    {
+     "start_sec": 13.44,
+     "end_sec": 14.44,
+     "text": " als sie.",
+     "tokens": 5,
+     "avg_logprob": -0.709,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.011
+    }
+   ],
+   "text": "Also bei Ihren Technischen Kenntnissen. und ihre Erfindungsgabe auf diesem Gebiet. Ich glaube, der Lord, keinem besseren Engineer und Kapitän. wird es eine Weltschieffinde zu gernen, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 10,
+   "ref_words": 27,
+   "wer_without_special": 0.3704,
+   "hailo_wer_without_special": 0.4815,
+   "hailo_special_tokens": 0,
+   "reference": "also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_4705_13109_000001.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    4.35
+   ],
+   "seconds": 8.03,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Also bei ihren technischen Kenntnissen und ihrer Erfindung.",
+     "tokens": 17,
+     "avg_logprob": -0.447,
+     "compression_ratio": 0.98,
+     "no_speech_prob": 0.038
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 7.0,
+     "text": " Auf diesem Gebiet.",
+     "tokens": 7,
+     "avg_logprob": -0.622,
+     "compression_ratio": 0.94,
+     "no_speech_prob": 0.388
+    },
+    {
+     "start_sec": 7.0,
+     "end_sec": 10.0,
+     "text": " Ich glaube, der Lord keinen besseren Engineer...",
+     "tokens": 12,
+     "avg_logprob": -0.622,
+     "compression_ratio": 0.94,
+     "no_speech_prob": 0.388
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.32,
+     "text": " Und ich habe den, würde seine Wirtschaft finde zu gernen, als sie.",
+     "tokens": 18,
+     "avg_logprob": -0.688,
+     "compression_ratio": 0.93,
+     "no_speech_prob": 0.012
+    }
+   ],
+   "text": "Also bei ihren technischen Kenntnissen und ihrer Erfindung. Auf diesem Gebiet. Ich glaube, der Lord keinen besseren Engineer... Und ich habe den, würde seine Wirtschaft finde zu gernen, als sie.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 12,
+   "ref_words": 27,
+   "wer_without_special": 0.4444,
+   "hailo_wer_without_special": 0.6296,
+   "hailo_special_tokens": 0,
+   "reference": "also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "file": "de_4705_13109_000002.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    16.46
+   ],
+   "seconds": 10.32,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.76,
+     "text": " Da stimmt, habe Hören sie, er schreibt, seine Entdeckung hebe, die trinenden Häume des",
+     "tokens": 30,
+     "avg_logprob": -0.527,
+     "compression_ratio": 1.04,
+     "no_speech_prob": 0.026
+    },
+    {
+     "start_sec": 7.76,
+     "end_sec": 14.44,
+     "text": " Welt als Auf und gestärte der Reisen nach dem Mond, nach den Planeten, vielleicht",
+     "tokens": 22,
+     "avg_logprob": -0.473,
+     "compression_ratio": 1.1,
+     "no_speech_prob": 0.074
+    },
+    {
+     "start_sec": 14.44,
+     "end_sec": 16.44,
+     "text": " in die Ficksterrenwelt.",
+     "tokens": 10,
+     "avg_logprob": -0.672,
+     "compression_ratio": 0.74,
+     "no_speech_prob": 0.033
+    }
+   ],
+   "text": "Da stimmt, habe Hören sie, er schreibt, seine Entdeckung hebe, die trinenden Häume des Welt als Auf und gestärte der Reisen nach dem Mond, nach den Planeten, vielleicht in die Ficksterrenwelt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 9,
+   "ref_words": 31,
+   "wer_without_special": 0.2903,
+   "hailo_wer_without_special": 0.7419,
+   "hailo_special_tokens": 1,
+   "reference": "das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt"
+  },
+  {
+   "file": "de_4705_13109_000002.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    8.94,
+    7.52
+   ],
+   "seconds": 9.68,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 7.76,
+     "text": " Da stimmt, abhören sie, er schreibt, seine Entdeckung hebe die trinenden Häume des",
+     "tokens": 29,
+     "avg_logprob": -0.629,
+     "compression_ratio": 1.02,
+     "no_speech_prob": 0.035
+    },
+    {
+     "start_sec": 7.76,
+     "end_sec": 8.76,
+     "text": " 20,000 aus.",
+     "tokens": 7,
+     "avg_logprob": -1.299,
+     "compression_ratio": 0.58,
+     "no_speech_prob": 0.094
+    },
+    {
+     "start_sec": 8.94,
+     "end_sec": 13.7,
+     "text": " und gestärter Reisen nach dem Mond, nach den Planeten,",
+     "tokens": 17,
+     "avg_logprob": -0.501,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.005
+    },
+    {
+     "start_sec": 13.7,
+     "end_sec": 16.38,
+     "text": " vielleicht Jahre in die Ficksterrenwelt.",
+     "tokens": 12,
+     "avg_logprob": -0.501,
+     "compression_ratio": 1.05,
+     "no_speech_prob": 0.005
+    }
+   ],
+   "text": "Da stimmt, abhören sie, er schreibt, seine Entdeckung hebe die trinenden Häume des 20,000 aus. und gestärter Reisen nach dem Mond, nach den Planeten, vielleicht Jahre in die Ficksterrenwelt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 12,
+   "ref_words": 31,
+   "wer_without_special": 0.3871,
+   "hailo_wer_without_special": 0.4194,
+   "hailo_special_tokens": 0,
+   "reference": "das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt"
+  },
+  {
+   "file": "de_4705_13109_000002.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    4.2,
+    4.74,
+    4.94,
+    2.58
+   ],
+   "seconds": 9.9,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.0,
+     "text": " Da stimmt, abheirend sie, er schreibt.",
+     "tokens": 15,
+     "avg_logprob": -0.994,
+     "compression_ratio": 0.83,
+     "no_speech_prob": 0.321
+    },
+    {
+     "start_sec": 4.2,
+     "end_sec": 8.8,
+     "text": " Seine Entdeckung habe die trinenden Räume des Weltalls auf.",
+     "tokens": 21,
+     "avg_logprob": -0.541,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.003
+    },
+    {
+     "start_sec": 8.94,
+     "end_sec": 13.74,
+     "text": " und gestärte der Reisen nach dem Mond, nach den Planeten",
+     "tokens": 17,
+     "avg_logprob": -0.387,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.041
+    },
+    {
+     "start_sec": 13.88,
+     "end_sec": 16.38,
+     "text": " Vielleicht gehören die Ficksterrenwelt.",
+     "tokens": 12,
+     "avg_logprob": -0.61,
+     "compression_ratio": 0.85,
+     "no_speech_prob": 0.0
+    }
+   ],
+   "text": "Da stimmt, abheirend sie, er schreibt. Seine Entdeckung habe die trinenden Räume des Weltalls auf. und gestärte der Reisen nach dem Mond, nach den Planeten Vielleicht gehören die Ficksterrenwelt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 9,
+   "ref_words": 31,
+   "wer_without_special": 0.2903,
+   "hailo_wer_without_special": 0.5806,
+   "hailo_special_tokens": 16,
+   "reference": "das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt"
+  },
+  {
+   "file": "de_4705_13109_000002.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    1.46
+   ],
+   "seconds": 10.03,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Da stimmt, abhören sie, er schreibt seine In...",
+     "tokens": 16,
+     "avg_logprob": -0.671,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.17
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 10.0,
+     "text": " Die Dekung habe die trinenden Räume des Weltalls auf und gestärte das...",
+     "tokens": 24,
+     "avg_logprob": -0.799,
+     "compression_ratio": 0.96,
+     "no_speech_prob": 0.189
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 15.0,
+     "text": " Reisen nach dem Mond, nach den Planeten, vielleicht gehören die...",
+     "tokens": 18,
+     "avg_logprob": -0.561,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.401
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 16.32,
+     "text": " die Fixsternwelt.",
+     "tokens": 8,
+     "avg_logprob": -0.965,
+     "compression_ratio": 0.68,
+     "no_speech_prob": 0.008
+    }
+   ],
+   "text": "Da stimmt, abhören sie, er schreibt seine In... Die Dekung habe die trinenden Räume des Weltalls auf und gestärte das... Reisen nach dem Mond, nach den Planeten, vielleicht gehören die... die Fixsternwelt.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 12,
+   "ref_words": 31,
+   "wer_without_special": 0.3871,
+   "hailo_wer_without_special": 0.7097,
+   "hailo_special_tokens": 23,
+   "reference": "das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt"
+  },
+  {
+   "file": "de_4705_13109_000003.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    10.65
+   ],
+   "seconds": 7.12,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.36,
+     "text": " Freut mich, freut mich, eine edler, treue Seele und ein gelungen Mensch.",
+     "tokens": 24,
+     "avg_logprob": -0.356,
+     "compression_ratio": 1.19,
+     "no_speech_prob": 0.531
+    },
+    {
+     "start_sec": 6.36,
+     "end_sec": 10.36,
+     "text": " Er befindet sich also immer noch in der SLOS DIN Stinn.",
+     "tokens": 19,
+     "avg_logprob": -0.908,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.026
+    }
+   ],
+   "text": "Freut mich, freut mich, eine edler, treue Seele und ein gelungen Mensch. Er befindet sich also immer noch in der SLOS DIN Stinn.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 6,
+   "ref_words": 22,
+   "wer_without_special": 0.2727,
+   "hailo_wer_without_special": 0.2273,
+   "hailo_special_tokens": 0,
+   "reference": "freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_4705_13109_000003.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    6.32,
+    4.33
+   ],
+   "seconds": 5.85,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 6.0,
+     "text": " Freut mich, freut mich, eine edler Kreusele und ein gelungen Mensch.",
+     "tokens": 22,
+     "avg_logprob": -0.518,
+     "compression_ratio": 1.08,
+     "no_speech_prob": 0.32
+    },
+    {
+     "start_sec": 6.32,
+     "end_sec": 10.32,
+     "text": " Er befindet sich also immer noch in der SLOS Diensten.",
+     "tokens": 18,
+     "avg_logprob": -0.838,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.021
+    }
+   ],
+   "text": "Freut mich, freut mich, eine edler Kreusele und ein gelungen Mensch. Er befindet sich also immer noch in der SLOS Diensten.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 6,
+   "ref_words": 22,
+   "wer_without_special": 0.2727,
+   "hailo_wer_without_special": 0.5,
+   "hailo_special_tokens": 0,
+   "reference": "freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_4705_13109_000003.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    4.66,
+    5.99
+   ],
+   "seconds": 6.73,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.48,
+     "text": " Freut mich, freut mich, an die Ehe, das Kreisele,",
+     "tokens": 20,
+     "avg_logprob": -1.067,
+     "compression_ratio": 1.02,
+     "no_speech_prob": 0.582
+    },
+    {
+     "start_sec": 4.66,
+     "end_sec": 6.38,
+     "text": " und ein gelungen Mensch.",
+     "tokens": 8,
+     "avg_logprob": -0.648,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.063
+    },
+    {
+     "start_sec": 6.38,
+     "end_sec": 10.54,
+     "text": " Er befindet sich also immer noch in der Sloz-Dinsten.",
+     "tokens": 19,
+     "avg_logprob": -0.648,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.063
+    }
+   ],
+   "text": "Freut mich, freut mich, an die Ehe, das Kreisele, und ein gelungen Mensch. Er befindet sich also immer noch in der Sloz-Dinsten.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 9,
+   "ref_words": 22,
+   "wer_without_special": 0.4091,
+   "hailo_wer_without_special": 0.8182,
+   "hailo_special_tokens": 0,
+   "reference": "freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_4705_13109_000003.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    0.65
+   ],
+   "seconds": 7.04,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 5.0,
+     "text": " Freut mich, freut mich, an die Edle und Kreisele und da.",
+     "tokens": 21,
+     "avg_logprob": -0.867,
+     "compression_ratio": 1.14,
+     "no_speech_prob": 0.578
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 10.0,
+     "text": " ein gelungen Mensch. Ja, da findet sich also immer noch in der Slowdienst.",
+     "tokens": 21,
+     "avg_logprob": -0.667,
+     "compression_ratio": 0.97,
+     "no_speech_prob": 0.35
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 12.0,
+     "text": " und den",
+     "tokens": 4,
+     "avg_logprob": -1.543,
+     "compression_ratio": 0.47,
+     "no_speech_prob": 0.424
+    }
+   ],
+   "text": "Freut mich, freut mich, an die Edle und Kreisele und da. ein gelungen Mensch. Ja, da findet sich also immer noch in der Slowdienst. und den",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 13,
+   "ref_words": 22,
+   "wer_without_special": 0.5909,
+   "hailo_wer_without_special": 0.7727,
+   "hailo_special_tokens": 31,
+   "reference": "freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "file": "de_4705_13109_000004.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "A_api",
+   "piece_s": [
+    18.62
+   ],
+   "seconds": 11.85,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.6,
+     "text": " Es treib den Unze Heinz, zeither, und wo wählt er?",
+     "tokens": 20,
+     "avg_logprob": -0.518,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.012
+    },
+    {
+     "start_sec": 4.6,
+     "end_sec": 12.16,
+     "text": " Er hat sich auf die Sprachwissenschaften geworfen, und lebt hier in Berlin als Privatdocent.",
+     "tokens": 29,
+     "avg_logprob": -0.275,
+     "compression_ratio": 1.09,
+     "no_speech_prob": 0.002
+    },
+    {
+     "start_sec": 12.16,
+     "end_sec": 18.56,
+     "text": " Er beginnt, sich einen Namen zu machen und hat, wie er mir anvertraute,",
+     "tokens": 22,
+     "avg_logprob": -0.454,
+     "compression_ratio": 0.99,
+     "no_speech_prob": 0.014
+    }
+   ],
+   "text": "Es treib den Unze Heinz, zeither, und wo wählt er? Er hat sich auf die Sprachwissenschaften geworfen, und lebt hier in Berlin als Privatdocent. Er beginnt, sich einen Namen zu machen und hat, wie er mir anvertraute,",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 7,
+   "ref_words": 37,
+   "wer_without_special": 0.1892,
+   "hailo_wer_without_special": 0.4054,
+   "hailo_special_tokens": 0,
+   "reference": "was treibt denn unser heinz seither und wo weilt er er hat sich auf die sprachwissenschaften geworfen und lebt hier in berlin als privatdozent er beginnt sich einen namen zu machen und hat wie er mir anvertraute"
+  },
+  {
+   "file": "de_4705_13109_000004.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "B_pause10",
+   "piece_s": [
+    8.44,
+    8.08,
+    2.1
+   ],
+   "seconds": 12.47,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.6,
+     "text": " Es treibt in unser Heinz, zeit her, und wo wählt er?",
+     "tokens": 19,
+     "avg_logprob": -0.505,
+     "compression_ratio": 1.06,
+     "no_speech_prob": 0.037
+    },
+    {
+     "start_sec": 4.6,
+     "end_sec": 8.4,
+     "text": " Er hat sie auf die Sprachwissenschaften geworfen.",
+     "tokens": 16,
+     "avg_logprob": -0.428,
+     "compression_ratio": 0.89,
+     "no_speech_prob": 0.008
+    },
+    {
+     "start_sec": 8.44,
+     "end_sec": 12.04,
+     "text": " und lebt hier in Berlin als Privatdocent.",
+     "tokens": 15,
+     "avg_logprob": -0.398,
+     "compression_ratio": 1.09,
+     "no_speech_prob": 0.016
+    },
+    {
+     "start_sec": 12.04,
+     "end_sec": 16.44,
+     "text": " Er beginnt, sich einen Namen schon machen und hat ...",
+     "tokens": 14,
+     "avg_logprob": -0.398,
+     "compression_ratio": 1.09,
+     "no_speech_prob": 0.016
+    },
+    {
+     "start_sec": 16.52,
+     "end_sec": 18.52,
+     "text": " wie er mehr anvertragte.",
+     "tokens": 10,
+     "avg_logprob": -0.704,
+     "compression_ratio": 0.75,
+     "no_speech_prob": 0.036
+    }
+   ],
+   "text": "Es treibt in unser Heinz, zeit her, und wo wählt er? Er hat sie auf die Sprachwissenschaften geworfen. und lebt hier in Berlin als Privatdocent. Er beginnt, sich einen Namen schon machen und hat ... wie er mehr anvertragte.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 10,
+   "ref_words": 37,
+   "wer_without_special": 0.2703,
+   "hailo_wer_without_special": 0.6757,
+   "hailo_special_tokens": 0,
+   "reference": "was treibt denn unser heinz seither und wo weilt er er hat sich auf die sprachwissenschaften geworfen und lebt hier in berlin als privatdozent er beginnt sich einen namen zu machen und hat wie er mir anvertraute"
+  },
+  {
+   "file": "de_4705_13109_000004.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "C_pause6",
+   "piece_s": [
+    4.56,
+    3.88,
+    4.84,
+    5.34
+   ],
+   "seconds": 11.38,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.4,
+     "text": " Es treibt in unser Heinz, Zeit her und wo weilst er?",
+     "tokens": 19,
+     "avg_logprob": -0.715,
+     "compression_ratio": 0.9,
+     "no_speech_prob": 0.034
+    },
+    {
+     "start_sec": 4.56,
+     "end_sec": 8.36,
+     "text": " Er hat sie, auf die Sprachwissenschaften geworfen.",
+     "tokens": 17,
+     "avg_logprob": -0.453,
+     "compression_ratio": 0.86,
+     "no_speech_prob": 0.009
+    },
+    {
+     "start_sec": 8.44,
+     "end_sec": 12.12,
+     "text": " und lebt hier in Berlin als Privatdocent.",
+     "tokens": 15,
+     "avg_logprob": -0.514,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.072
+    },
+    {
+     "start_sec": 12.12,
+     "end_sec": 13.32,
+     "text": " Er beginnt.",
+     "tokens": 6,
+     "avg_logprob": -0.514,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.072
+    },
+    {
+     "start_sec": 13.28,
+     "end_sec": 18.56,
+     "text": " Sieg einen Namen zum Machen und hat wie er mir anvertraute,",
+     "tokens": 19,
+     "avg_logprob": -0.641,
+     "compression_ratio": 0.92,
+     "no_speech_prob": 0.03
+    }
+   ],
+   "text": "Es treibt in unser Heinz, Zeit her und wo weilst er? Er hat sie, auf die Sprachwissenschaften geworfen. und lebt hier in Berlin als Privatdocent. Er beginnt. Sieg einen Namen zum Machen und hat wie er mir anvertraute,",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 9,
+   "ref_words": 37,
+   "wer_without_special": 0.2432,
+   "hailo_wer_without_special": 0.4595,
+   "hailo_special_tokens": 16,
+   "reference": "was treibt denn unser heinz seither und wo weilt er er hat sich auf die sprachwissenschaften geworfen und lebt hier in berlin als privatdozent er beginnt sich einen namen zu machen und hat wie er mir anvertraute"
+  },
+  {
+   "file": "de_4705_13109_000004.wav",
+   "group": "short",
+   "language": "de",
+   "variant": "D_fixed5",
+   "piece_s": [
+    5.0,
+    5.0,
+    5.0,
+    3.62
+   ],
+   "seconds": 10.87,
+   "segments": [
+    {
+     "start_sec": 0.0,
+     "end_sec": 4.76,
+     "text": " Das treib den Unze Heinz, Zeither und wo weil der?",
+     "tokens": 19,
+     "avg_logprob": -0.918,
+     "compression_ratio": 0.88,
+     "no_speech_prob": 0.067
+    },
+    {
+     "start_sec": 5.0,
+     "end_sec": 10.0,
+     "text": " der hat sich auf die Sprachwissenschaften geworfen und lebt hier in Berlin.",
+     "tokens": 22,
+     "avg_logprob": -0.478,
+     "compression_ratio": 1.0,
+     "no_speech_prob": 0.341
+    },
+    {
+     "start_sec": 10.0,
+     "end_sec": 14.96,
+     "text": " als Privatdocent. Er beginnt, sich eine Namen schon machen.",
+     "tokens": 19,
+     "avg_logprob": -0.536,
+     "compression_ratio": 0.91,
+     "no_speech_prob": 0.11
+    },
+    {
+     "start_sec": 15.0,
+     "end_sec": 18.0,
+     "text": " und hat, wie er mir anvertraute.",
+     "tokens": 13,
+     "avg_logprob": -0.807,
+     "compression_ratio": 0.8,
+     "no_speech_prob": 0.544
+    }
+   ],
+   "text": "Das treib den Unze Heinz, Zeither und wo weil der? der hat sich auf die Sprachwissenschaften geworfen und lebt hier in Berlin. als Privatdocent. Er beginnt, sich eine Namen schon machen. und hat, wie er mir anvertraute.",
+   "special_tokens": 0,
+   "gap_s": 0.0,
+   "word_errors": 11,
+   "ref_words": 37,
+   "wer_without_special": 0.2973,
+   "hailo_wer_without_special": 0.5405,
+   "hailo_special_tokens": 0,
+   "reference": "was treibt denn unser heinz seither und wo weilt er er hat sich auf die sprachwissenschaften geworfen und lebt hier in berlin als privatdozent er beginnt sich einen namen zu machen und hat wie er mir anvertraute"
+  }
+ ]
+}

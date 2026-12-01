@@ -1,0 +1,1163 @@
+{
+ "date": "2026-12-01T19:24:09",
+ "hef": "/usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef",
+ "window_s": 10.0,
+ "tokenizer": null,
+ "api": {
+  "genai_names": [
+   "LLM",
+   "Speech2Text",
+   "Speech2TextTask",
+   "VDevice",
+   "VLM"
+  ],
+  "generate_all_segments": {
+   "signature": "(self, audio_data, task=<Speech2TextTask.TRANSCRIBE: <Speech2TextTask.TRANSCRIBE: 0>>, language='en', timeout_ms=10000)",
+   "doc": "Generate transcription with timestamped segments.\n\nArgs:\n    audio_data (numpy.ndarray): Audio data as numpy array in PCM float32 format (normalized to [-1.0, 1.0), mono, little-endian, 16 kHz).\n    task (Speech2TextTask, optional): Task to perform (transcribe or translate). Defaults to TRANSCRIBE.\n    language (str, optional): Language to use for translation, in the format of ISO-639-1 two-letter code, for example: \"en\", \"fr\", etc. Defaults to \"en\".\n    timeout_ms (int, optional): Timeout in milliseconds. Defaults to 10000.\n\nReturns:\n    list[SegmentInfo]: List of SegmentInfo objects containing start/end timestamps and transcribed text.\n\nExample::\n\n    segments = s2t.generate_all_segments(task=Speech2TextTask.TRANSCRIBE, language=\"en\", audio_data=audio_array)\n    for segment in segments:\n        print(f\"[{segment.start_sec:.2f}s-{segment.end_sec:.2f}s] {segment.text}\")"
+  },
+  "generate_all_text": {
+   "signature": "(self, audio_data, task=<Speech2TextTask.TRANSCRIBE: <Speech2TextTask.TRANSCRIBE: 0>>, language='en', timeout_ms=10000)",
+   "doc": "Generate complete transcription as a single string.\n\nArgs:\n    audio_data (numpy.ndarray): Audio data as numpy array in PCM float32 format (normalized to [-1.0, 1.0), mono, little-endian, 16 kHz).\n    task (Speech2TextTask, optional): Task to perform (transcribe or translate). Defaults to TRANSCRIBE.\n    language (str, optional): Language to use for translation, in the format of ISO-639-1 two-letter code, for example: \"en\", \"fr\", etc. Defaults to \"en\".\n    timeout_ms (int, optional): Timeout in milliseconds. Defaults to 10000.\n\nReturns:\n    str: Complete transcription as a single string.\n\nExample::\n\n    complete_text = s2t.generate_all_text(task=Speech2TextTask.TRANSCRIBE, language=\"en\", audio_data=audio_array)\n    print(f\"Transcription: {complete_text}\")"
+  },
+  "__init__": {
+   "signature": "(self, vdevice, model_path)",
+   "doc": "Initialize the Speech2Text model with a Hailo device and model file.\n\nArgs:\n    vdevice (VDevice): An active VDevice instance managing Hailo hardware.\n    model_path (str): Path to the compiled HEF (Hailo Executable Format) file.\n\nExample::\n\n    with VDevice() as vd:\n        s2t = Speech2Text(vd, \"models/whisper.hef\")"
+  }
+ },
+ "test1_baseline": [
+  {
+   "seconds": 0.623,
+   "segments": [
+    {
+     "end_sec": 6.0,
+     "start_sec": 0.0,
+     "text": " Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Hallo, ich heiße Fabio und ich wohne in Rotenburg.",
+   "special_tokens": 0,
+   "wer_without_special": 0.25,
+   "file": "test_de.wav",
+   "group": "own",
+   "audio_s": 9.0,
+   "reference": "Hallo, ich heisse Fabio und wohne in Rothenburg."
+  },
+  {
+   "seconds": 4.133,
+   "segments": [
+    {
+     "end_sec": 6.0,
+     "start_sec": 0.0,
+     "text": " Deken sie, so eben Walten, meine Gedanken bei ihnen in Adelaide, und ich",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 10.199999809265137,
+     "start_sec": 6.0,
+     "text": " Wunsch dem Meer, sie her saub hin zu können.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 14.75999927520752,
+     "start_sec": 10.199999809265137,
+     "text": " Nun, der Zabe ist gelungen, lach dem Menschhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 18.600000381469727,
+     "start_sec": 14.75999927520752,
+     "text": " Da bin ich und was mich herführt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 25.15999984741211,
+     "start_sec": 18.600000381469727,
+     "text": " Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 29.360000610351562,
+     "start_sec": 25.15999984741211,
+     "text": " Glaube der Lord, keinem besseren Engineer und Happy-Deen,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 31.64000129699707,
+     "start_sec": 29.360000610351562,
+     "text": " Wördest du seine Welche Finder zu gernen?",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Deken sie, so eben Walten, meine Gedanken bei ihnen in Adelaide, und ich Wunsch dem Meer, sie her saub hin zu können. Nun, der Zabe ist gelungen, lach dem Menschhausen. Da bin ich und was mich herführt. Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet Glaube der Lord, keinem besseren Engineer und Happy-Deen, Wördest du seine Welche Finder zu gernen?",
+   "special_tokens": 0,
+   "wer_without_special": 0.4576,
+   "file": "de_long30.wav",
+   "group": "long30",
+   "audio_s": 32.92,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "seconds": 4.855,
+   "segments": [
+    {
+     "end_sec": 10.0,
+     "start_sec": 0.0,
+     "text": " Deken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünchtemiert, sie Herr Saubin",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 14.559999465942383,
+     "start_sec": 10.0,
+     "text": " Nun, der Zabe ist gelungen, lach dem Minchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 18.31999969482422,
+     "start_sec": 14.559999465942383,
+     "text": " Da bin ich und was mich herführt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 24.760000228881836,
+     "start_sec": 18.31999969482422,
+     "text": " Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 38.31999969482422,
+     "start_sec": 28.31999969482422,
+     "text": " Und ich hab''''''''''''''''''''''''''''",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 38.36000061035156,
+     "start_sec": 38.31999969482422,
+     "text": "<|de|>",
+     "special_tokens": 1
+    },
+    {
+     "end_sec": 55.91999816894531,
+     "start_sec": 48.31999969482422,
+     "text": " Freut mich, Freut mich, eine Ehe, Lat, Kreu, Sehle und ein gelungen Mensch.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 59.91999816894531,
+     "start_sec": 55.91999816894531,
+     "text": " Er befindet sich also immer noch in der Silos Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Deken Sie, so eben Walten, meine Gedanken bei Ihnen in Adelaide, und ich wünchtemiert, sie Herr Saubin Nun, der Zabe ist gelungen, lach dem Minchhausen. Da bin ich und was mich herführt. Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Und ich hab''''''''''''''''''''''''''''<|de|> Freut mich, Freut mich, eine Ehe, Lat, Kreu, Sehle und ein gelungen Mensch. Er befindet sich also immer noch in der Silos Diensten.",
+   "special_tokens": 1,
+   "wer_without_special": 0.6071,
+   "file": "de_long60.wav",
+   "group": "long60",
+   "audio_s": 60.63,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "seconds": 1.909,
+   "segments": [
+    {
+     "end_sec": 6.71999979019165,
+     "start_sec": 0.0,
+     "text": " Degen sie, so eben Walten, meine Gedanken bei ihnen in Adelaide, und ich wunst dem",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 13.719999313354492,
+     "start_sec": 6.71999979019165,
+     "text": " Sie, Herr Saubin zu können. Nun, der Saubin ist gelungen, lach dem Minchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 18.719999313354492,
+     "start_sec": 16.719999313354492,
+     "text": " Ich erfürt ...",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Degen sie, so eben Walten, meine Gedanken bei ihnen in Adelaide, und ich wunst dem Sie, Herr Saubin zu können. Nun, der Saubin ist gelungen, lach dem Minchhausen. Ich erfürt ...",
+   "special_tokens": 0,
+   "wer_without_special": 0.5312,
+   "file": "de_4705_13109_000000.wav",
+   "group": "short",
+   "audio_s": 17.97,
+   "reference": "denken sie soeben weilten meine gedanken bei ihnen in adelaide und ich wünschte mir sie herzaubern zu können nun der zauber ist gelungen lachte münchhausen da bin ich und was mich herführt"
+  },
+  {
+   "seconds": 1.615,
+   "segments": [
+    {
+     "end_sec": 10.0,
+     "start_sec": 0.0,
+     "text": " Also, bei ihren Technik<|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|>",
+     "special_tokens": 25
+    },
+    {
+     "end_sec": 14.319999694824219,
+     "start_sec": 10.0,
+     "text": " Und ich hab' den, würde seine Wälschieffinden zu gönnen, als sie.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Also, bei ihren Technik<|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|> Und ich hab' den, würde seine Wälschieffinden zu gönnen, als sie.",
+   "special_tokens": 25,
+   "wer_without_special": 0.7407,
+   "file": "de_4705_13109_000001.wav",
+   "group": "short",
+   "audio_s": 14.35,
+   "reference": "also bei ihren technischen kenntnissen und ihrer erfindungsgabe auf diesem gebiet glaubt der lord keinen besseren ingenieur und kapitän für sein weltschiff finden zu können als sie"
+  },
+  {
+   "seconds": 1.077,
+   "segments": [
+    {
+     "end_sec": 6.839999675750732,
+     "start_sec": 0.0,
+     "text": " Da stimmt, abhören sie, er schreibt, seine Entdeckung hebe, die Thrennnden",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 6.880000114440918,
+     "start_sec": 6.840000152587891,
+     "text": "<|de|>",
+     "special_tokens": 1
+    }
+   ],
+   "text": "Da stimmt, abhören sie, er schreibt, seine Entdeckung hebe, die Thrennnden<|de|>",
+   "special_tokens": 1,
+   "wer_without_special": 0.7419,
+   "file": "de_4705_13109_000002.wav",
+   "group": "short",
+   "audio_s": 16.46,
+   "reference": "das stimmt aber hören sie er schreibt seine entdeckung hebe die trennenden räume des weltalls auf und gestatte der reisen nach dem mond nach den planeten vielleicht gar in die fixsternwelt"
+  },
+  {
+   "seconds": 1.283,
+   "segments": [
+    {
+     "end_sec": 6.599999904632568,
+     "start_sec": 0.0,
+     "text": " Freut mich, Freut mich, eine edler, Kreue Seele und ein gelungen Mensch.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 10.600000381469727,
+     "start_sec": 6.599999904632568,
+     "text": " Er befindet sich also immer noch in der Slowen Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Freut mich, Freut mich, eine edler, Kreue Seele und ein gelungen Mensch. Er befindet sich also immer noch in der Slowen Diensten.",
+   "special_tokens": 0,
+   "wer_without_special": 0.2273,
+   "file": "de_4705_13109_000003.wav",
+   "group": "short",
+   "audio_s": 10.65,
+   "reference": "freut mich freut mich eine edle treue seele und ein gelungener mensch er befindet sich also immer noch in des lords diensten"
+  },
+  {
+   "seconds": 2.032,
+   "segments": [
+    {
+     "end_sec": 4.599999904632568,
+     "start_sec": 0.0,
+     "text": " Das treib den Unze Heinz zeit her und wo weil der?",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 12.199999809265137,
+     "start_sec": 4.599999904632568,
+     "text": " Er hat sich auf die Sprachwissenschaften geworfen und lebt hierin Berlin als privat dozent.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 18.639999389648438,
+     "start_sec": 12.199999809265137,
+     "text": " Er beginnt, sich einen Namen zum Machen und hat, wie er mir anfert halte.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Das treib den Unze Heinz zeit her und wo weil der? Er hat sich auf die Sprachwissenschaften geworfen und lebt hierin Berlin als privat dozent. Er beginnt, sich einen Namen zum Machen und hat, wie er mir anfert halte.",
+   "special_tokens": 0,
+   "wer_without_special": 0.4054,
+   "file": "de_4705_13109_000004.wav",
+   "group": "short",
+   "audio_s": 18.62,
+   "reference": "was treibt denn unser heinz seither und wo weilt er er hat sich auf die sprachwissenschaften geworfen und lebt hier in berlin als privatdozent er beginnt sich einen namen zu machen und hat wie er mir anvertraute"
+  }
+ ],
+ "test2_shift": [
+  {
+   "seconds": 5.616,
+   "segments": [
+    {
+     "end_sec": 7.039999961853027,
+     "start_sec": 0.0,
+     "text": " Deken sie, so eben walten, meine Gedanken bei ihnen in Adelaid, und ich wunst dem",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 15.039999961853027,
+     "start_sec": 7.039999961853027,
+     "text": " Er ist gelungen, lach dem Minchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 25.220001220703125,
+     "start_sec": 17.040000915527344,
+     "text": " mich herführt. Also bei ihren Technikkenkändnissen und ihre Erfindungsgabe auf diesem",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 30.059999465942383,
+     "start_sec": 25.219999313354492,
+     "text": " Der Lord, kein besseren Engineer und happy den,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 33.41999816894531,
+     "start_sec": 30.059999465942383,
+     "text": " Er würde seine Wöltsche finde zu gernen, als sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 40.8599967956543,
+     "start_sec": 33.41999816894531,
+     "text": " Das stimmt, abhören sie, Er schreibt, Seine Entdeckung heber die Threnenden Hleume",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 47.65999984741211,
+     "start_sec": 40.86000061035156,
+     "text": " des Welt als Al-Salf und gestärter Reisen nach dem Mond, nach den Planeten,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 49.65999984741211,
+     "start_sec": 47.65999984741211,
+     "text": " gleich gar in die Fick sterrenwelt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 60.65999984741211,
+     "start_sec": 57.65999984741211,
+     "text": " Also immer noch in der Lose Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Deken sie, so eben walten, meine Gedanken bei ihnen in Adelaid, und ich wunst dem Er ist gelungen, lach dem Minchhausen. mich herführt. Also bei ihren Technikkenkändnissen und ihre Erfindungsgabe auf diesem Der Lord, kein besseren Engineer und happy den, Er würde seine Wöltsche finde zu gernen, als sie. Das stimmt, abhören sie, Er schreibt, Seine Entdeckung heber die Threnenden Hleume des Welt als Al-Salf und gestärter Reisen nach dem Mond, nach den Planeten, gleich gar in die Fick sterrenwelt. Also immer noch in der Lose Diensten.",
+   "special_tokens": 0,
+   "wer_without_special": 0.5893,
+   "file": "de_long60.wav",
+   "shift_s": 0.5
+  },
+  {
+   "seconds": 7.246,
+   "segments": [
+    {
+     "end_sec": 10.0,
+     "start_sec": 0.0,
+     "text": " Deken sie, so eben walten, meine Gedanken bei ihnen in Adalad, und ich wunst dem mir, sie, Herr Saub",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 15.4399995803833,
+     "start_sec": 10.0,
+     "text": " Nun, der Zabe ist gelungen, lachte Münchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 18.600000381469727,
+     "start_sec": 15.4399995803833,
+     "text": " Da bin ich und was mich herführt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 26.15999984741211,
+     "start_sec": 18.600000381469727,
+     "text": " Also bei ihren Technikken Kennissen und ihre Erfindungsgabe auf diesem Gebiet,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 30.479999542236328,
+     "start_sec": 26.15999984741211,
+     "text": " Glaub der Lord keinen besseren Engineer und kapitän,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 34.119998931884766,
+     "start_sec": 30.479999542236328,
+     "text": " würde seine Weltsche Finden zu gernen, als sie",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 46.15999984741211,
+     "start_sec": 36.15999984741211,
+     "text": " Sie, er schreibt, seine Entdeckung hebe die trennenden Hrrlöme des Welt als Al-Salf.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 50.7599983215332,
+     "start_sec": 46.15999984741211,
+     "text": " Nach den Pleneten, vielleicht gar in die Ficksterrenwält.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 53.36000061035156,
+     "start_sec": 50.7599983215332,
+     "text": " Freut mich, Freut mich,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 57.040000915527344,
+     "start_sec": 53.36000061035156,
+     "text": " Eine Edler, Kreuäääää und ein gelungen Mensch.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 61.040000915527344,
+     "start_sec": 57.040000915527344,
+     "text": " Er befindet sich also immer noch in der Sloos Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Deken sie, so eben walten, meine Gedanken bei ihnen in Adalad, und ich wunst dem mir, sie, Herr Saub Nun, der Zabe ist gelungen, lachte Münchhausen. Da bin ich und was mich herführt. Also bei ihren Technikken Kennissen und ihre Erfindungsgabe auf diesem Gebiet, Glaub der Lord keinen besseren Engineer und kapitän, würde seine Weltsche Finden zu gernen, als sie Sie, er schreibt, seine Entdeckung hebe die trennenden Hrrlöme des Welt als Al-Salf. Nach den Pleneten, vielleicht gar in die Ficksterrenwält. Freut mich, Freut mich, Eine Edler, Kreuäääää und ein gelungen Mensch. Er befindet sich also immer noch in der Sloos Diensten.",
+   "special_tokens": 0,
+   "wer_without_special": 0.375,
+   "file": "de_long60.wav",
+   "shift_s": 1.0
+  },
+  {
+   "seconds": 5.814,
+   "segments": [
+    {
+     "end_sec": 8.739999771118164,
+     "start_sec": 0.0,
+     "text": " Deken sie, so eben walten, meine Gedanken bei ihnen in Adelaid, und ich wunst dem",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 16.739999771118164,
+     "start_sec": 8.739999771118164,
+     "text": " Sie Herr Saubin zu können. Nun, der Saubin ist gelungen, lach dem Minchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 20.579999923706055,
+     "start_sec": 16.739999771118164,
+     "text": " Da bin ich und was mich herführt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 26.600000381469727,
+     "start_sec": 20.579999923706055,
+     "text": " Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 26.780000686645508,
+     "start_sec": 26.739999771118164,
+     "text": " Gepet, glaub der Lord, keinem besseren Engineer, und kap<|de|>ga<|de|>",
+     "special_tokens": 2
+    },
+    {
+     "end_sec": 43.31999969482422,
+     "start_sec": 36.7400016784668,
+     "text": " Er behören sie. Er schreibt, seine Entdeckung heber, die trennenden Hlöme des Welt als",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 49.36000061035156,
+     "start_sec": 43.31999969482422,
+     "text": " und gestärte der Reisen nach dem Mond, nach den Planeten, vielleicht",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 51.36000061035156,
+     "start_sec": 49.36000061035156,
+     "text": " der giadin die Fick sterren Welt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 62.36000061035156,
+     "start_sec": 59.36000061035156,
+     "text": " immer noch in das Lohls Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Deken sie, so eben walten, meine Gedanken bei ihnen in Adelaid, und ich wunst dem Sie Herr Saubin zu können. Nun, der Saubin ist gelungen, lach dem Minchhausen. Da bin ich und was mich herführt. Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf Gepet, glaub der Lord, keinem besseren Engineer, und kap<|de|>ga<|de|> Er behören sie. Er schreibt, seine Entdeckung heber, die trennenden Hlöme des Welt als und gestärte der Reisen nach dem Mond, nach den Planeten, vielleicht der giadin die Fick sterren Welt. immer noch in das Lohls Diensten.",
+   "special_tokens": 2,
+   "wer_without_special": 0.5179,
+   "file": "de_long60.wav",
+   "shift_s": 2.0
+  },
+  {
+   "seconds": 6.277,
+   "segments": [
+    {
+     "end_sec": 9.0,
+     "start_sec": 0.0,
+     "text": " Dekensin, so eben Walten meine Gedanken bei ihnen in Adelaid, und ich",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 13.199999809265137,
+     "start_sec": 9.0,
+     "text": " Wunsch dem Meer, sie her saub hin zu können.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 17.760000228881836,
+     "start_sec": 13.199999809265137,
+     "text": " Nun, der Zabe ist gelungen, lach dem Minchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 21.520000457763672,
+     "start_sec": 17.760000228881836,
+     "text": " Da bin ich und was mich herführt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 31.520000457763672,
+     "start_sec": 21.520000457763672,
+     "text": " Also, bei ihren Technik<|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|>",
+     "special_tokens": 25
+    },
+    {
+     "end_sec": 36.08000183105469,
+     "start_sec": 31.520000457763672,
+     "text": " Captain, Captain, würde seine Wöltsche Finde zugören, als sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 41.92000198364258,
+     "start_sec": 36.08000183105469,
+     "text": " Da stimmt, habe Hören sie, er schreibt, seine Entdeckung hebe, die",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 41.959999084472656,
+     "start_sec": 41.91999816894531,
+     "text": "<|de|>",
+     "special_tokens": 1
+    },
+    {
+     "end_sec": 58.91999816894531,
+     "start_sec": 51.91999816894531,
+     "text": " Freut mich! Freut mich! Eine e Lat Kreuersäle und ein gelungen Mensch!",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 62.91999816894531,
+     "start_sec": 58.91999816894531,
+     "text": " Er befindet sich also immer noch in der Silos Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Dekensin, so eben Walten meine Gedanken bei ihnen in Adelaid, und ich Wunsch dem Meer, sie her saub hin zu können. Nun, der Zabe ist gelungen, lach dem Minchhausen. Da bin ich und was mich herführt. Also, bei ihren Technik<|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|> Captain, Captain, würde seine Wöltsche Finde zugören, als sie. Da stimmt, habe Hören sie, er schreibt, seine Entdeckung hebe, die<|de|> Freut mich! Freut mich! Eine e Lat Kreuersäle und ein gelungen Mensch! Er befindet sich also immer noch in der Silos Diensten.",
+   "special_tokens": 26,
+   "wer_without_special": 0.5804,
+   "file": "de_long60.wav",
+   "shift_s": 3.0
+  },
+  {
+   "seconds": 6.224,
+   "segments": [
+    {
+     "end_sec": 5.0,
+     "start_sec": 0.0,
+     "text": " –",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 15.119999885559082,
+     "start_sec": 10.0,
+     "text": " Und ich wünschte mir, Sie Herr Saubin zu können!",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 19.68000030517578,
+     "start_sec": 15.119999885559082,
+     "text": " Nun, der Zabe ist gelungen, lach dem Münchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 23.440000534057617,
+     "start_sec": 19.68000030517578,
+     "text": " Da bin ich und was mich herführt?",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 30.239999771118164,
+     "start_sec": 23.440000534057617,
+     "text": " Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 34.47999954223633,
+     "start_sec": 30.239999771118164,
+     "text": " Ich glaube, der Lord keinen besseren Ingenier und kapitän,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 34.52000045776367,
+     "start_sec": 34.47999954223633,
+     "text": " Für du seine Welch<|de|>",
+     "special_tokens": 1
+    },
+    {
+     "end_sec": 51.540000915527344,
+     "start_sec": 44.47999954223633,
+     "text": " und gestärter Reisen nach dem Mond, nach den Planeten,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 58.13999938964844,
+     "start_sec": 51.540000915527344,
+     "text": " vielleicht gar in die Fick sterrenwelt. Freut mich, freut mich, eine Edler",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 61.13999938964844,
+     "start_sec": 58.13999938964844,
+     "text": " Kreu Seele und ein gelungen Mensch.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 65.13999938964844,
+     "start_sec": 61.13999938964844,
+     "text": " Erroer findet sich also immer noch in des Loers Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "– Und ich wünschte mir, Sie Herr Saubin zu können! Nun, der Zabe ist gelungen, lach dem Münchhausen. Da bin ich und was mich herführt? Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Gebiet. Ich glaube, der Lord keinen besseren Ingenier und kapitän, Für du seine Welch<|de|> und gestärter Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Fick sterrenwelt. Freut mich, freut mich, eine Edler Kreu Seele und ein gelungen Mensch. Erroer findet sich also immer noch in des Loers Diensten.",
+   "special_tokens": 1,
+   "wer_without_special": 0.4554,
+   "file": "de_long60.wav",
+   "shift_s": 5.0
+  },
+  {
+   "seconds": 1.787,
+   "segments": [
+    {
+     "end_sec": 7.319999694824219,
+     "start_sec": 0.0,
+     "text": " Also bei ihren Technikkenkändnissen und ihre Erfindungsgabe auf diesem Gebiet",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 11.5600004196167,
+     "start_sec": 7.320000171661377,
+     "text": " Glaube der Lord, keinem besseren Engineer und Happy Denn,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 14.800000190734863,
+     "start_sec": 11.5600004196167,
+     "text": " würde seine Wälsche finde zu können, Al See",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Also bei ihren Technikkenkändnissen und ihre Erfindungsgabe auf diesem Gebiet Glaube der Lord, keinem besseren Engineer und Happy Denn, würde seine Wälsche finde zu können, Al See",
+   "special_tokens": 0,
+   "wer_without_special": 0.5185,
+   "file": "de_4705_13109_000001.wav",
+   "shift_s": 0.5
+  },
+  {
+   "seconds": 1.454,
+   "segments": [
+    {
+     "end_sec": 10.0,
+     "start_sec": 0.0,
+     "text": " Also bei ihren Technik<|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|>",
+     "special_tokens": 26
+    },
+    {
+     "end_sec": 15.279999732971191,
+     "start_sec": 10.0,
+     "text": " und ich habe den, würde seine welche Finde zu können als sie.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Also bei ihren Technik<|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|><|de|> und ich habe den, würde seine welche Finde zu können als sie.",
+   "special_tokens": 26,
+   "wer_without_special": 0.7037,
+   "file": "de_4705_13109_000001.wav",
+   "shift_s": 1.0
+  },
+  {
+   "seconds": 1.797,
+   "segments": [
+    {
+     "end_sec": 8.519999504089355,
+     "start_sec": 0.0,
+     "text": " Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 13.960000038146973,
+     "start_sec": 8.520000457763672,
+     "text": " Ich glaube der Lord keinen besseren Engineer und ich hab ihn für seine welche",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 15.320000648498535,
+     "start_sec": 13.960000038146973,
+     "text": " Finden zu können.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 16.31999969482422,
+     "start_sec": 15.320000648498535,
+     "text": " Ich bin als sie",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Also bei ihren technischen Kenntnissen und ihre Erfindungsgabe auf diesem Ich glaube der Lord keinen besseren Engineer und ich hab ihn für seine welche Finden zu können. Ich bin als sie",
+   "special_tokens": 0,
+   "wer_without_special": 0.4074,
+   "file": "de_4705_13109_000001.wav",
+   "shift_s": 2.0
+  },
+  {
+   "seconds": 2.17,
+   "segments": [
+    {
+     "end_sec": 9.800000190734863,
+     "start_sec": 0.0,
+     "text": " Also bei ihren Technikkenkändnissen und ihre Erfindungsgabe auf diesem Gebietk,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 14.199999809265137,
+     "start_sec": 9.800000190734863,
+     "text": " Glaube der Lord, keinem besseren Engineer und Happy Dänen,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 17.360000610351562,
+     "start_sec": 14.199999809265137,
+     "text": " für das eine Weltschief findet zu können, als sie.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Also bei ihren Technikkenkändnissen und ihre Erfindungsgabe auf diesem Gebietk, Glaube der Lord, keinem besseren Engineer und Happy Dänen, für das eine Weltschief findet zu können, als sie.",
+   "special_tokens": 0,
+   "wer_without_special": 0.4815,
+   "file": "de_4705_13109_000001.wav",
+   "shift_s": 3.0
+  },
+  {
+   "seconds": 1.453,
+   "segments": [
+    {
+     "end_sec": 10.0,
+     "start_sec": 0.0,
+     "text": " Also bei ihren Technikkenkändnissen und ihre Erfindung und Erfindung und Erfindung, Erfindung, Erfindung",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 12.0,
+     "start_sec": 10.0,
+     "text": " und die<|de|>gaßungssgabe auf diesem Gebiet.",
+     "special_tokens": 1
+    }
+   ],
+   "text": "Also bei ihren Technikkenkändnissen und ihre Erfindung und Erfindung und Erfindung, Erfindung, Erfindung und die<|de|>gaßungssgabe auf diesem Gebiet.",
+   "special_tokens": 1,
+   "wer_without_special": 0.8148,
+   "file": "de_4705_13109_000001.wav",
+   "shift_s": 5.0
+  },
+  {
+   "seconds": 2.119,
+   "segments": [
+    {
+     "end_sec": 3.3999998569488525,
+     "start_sec": 0.0,
+     "text": " Das Stimmt, abhören sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 9.399999618530273,
+     "start_sec": 3.4000000953674316,
+     "text": " Er schreibt seine Entdeckung hebe, die trennenden Räume des Welt als Alf.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 14.899999618530273,
+     "start_sec": 9.399999618530273,
+     "text": " und gestärter Reisen nach dem Mond, nach den Planeten, vielleicht",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 16.899999618530273,
+     "start_sec": 14.899999618530273,
+     "text": " Jahre in die Fick sterren Welt",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Das Stimmt, abhören sie. Er schreibt seine Entdeckung hebe, die trennenden Räume des Welt als Alf. und gestärter Reisen nach dem Mond, nach den Planeten, vielleicht Jahre in die Fick sterren Welt",
+   "special_tokens": 0,
+   "wer_without_special": 0.3548,
+   "file": "de_4705_13109_000002.wav",
+   "shift_s": 0.5
+  },
+  {
+   "seconds": 2.122,
+   "segments": [
+    {
+     "end_sec": 7.799999713897705,
+     "start_sec": 0.0,
+     "text": " Der Stimmt habe hören sie. Er schreibt, seine Entdeckung habe die Thrinenden",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 13.100000381469727,
+     "start_sec": 7.800000190734863,
+     "text": " Röme des Welt als Auf. Und gestärter Reisen nach dem Mond.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 17.399999618530273,
+     "start_sec": 13.100000381469727,
+     "text": " Nach den Pleneten vielleicht gar in die Ficksterren Welt.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Der Stimmt habe hören sie. Er schreibt, seine Entdeckung habe die Thrinenden Röme des Welt als Auf. Und gestärter Reisen nach dem Mond. Nach den Pleneten vielleicht gar in die Ficksterren Welt.",
+   "special_tokens": 0,
+   "wer_without_special": 0.3871,
+   "file": "de_4705_13109_000002.wav",
+   "shift_s": 1.0
+  },
+  {
+   "seconds": 0.993,
+   "segments": [
+    {
+     "end_sec": 5.0,
+     "start_sec": 0.0,
+     "text": " Da stimmt, abhören sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 16.0,
+     "start_sec": 10.0,
+     "text": " und gestärter Reisen nach dem Mond, nach den Pleneten,",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Da stimmt, abhören sie. und gestärter Reisen nach dem Mond, nach den Pleneten,",
+   "special_tokens": 0,
+   "wer_without_special": 0.7097,
+   "file": "de_4705_13109_000002.wav",
+   "shift_s": 2.0
+  },
+  {
+   "seconds": 1.63,
+   "segments": [
+    {
+     "end_sec": 6.0,
+     "start_sec": 0.0,
+     "text": " Der Stimmt habe hören sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 17.059999465942383,
+     "start_sec": 10.0,
+     "text": " Röme des Weltals auf und gestärte Reisen nach dem Mond, nach den Pleneten,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 19.299999237060547,
+     "start_sec": 17.059999465942383,
+     "text": " Vielleicht gar in die Fix sterren Welt.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Der Stimmt habe hören sie. Röme des Weltals auf und gestärte Reisen nach dem Mond, nach den Pleneten, Vielleicht gar in die Fix sterren Welt.",
+   "special_tokens": 0,
+   "wer_without_special": 0.5484,
+   "file": "de_4705_13109_000002.wav",
+   "shift_s": 3.0
+  },
+  {
+   "seconds": 1.93,
+   "segments": [
+    {
+     "end_sec": 6.599999904632568,
+     "start_sec": 0.0,
+     "text": " Das stimmt!",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 14.0,
+     "start_sec": 10.0,
+     "text": " Die trennenden Räume des Welt als Al-Salf.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 21.440000534057617,
+     "start_sec": 14.0,
+     "text": " und gestärter Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Fick sterren Welt.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Das stimmt! Die trennenden Räume des Welt als Al-Salf. und gestärter Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Fick sterren Welt.",
+   "special_tokens": 0,
+   "wer_without_special": 0.5484,
+   "file": "de_4705_13109_000002.wav",
+   "shift_s": 5.0
+  }
+ ],
+ "test3_windows": [
+  {
+   "seconds": 1.759,
+   "segments": [
+    {
+     "end_sec": 6.5,
+     "start_sec": 0.0,
+     "text": " Degen sie, so eben walten, meine Gedanken bei ihnen in Adelaide, und ich wünschte",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 10.010000228881836,
+     "start_sec": 6.5,
+     "text": "<|de|>öööööööööööööööööööööööööööööö",
+     "special_tokens": 1
+    }
+   ],
+   "text": "Degen sie, so eben walten, meine Gedanken bei ihnen in Adelaide, und ich wünschte<|de|>öööööööööööööööööööööööööööööö",
+   "special_tokens": 1,
+   "file": "de_long60.wav",
+   "window": 0,
+   "start_s": 0.0,
+   "end_s": 10.0
+  },
+  {
+   "seconds": 1.113,
+   "segments": [
+    {
+     "end_sec": 4.599999904632568,
+     "start_sec": 0.0,
+     "text": " Nun, der Zabe ist gelungen, Lach dem Münchhausen.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 8.319999694824219,
+     "start_sec": 4.599999904632568,
+     "text": " Da bin ich und was mich herführt.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 10.319999694824219,
+     "start_sec": 8.319999694824219,
+     "text": " Also,",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Nun, der Zabe ist gelungen, Lach dem Münchhausen. Da bin ich und was mich herführt. Also,",
+   "special_tokens": 0,
+   "file": "de_long60.wav",
+   "window": 1,
+   "start_s": 10.0,
+   "end_s": 20.0
+  },
+  {
+   "seconds": 0.513,
+   "segments": [
+    {
+     "end_sec": 0.03999999910593033,
+     "start_sec": 0.0,
+     "text": " bei ihren Technik<|de|>",
+     "special_tokens": 1
+    },
+    {
+     "end_sec": 10.039999961853027,
+     "start_sec": 10.0,
+     "text": "<|de|>",
+     "special_tokens": 1
+    }
+   ],
+   "text": "bei ihren Technik<|de|><|de|>",
+   "special_tokens": 2,
+   "file": "de_long60.wav",
+   "window": 2,
+   "start_s": 20.0,
+   "end_s": 30.0
+  },
+  {
+   "seconds": 1.472,
+   "segments": [
+    {
+     "end_sec": 3.0799999237060547,
+     "start_sec": 0.0,
+     "text": " Welche Finde zu gernen, als sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 6.159999847412109,
+     "start_sec": 3.0799999237060547,
+     "text": " Da stimmt, habe Hören sie.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 9.979999542236328,
+     "start_sec": 6.159999847412109,
+     "text": " Er schreibt seine Entdeckung hebe die Trinendenhore.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Welche Finde zu gernen, als sie. Da stimmt, habe Hören sie. Er schreibt seine Entdeckung hebe die Trinendenhore.",
+   "special_tokens": 0,
+   "file": "de_long60.wav",
+   "window": 3,
+   "start_s": 30.0,
+   "end_s": 40.0
+  },
+  {
+   "seconds": 0.775,
+   "segments": [
+    {
+     "end_sec": 9.0,
+     "start_sec": 0.0,
+     "text": "<|de|><|0.04|><|de|>ga<|de|>gaardin die Fix sterrenwelt.",
+     "special_tokens": 4
+    },
+    {
+     "end_sec": 17.0,
+     "start_sec": 10.0,
+     "text": "<|de|>ga.",
+     "special_tokens": 1
+    }
+   ],
+   "text": "<|de|><|0.04|><|de|>ga<|de|>gaardin die Fix sterrenwelt.<|de|>ga.",
+   "special_tokens": 5,
+   "file": "de_long60.wav",
+   "window": 4,
+   "start_s": 40.0,
+   "end_s": 50.0
+  },
+  {
+   "seconds": 1.448,
+   "segments": [
+    {
+     "end_sec": 2.359999895095825,
+     "start_sec": 0.0,
+     "text": " Freut mich, Freut mich,",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 6.039999961853027,
+     "start_sec": 2.359999895095825,
+     "text": " Eine Edlert, Kreu-Säle und ein gelungen Mensch.",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 10.039999961853027,
+     "start_sec": 6.039999961853027,
+     "text": " Er befindet sich also immer noch in der Zlose Diensten.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Freut mich, Freut mich, Eine Edlert, Kreu-Säle und ein gelungen Mensch. Er befindet sich also immer noch in der Zlose Diensten.",
+   "special_tokens": 0,
+   "file": "de_long60.wav",
+   "window": 5,
+   "start_s": 50.0,
+   "end_s": 60.0
+  },
+  {
+   "seconds": 1.136,
+   "segments": [
+    {
+     "end_sec": 6.839999675750732,
+     "start_sec": 0.0,
+     "text": " Also bei ihren technischen Kändnissen und ihre Erfindungsgabe auf diesem Gebiet",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 9.800000190734863,
+     "start_sec": 6.839999675750732,
+     "text": " glaube der Lord keinen besseren Engineer",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 15.0,
+     "start_sec": 10.0,
+     "text": "<|de|>ga.",
+     "special_tokens": 1
+    }
+   ],
+   "text": "Also bei ihren technischen Kändnissen und ihre Erfindungsgabe auf diesem Gebiet glaube der Lord keinen besseren Engineer<|de|>ga.",
+   "special_tokens": 1,
+   "file": "de_4705_13109_000001.wav",
+   "window": 0,
+   "start_s": 0.0,
+   "end_s": 10.0
+  },
+  {
+   "seconds": 0.735,
+   "segments": [
+    {
+     "end_sec": 4.319999694824219,
+     "start_sec": 0.0,
+     "text": " Und ich hab' den, würde seine Wälschieffinden zu gönnen, als sie.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Und ich hab' den, würde seine Wälschieffinden zu gönnen, als sie.",
+   "special_tokens": 0,
+   "file": "de_4705_13109_000001.wav",
+   "window": 1,
+   "start_s": 10.0,
+   "end_s": 14.3
+  },
+  {
+   "seconds": 1.256,
+   "segments": [
+    {
+     "end_sec": 6.819999694824219,
+     "start_sec": 0.0,
+     "text": " Da stimmst, abhören sie, er schreibt, seine Entdeckung habe, die Thrinenden",
+     "special_tokens": 0
+    },
+    {
+     "end_sec": 9.819999694824219,
+     "start_sec": 6.820000171661377,
+     "text": " Und das Weltall ist auf und gesternet.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Da stimmst, abhören sie, er schreibt, seine Entdeckung habe, die Thrinenden Und das Weltall ist auf und gesternet.",
+   "special_tokens": 0,
+   "file": "de_4705_13109_000002.wav",
+   "window": 0,
+   "start_s": 0.0,
+   "end_s": 10.0
+  },
+  {
+   "seconds": 0.724,
+   "segments": [
+    {
+     "end_sec": 6.199999809265137,
+     "start_sec": 0.0,
+     "text": " Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Fick sterren Welt.",
+     "special_tokens": 0
+    }
+   ],
+   "text": "Reisen nach dem Mond, nach den Planeten, vielleicht gar in die Fick sterren Welt.",
+   "special_tokens": 0,
+   "file": "de_4705_13109_000002.wav",
+   "window": 1,
+   "start_s": 10.0,
+   "end_s": 16.5
+  }
+ ]
+}

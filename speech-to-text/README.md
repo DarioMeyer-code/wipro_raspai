@@ -18,7 +18,9 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 
 | Folder / file | Content |
 |---|---|
-| [`code/`](code/README.md) | Our scripts: `stt_file.py` (language selection, timing, word error rate, web UI) and `benchmark_stt.py` (measurements in chapter 3) |
+| [`code/`](code/README.md) | Our scripts: `stt_file.py` (language selection, timing, word error rate, web UI), `benchmark_stt.py` (measurements in chapter 3) and `stt_loop_tests.py` (follow-up test in 3.2) |
+| [`results/`](results/) | Result file of the follow-up test in 3.2 |
+| [`simplyExplained.md`](simplyExplained.md) | Simple explanation of the `<|de|>` failures in German (3.2): cause, tests, next steps |
 
 ### Hardware: microphone
 
@@ -265,10 +267,66 @@ Per run the script records the transcription time, the real-time factor (transcr
 What the transcripts show (CSV column `text`):
 
 - Recordings longer than one 10 s window work: the API splits them into segments and returns the text of all of them.
-- Parts of sentences are missing at some segment borders, also in English. Example (clip 6930-75918-0001): "... the young princess *the French in return invited* the English ..." comes back without the words in italics.
-- In 3 of 8 German files the decoder repeats the language token instead of producing words, for example `Technik<|de|><|de|><|de|>...` 25 times (clip 4705_13109_000001, WER above 100 %), and the rest of that window is missing. It happened in all three runs at the same place; the English files do not show it.
-- The 64-token output limit of the decoder HEF (`out-seq-64`, see 1.2) does not explain these failures. Counted with the Whisper tokenizer (multilingual vocabulary from the [openai-whisper](https://github.com/openai/whisper) package) on the reference texts, all files have about 19 to 32 tokens per 10 s window, the failed ones 28 to 30, the same as the others. This is an average per file; word timestamps are not available. The cause of the failures is not known.
+- Parts of sentences are missing at some segment borders, also in English. Example (clip 6930-75918-0001): "... the young princess *the French in return invited* the English ..." comes back without the words in italics. The follow-up test below shows two causes.
+- In 3 of 8 German files the output contains the language token `<|de|>` instead of words (clips 4705_13109_000001 and 4705_13109_000002, long file 60.6 s). In clip 4705_13109_000001 the token follows "Technik" 25 times. It happened in all three runs at the same place; the English files do not show it.
 - Proper names and old words are misrecognised (Münchhausen → "Minchhausen", Raoul → "row").
+
+**Follow-up test of the `<|de|>` failures (01.12.2026).** A simple explanation without technical detail is in [`simplyExplained.md`](simplyExplained.md). We transcribed the 8 German files again with [`code/stt_loop_tests.py`](code/stt_loop_tests.py). It uses the same API calls and test files as `benchmark_stt.py` and stores the start time, end time and text of every segment (129 segments in total, [`results/loop_tests_20261201_1924.json`](results/loop_tests_20261201_1924.json)). Three variants:
+
+1. the files as they are;
+2. the 3 failed files with 0.5, 1, 2, 3 and 5 s of silence in front, which moves the speech relative to the windows;
+3. each 10 s piece of the failed files, transcribed alone.
+
+We counted the text tokens per segment with the Whisper tokenizer (multilingual vocabulary, [openai-whisper](https://github.com/openai/whisper) 20250625). Results:
+
+- A segment holds at most 31 text tokens. No segment of the 129 has more. All three long `<|de|>` repetitions and a repetition of the letter "ö" end at exactly 31 tokens. Segments without errors that reach 30 or 31 tokens are exactly 10.0 s long, and the rest of their window is missing: in the 60.6 s file the first segment ends with "Herr Saubin" (30 tokens), the next one starts at 10.0 s, and "zu können" is lost. The reference texts have 19 to 32 tokens per 10 s, so dense German windows reach this limit. The decoder HEF has an output sequence of 64 tokens (`out-seq-64`, see 1.2); how the other positions are used is not visible, because the API does not return token IDs.
+- Segments that end with `<|de|>` are 0.04 s long. Where another segment follows, it starts 9.96 s later (5 cases), so almost one window of audio is skipped. In clip 4705_13109_000002 no segment follows the one at 6.84 to 6.88 s, and the last 9.6 s of the clip are missing from the text.
+- Gaps of 2 to 8 s between segments also occur without any control token, for example from 49.66 to 57.66 s in the 60.6 s file with 0.5 s shift. This fits the missing words at segment borders above; we did not repeat the test for English.
+- Whether a file fails depends on where its speech lies relative to the windows. With 0.5 s of silence in front, none of the 3 files fails. In clip 4705_13109_000001, "bei ihren Technik" is followed by repeated `<|de|>` at 0 and 1 s shift, but not at 0.5, 2 or 3 s. The 60.6 s file contains the same clip and repeats `<|de|>` at the same words with 3 s shift. The shift alone changes the WER of the 60.6 s file between 38 % and 61 % (control tokens removed before counting).
+- The text of the previous segment is not the cause: the 10 s pieces transcribed alone also contain `<|de|>`, partly at other places. The API does not cut fixed 10 s windows; it moves on by the timestamps the decoder writes (segments start at 6.72 s, 18.32 s and so on). Our 10 s pieces therefore do not match the API's windows exactly.
+- Repetitions also occur without control tokens (`hab''''…`, "Erfindung, Erfindung, Erfindung", `Kreuäääää`), and once a timestamp token (`<|0.04|>`) appeared in the text. Repetition loops are a known failure of Whisper with greedy decoding; OpenAI uses beam search with 5 beams and temperature fallback against them ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). In HailoRT 5.1.1, `generate_all_segments` accepts only `audio_data`, `task`, `language` and `timeout_ms` (`inspect.signature`, 01.12.2026), so no decoding parameter can be set.
+
+**Comparison with the reference implementation.** HailoRT does not publish the decoding loop of `Speech2Text`. The reference implementation of OpenAI ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)) has three rules that match our results. Whether HailoRT uses the same rules is an **assumption**.
+
+- Token limit: the reference samples at most half of the decoder's text context (`sample_len = n_text_ctx // 2`), and the first sampled token must be a timestamp. With the 64-token sequence of `out-seq-64` this gives 32 tokens: one timestamp and 31 text tokens, which is the limit we measured ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py): `sample_len` in `DecodingTask`, first token in `ApplyTimestampRules`).
+- Skipped audio: if a window ends with a single timestamp, the reference treats the rest of the window as silence and moves on by the full window. If the decoder writes no complete pair of timestamps, it also moves on by the full window. This matches the 0.04 s segments followed by a jump of 9.96 s, and the segments cut at 10.0 s ([`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py): `single_timestamp_ending` and `seek += segment_size`).
+- Language token in the text: the reference suppresses task and control tokens during decoding, but not the language tokens. After a single timestamp it blocks all text tokens, so at the point where a segment should be closed by a second timestamp, `<|de|>` is still a possible choice. This matches where `<|de|>` appears in our output: at the end of segments and next to a timestamp (`<|de|><|0.04|><|de|>`) ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py): `_get_suppress_tokens` and `ApplyTimestampRules`).
+
+**What triggers a repetition is still not known.** Repetitions are a known failure of Whisper: they occur with repetitive input, with code-switching between languages and with fragmented or unclear audio ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882), section 4.5). The literature also links quantization to these failures, but not for our setting: quantization degrades lower-resource languages and smaller Whisper models most ([Ferraz, 2024](https://arxiv.org/abs/2405.00966)), and INT4 quantization multiplied the rate of repetition loops by five to seven for some accents ([Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)). We found no study on 8-bit quantization (A8W8, see 1.2) and repetitions. The CPU reference below shows that the original Whisper-Base does not repeat on the same audio, also with the 10 s input of the HEF; the repetitions therefore come from the implementation on the Hailo-10H.
+
+**Known remedies.** The reference uses beam search with 5 beams and a temperature fallback: if a result is too repetitive (compression ratio above a threshold) or its average log probability too low, the window is decoded again at a higher temperature ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5; [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py): `temperature`, `compression_ratio_threshold`, `logprob_threshold`). None of this can be set in HailoRT 5.1.1 (see above). We found no release note of HailoRT 5.2.0 that mentions changes to `Speech2Text` (searched 01.12.2026); the upgrade is excluded for this project anyway (root README). What remains possible outside the API: detect control tokens or repeated text in a segment and transcribe it again with shifted audio, or cut the audio at pauses into pieces shorter than 10 s before passing them to the API. Cutting was tested next (chunking test below); detecting and repeating failed pieces has not been tested.
+
+**Chunking test (01.12.2026).** To check whether shorter pieces avoid the failures, we cut every file before passing it to the API and transcribed each piece on its own ([`code/stt_chunk_test.py`](code/stt_chunk_test.py), [`results/chunk_test_20261201_2025.json`](results/chunk_test_20261201_2025.json)). 8 German and 8 English test files (3.1), four variants:
+
+| Variant | Cut | German WER | German control tokens (files) | German gaps | English WER | English gaps |
+|---|---|---|---|---|---|---|
+| A | none, whole file to the API | 54.0 % | 27 (3 of 8) | 16.5 s | 12.4 % | 16.3 s |
+| B | at speech pauses, pieces up to 10 s | 48.5 % | 27 (1 of 8) | 10.7 s | 11.6 % | 1.5 s |
+| C | at speech pauses, pieces up to 6 s | 51.5 % | 88 (5 of 8) | 9.6 s | 14.4 % | 2.1 s |
+| D | fixed 5 s pieces | 66.2 % | 167 (5 of 8) | 26.9 s | 16.6 % | 8.0 s |
+
+A pause is at least 0.2 s of 20 ms frames whose energy is below p10 + 0.1 × (p95 − p10) of the file. The cut lies in the middle of the last pause that keeps the piece within the maximum length; without such a pause the piece is cut at the maximum (3 cuts in B, 12 in C). Gaps are times longer than 1 s between two segments. WER is counted without control tokens. Results:
+
+- Shorter pieces do not prevent the repetitions; they make them more frequent. The token limit is therefore not their cause: repetitions start in pieces of 0.6 to 5 s, which need far fewer than 31 tokens, and run until the limit (31 tokens is again the maximum of all segments). Pieces with little or no speech (tails of 0.63 s and 0.65 s, the last 3 s of `test_de.wav` after the sentence) produce only `<|de|>`.
+- Cutting in pauses is better than cutting anywhere: at similar piece length, C has about half the control tokens and a third of the gaps of D.
+- B gives the lowest WER in both languages and reduces the gaps, but per file it is not reliable. It removed the `<|de|>` failures of 3 files and created one in `de_long30.wav`, and it made 3 files worse: `de_4705_13109_000003` 23 % → 50 %, `de_4705_13109_000004` 41 % → 68 % (repetition of "..."), `en_6930-75918-0001` 14 % → 40 % (repetition of "I-").
+- The passage "bei ihren Technik…" (reference: "technischen Kenntnissen") starts a `<|de|>` repetition in all four variants, in different files and pieces. On the CPU the same passage is transcribed correctly in all variants (CPU reference below), so it starts a repetition only on the Hailo-10H.
+- Other language tokens also appear in the text (`<|vi|>`, `<|it|>`). This fits the missing suppression of language tokens described above.
+
+**CPU reference (01.12.2026).** To find out whether the repetitions come from Whisper-Base itself or from its implementation on the Hailo-10H, we transcribed the same 16 files and the same pieces as in the chunking test with the original Whisper-Base from OpenAI on the CPU of the Raspberry Pi ([`code/stt_cpu_reference.py`](code/stt_cpu_reference.py); openai-whisper 20250625, PyTorch 2.15.0, float32, 4 threads). Decoding: greedy, temperature 0 without fallback, timestamps on, language fixed. Two settings: the input of the HEF (10 s encoder input, positional embedding cut to the first 500 positions, at most 32 sampled tokens per window) and the original 30 s window ([`results/cpu_reference_w10_20261201_2301.json`](results/cpu_reference_w10_20261201_2301.json), [`results/cpu_reference_w30_20261201_2331.json`](results/cpu_reference_w30_20261201_2331.json)). WER without control tokens:
+
+| Variant | German, Hailo-10H | German, CPU 10 s | German, CPU 30 s | English, Hailo-10H | English, CPU 10 s | English, CPU 30 s |
+|---|---|---|---|---|---|---|
+| A: whole file | 54.0 % | 23.2 % | 20.4 % | 12.4 % | 5.7 % | 2.8 % |
+| B: pauses, up to 10 s | 48.5 % | 30.5 % | 28.4 % | 11.6 % | 5.1 % | 3.4 % |
+| C: pauses, up to 6 s | 51.5 % | 30.5 % | 32.0 % | 14.4 % | 6.7 % | 5.7 % |
+| D: fixed 5 s | 66.2 % | 37.2 % | 39.9 % | 16.6 % | 8.7 % | 7.7 % |
+
+- The original model writes no control token and no repetition in any of the 128 runs (2 settings × 16 files × 4 variants), also with the 10 s input and the limit of 32 tokens of the HEF. The passage "bei ihren technischen Kenntnissen", which starts a repetition on the Hailo-10H in all four variants, comes out correctly in all of them.
+- With the whole file (A), the CPU makes less than half the word errors of the Hailo-10H in both languages, and the gaps between segments almost disappear: German 1.4 s with the 10 s input and 0 s with 30 s, against 16.5 s on the Hailo-10H.
+- The 10 s input costs some accuracy (A, German: 23.2 % instead of 20.4 %), far less than the difference to the Hailo-10H.
+- The repetitions, the skipped audio and most of the additional errors therefore come from the implementation on the Hailo-10H, not from Whisper-Base or its 10 s window. Two parts of that implementation remain possible causes, and we cannot separate them: the A8W8 quantisation (1.2) and the decoding loop of HailoRT, which is not published. **Assumption:** the reference implementation does not suppress language tokens either, and the original model still never chose one; this points to output probabilities changed by the quantisation rather than to a missing rule in the decoding loop.
+- The CPU is slower: the 60.6 s German file took 37.0 s with the 10 s input (real-time factor 0.61), against 4.9 s on the Hailo-10H (0.08).
 
 ---
 
@@ -366,8 +424,9 @@ We rate the effort of each part on three levels. The rating is our own expert es
 **Limits (known so far)**
 
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
-- The model processes audio in 10 s windows (MODELS.rst). Longer recordings work (tested up to 72 s), but words can be missing at window borders (3.2).
-- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones, and control tokens such as `<|de|>` can appear in the German output (3.2).
+- The model processes audio in 10 s windows (MODELS.rst). Longer recordings work (tested up to 72 s), but words can be missing at window borders: a segment holds at most 31 text tokens, and the API sometimes skips up to one window. Both match the rules of the OpenAI reference implementation ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)); see 3.2.
+- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones. In 3 of 8 German files the output contains `<|de|>`, followed by a gap of up to one window. Whether a file fails depends on where its speech lies relative to the windows (3.2, simple explanation in [`simplyExplained.md`](simplyExplained.md)). The original Whisper-Base on the CPU of the Pi shows no repetitions on the same audio, also with the 10 s input of the HEF, and less than half the word errors (German 23.2 % instead of 54.0 %); the cause lies in the quantisation or in the decoding loop of HailoRT (3.2). The literature links repetitions to unclear audio and to quantisation ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882); [Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)).
+- `Speech2Text` in HailoRT 5.1.1 has no decoding parameters (beam search, temperature, repetition penalty), which the reference implementation uses against repetitions ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). A failed segment can only be detected in the text afterwards and transcribed again, for example with 0.5 s of silence in front. This removed the failure in all 3 failed files; 3 files are too few to rely on it. Cutting the audio at speech pauses into pieces up to 10 s before the API lowered the WER slightly (German 54.0 % → 48.5 %, English 12.4 % → 11.6 %), but caused new repetitions in other files; shorter pieces made the repetitions more frequent (3.2).
 - Whisper writes German in standard spelling (ß), not in Swiss spelling (ss). The WER in 3.2 counts "ß" as "ss".
 - External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 - Proper names are misrecognised: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
@@ -375,13 +434,13 @@ We rate the effort of each part on three levels. The rating is our own expert es
 
 **Conclusion**
 
-Whisper-Base on the Hailo-10H is fast enough for live use: a recording of about 10 s is transcribed in 0.6 to 1.5 s (real-time factor 0.07 to 0.14), the Pi CPU stays almost idle, and no throttling occurred. For English the text is usable for notes (7 % WER on read speech); for German it is not reliable (25 % on one own sentence, 62 % on read audiobook clips) and needs checking by hand. With HailoRT 5.1.1, Whisper-Base is the only official option; larger Whisper models need HailoRT 5.2.0 or newer, and our own German model (QuartzNet) could not be compiled completely. These ratings rest on one speaker per language and few minutes of audio (3.1).
+Whisper-Base on the Hailo-10H is fast enough for live use: a recording of about 10 s is transcribed in 0.6 to 1.5 s (real-time factor 0.07 to 0.14), the Pi CPU stays almost idle, and no throttling occurred. For English the text is usable for notes (7 % WER on read speech); for German it is not reliable (25 % on one own sentence, 62 % on read audiobook clips) and needs checking by hand. With HailoRT 5.1.1, Whisper-Base is the only official option; larger Whisper models need HailoRT 5.2.0 or newer, and our own German model (QuartzNet) could not be compiled completely. The original Whisper-Base on the CPU of the Pi transcribed the same German audio with less than half the word errors and without repetitions, but about 8 times slower (real-time factor 0.61 instead of 0.08 for the 60.6 s file, 3.2); for German, where accuracy matters more than speed, it is the better choice on this hardware. These ratings rest on one speaker per language and few minutes of audio (3.1).
 
 ---
 
 ## 6. References
 
-Accessed between 29.10. and 15.11.2026.
+Accessed between 29.10. and 01.12.2026.
 
 **Official documentation and repositories**
 - Raspberry Pi Ltd.: AI software. https://www.raspberrypi.com/documentation/computers/ai.html
@@ -393,6 +452,13 @@ Accessed between 29.10. and 15.11.2026.
 - Hailo Model Zoo, Hailo-10H audio classification. https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO10H/HAILO10H_audio_classification.rst
 - hailocs/hailo-whisper. https://github.com/hailocs/hailo-whisper
 - OpenAI Whisper base (Hugging Face). https://huggingface.co/openai/whisper-base
+
+**Literature**
+- Radford, A. et al. (2022): Robust Speech Recognition via Large-Scale Weak Supervision. https://arxiv.org/abs/2212.04356
+- Glazer, N. et al. (2025): Beyond Transcription: Mechanistic Interpretability in ASR. https://arxiv.org/abs/2508.15882
+- Ferraz, T. P. (2024): Efficient Compression of Multitask Multilingual Speech Models. https://arxiv.org/abs/2405.00966
+- Ginjala, S., Fosler-Lussier, E., Myers, C. W., Parthasarathy, S. (2026): Temporal Taxation Compounds Under Post-Training Compression of Whisper Models. https://arxiv.org/abs/2609.28739
+- OpenAI Whisper, reference implementation (`decoding.py`, `transcribe.py`). https://github.com/openai/whisper
 
 **Forum threads (Hailo Community)**
 - Speech-to-text does not work well / upgrading to HailoRT 5.2.0 / using Whisper-Small. https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003

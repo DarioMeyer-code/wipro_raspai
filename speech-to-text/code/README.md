@@ -7,6 +7,9 @@ The code was written with AI assistance (Claude). **Status (19.11.2026):** the c
 | File | Purpose |
 |---|---|
 | `benchmark_stt.py` | Measurements for chapter 3: own recordings and LibriSpeech / MLS reference clips, three runs each, with real-time factor, WER, temperature and Netdata values; results in `stt_results_<date>.csv` |
+| `stt_cpu_reference.py` | CPU reference for the `<|de|>` failures (capability README, 3.2): the same files and pieces as `stt_chunk_test.py`, transcribed with the original Whisper-Base (openai-whisper, PyTorch, float32), with a 10 s window like the HEF or the original 30 s window. Runs in its own venv, not with the HailoRT packages. Run on the Pi 01.12.2026, results: [`../results/cpu_reference_w10_20261201_2301.json`](../results/cpu_reference_w10_20261201_2301.json), [`../results/cpu_reference_w30_20261201_2331.json`](../results/cpu_reference_w30_20261201_2331.json) |
+| `stt_chunk_test.py` | Chunking test (capability README, 3.2): every file cut before the API (whole file, at pauses up to 10 s, at pauses up to 6 s, fixed 5 s) and each piece transcribed on its own, German and English; same folder requirement as `stt_loop_tests.py`. Result: [`../results/chunk_test_20261201_2025.json`](../results/chunk_test_20261201_2025.json) |
+| `stt_loop_tests.py` | Follow-up test of the `<|de|>` failures (capability README, 3.2): baseline, window shift and single 10 s pieces of the German files, with start time, end time and text per segment; reuses clips, references and WER function of `benchmark_stt.py` and must lie in the same folder on the Pi. Result: [`../results/loop_tests_20261201_1924.json`](../results/loop_tests_20261201_1924.json) |
 | `stt_file.py` (~320 lines) | Whisper-Base on the Hailo-10H with language selection: command line for one WAV file, or a small web UI that records with the Jabra SPEAK 510 or takes an uploaded WAV file |
 
 ## Why own code
