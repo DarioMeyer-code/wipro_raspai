@@ -265,8 +265,9 @@ Per run the script records the transcription time, the real-time factor (transcr
 What the transcripts show (CSV column `text`):
 
 - Recordings longer than one 10 s window work: the API splits them into segments and returns the text of all of them.
-- Parts of sentences are missing at some segment borders, also in English. Example (clip 6930-75918-0001): "... the young princess *the French in return invited* the English ..." comes back without the words in italics. **Assumption:** the decoder HEF returns at most 64 tokens per 10 s window (`out-seq-64`, see 1.2), so fast or token-rich speech in one window is cut off. German needs more tokens per word than English, which would fit the higher German WER.
-- In 3 of 8 German files the output contains Whisper control tokens and filler characters instead of words, for example `Technik<|de|><|de|><|de|>...` (clip 4705_13109_000001, WER above 100 %). The English files do not show this.
+- Parts of sentences are missing at some segment borders, also in English. Example (clip 6930-75918-0001): "... the young princess *the French in return invited* the English ..." comes back without the words in italics.
+- In 3 of 8 German files the decoder repeats the language token instead of producing words, for example `Technik<|de|><|de|><|de|>...` 25 times (clip 4705_13109_000001, WER above 100 %), and the rest of that window is missing. It happened in all three runs at the same place; the English files do not show it.
+- The 64-token output limit of the decoder HEF (`out-seq-64`, see 1.2) does not explain these failures. Counted with the Whisper tokenizer (multilingual vocabulary from the [openai-whisper](https://github.com/openai/whisper) package) on the reference texts, all files have about 19 to 32 tokens per 10 s window, the failed ones 28 to 30, the same as the others. This is an average per file; word timestamps are not available. The cause of the failures is not known.
 - Proper names and old words are misrecognised (Münchhausen → "Minchhausen", Raoul → "row").
 
 ---
