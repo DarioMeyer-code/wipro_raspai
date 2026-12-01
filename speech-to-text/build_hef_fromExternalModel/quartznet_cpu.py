@@ -4,6 +4,7 @@
 The preprocessing reproduces the mel features of NVIDIA NeMo
 (FilterbankFeatures, NeMo 3.0.0) with NumPy only, so the same code runs in the
 DFC container, for the calibration data and later on the Raspberry Pi.
+Mel filterbank re-implemented after librosa.filters.mel (ISC License, https://github.com/librosa/librosa).
 Settings (QuartzNet defaults, assumption until the CPU test confirms them):
 16 kHz, window 20 ms (320 samples, Hann), hop 10 ms (160), n_fft 512,
 64 mel bands (Slaney), pre-emphasis 0.97, log(x + 2^-24), per-feature normalization.

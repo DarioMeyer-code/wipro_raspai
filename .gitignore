@@ -17,3 +17,6 @@ object-detection/code/results/
 # OS / editor
 .DS_Store
 .vscode/
+
+# Hailo DFC wheel (licensed by Hailo, download from the Developer Zone)
+*.whl

@@ -6,19 +6,19 @@ Offline transcription of spoken language into text, with the Whisper model runni
 
 **Use case:** you record a short voice note or dictation (German or English) with the Jabra SPEAK 510 and get the text back on the Pi, for example to file notes from a meeting or a lab session without sending audio to a cloud service. Extra hardware: Jabra SPEAK 510 (USB).
 
-**Status (19.11.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line, the web UI is not tested yet. Open: web UI, the second official app `speech_recognition`, the external model and the measurements.
+**Status (01.12.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line. Measurements for English and German are in chapter 3. The external model QuartzNet could not be compiled completely (chapter 2). Not tested: the web UI with recording from the Jabra and the second official app `speech_recognition`.
 
-Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
+Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
 
 | Path | Status |
 |---|---|
 | Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
 | Unsupported model (chapter 2) | QuartzNet 15x5 German: recognises German on the CPU, but cannot be compiled completely for the Hailo-10H. Blocks 1 to 12 and the output stage compile in parts (138 of 171 convolutions); blocks 13 to 15 crash the compiler even one by one. Not pursued further |
-| Measurements (chapter 3) | Not started; one end-to-end run with the sample file, one English and one German sentence recorded with the Jabra |
+| Measurements (chapter 3) | Done for Whisper-Base (01.12.2026): own recordings and reference clips in English and German, 8 to 72 s, three runs each ([3.2](#32-results)) |
 
 | Folder / file | Content |
 |---|---|
-| [`code/`](code/README.md) | Our script `stt_file.py`: language selection, timing, word error rate, web UI |
+| [`code/`](code/README.md) | Our scripts: `stt_file.py` (language selection, timing, word error rate, web UI) and `benchmark_stt.py` (measurements in chapter 3) |
 
 ### Hardware: microphone
 
@@ -30,7 +30,7 @@ cat /proc/asound/card2/stream0      # capture: 16 kHz, mono only
 ```
 
 - Capture is 16 kHz mono only. Whisper expects 16 kHz mono input, so no resampling is needed.
-- Playback with `aplay -D plughw:2,0` plays too fast. Use `pw-play` (PipeWire), which plays at the correct speed.
+- Playback with `aplay -D plughw:CARD=USB,DEV=0` plays too fast. Use `pw-play` (PipeWire), which plays at the correct speed.
 
 ---
 
@@ -56,7 +56,7 @@ Pre-compiled speech-to-text models for the Hailo-10H. The figures in the first t
 |---|---|---|---|---|
 | Whisper-Base | Gen-AI Model Zoo v5.1.0 / v5.1.1 (`Speech2Text` API) | 74 M | Yes | Runs with `simple_whisper_chat` (1.3) |
 | Whisper-Tiny, Whisper-Small, Whisper-Base (new build) | Gen-AI Model Zoo v5.2.0 and newer | 39 M / 244 M / 74 M | No, marked "> 5.2.0" | Not usable, we stay on 5.1.1 |
-| Whisper base, tiny, tiny.en (encoder and decoder as separate HEFs) | hailo-apps, group `whisper_h8` (`InferModel` API) | 74 M / 39 M / 39 M | Not documented | **TODO:** test with `speech_recognition` |
+| Whisper base, tiny, tiny.en (encoder and decoder as separate HEFs) | hailo-apps, group `whisper_h8` (`InferModel` API) | 74 M / 39 M / 39 M | Not documented; the HEFs for `hailo10h` load with `hailortcli parse-hef` on HailoRT 5.1.1 | Not run. `parse-hef` (30.11.2026): base encoder 9 and decoder 12 contexts, tiny encoder 10 and decoder 15 contexts, all four "Compatible for: HAILO15H, HAILO10H"; tiny.en not checked ([resources_config.yaml](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/config/resources_config.yaml)) |
 
 Details of the Whisper-Base HEF that hailo-apps downloads for HailoRT 5.1.1 (`hailortcli parse-hef`, `ls -lh`, 15.11.2026):
 
@@ -74,7 +74,7 @@ The Gen-AI Model Zoo lists the model size as 155 MB. Our HEF file is 131 MiB; th
 
 Model: Whisper-Base. Official instructions, in this order:
 
-1. [hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md): installs hailo-apps (done for object detection, see [object-detection, 1.3](../object-detection/README.md#hailo-apps-hailo-apps)).
+1. [hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md): installs hailo-apps (done for object detection, see [object-detection, 1.3](../object-detection/README.md#hailo-apps)).
 2. [Gen-AI applications, installation](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/python/gen_ai_apps/README.md#installation): Gen-AI dependencies and model download.
 3. [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat): run the example.
 
@@ -141,11 +141,11 @@ real    0m2.248s
 
 The transcription matches the spoken sentence. `real` includes device initialisation, model loading and transcription.
 
-**Step 4: own recording with the Jabra SPEAK 510.** Check the card number of the Jabra with `arecord -l` (card 2 on our Pi; a USB device can get another number after a reboot). Record 16 kHz mono, because the example passes the samples on without conversion (D3), and stay below 10 s, the window size of the model:
+**Step 4: own recording with the Jabra SPEAK 510.** Address the Jabra by its card name `plughw:CARD=USB,DEV=0`, not by its number: ALSA can give a USB device another number after a reboot. `arecord -l` shows the name after `card N:` (`USB` on our Pi). Record 16 kHz mono, because the example passes the samples on without conversion (D3), and stay below 10 s, the window size of the model:
 
 ```bash
 mkdir -p ~/Documents/Capabilities/Speech_to_Text && cd ~/Documents/Capabilities/Speech_to_Text
-arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav
+arecord -D plughw:CARD=USB,DEV=0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav
 file test_en.wav        # test_en.wav: RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 16000 Hz
 pw-play test_en.wav     # listen to it; aplay plays too fast
 cd ~/Documents/Capabilities/hailo-apps && source setup_env.sh
@@ -162,13 +162,11 @@ Result on our setup (one English sentence, 19.11.2026):
 
 2 of 12 words are wrong (word error rate 17 %), both are proper names. The sentence ends with "in" because the recording stopped after 8 s.
 
-If `arecord` reports `Cannot get card index for 2`, the Jabra is not available under this number ([T-STT-01](#t-stt-01-arecord-cannot-get-card-index-for-2)).
-
 **Step 5: German with our script.** The official example sets `language="en"` in the code and has no option for it. Our script [`code/stt_file.py`](code/README.md) uses the same API calls and adds `--language`, timing and the word error rate against a reference sentence. Setup and web UI: [code/README.md](code/README.md).
 
 ```bash
 cd ~/Documents/Capabilities/Speech_to_Text
-arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 9 test_de.wav
+arecord -D plughw:CARD=USB,DEV=0 -f S16_LE -r 16000 -c 1 -d 9 test_de.wav
 python3 stt_file.py test_de.wav --language de --reference "Hallo, ich heisse Fabio und wohne in Rothenburg."
 ```
 
@@ -193,10 +191,7 @@ The script counts 3 of 8 words as wrong (37.5 %). Only one of them is a clear re
 - "ich" is inserted. The reference sentence was written before the recording; we did not check whether it was spoken.
 - "Rotenburg" instead of "Rothenburg": a place name, as in the English test.
 
-**Next steps (TODO):**
-
-- Test the web UI of `code/stt_file.py`.
-- `speech_recognition` with Whisper tiny and base (separate encoder and decoder HEFs).
+Not tested: the web UI of `code/stt_file.py` with recording from the Jabra, and the app `speech_recognition` (its HEFs load, see 1.2).
 
 #### Deviations from the official documentation
 
@@ -222,7 +217,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 |---|---|
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-02](#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognises German |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognises German |
 | [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached; we stop, because the goal was the complete model on the Hailo ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)). Running blocks 13 to 15 on the CPU is documented as a possible way around |
 
 ---
@@ -231,12 +226,18 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 
 ### 3.1 Method and test setup
 
-**TODO.** Planned:
+Script: [`code/benchmark_stt.py`](code/benchmark_stt.py). It uses the same HailoRT calls as `stt_file.py` (`VDevice`, `Speech2Text`, `generate_all_segments`) with Whisper-Base from the Gen-AI Model Zoo 5.1.0, loads the model once and transcribes every file three times. Test files, all 16 kHz mono:
 
-- Real-time factor (processing time ÷ audio length) and time until the text is available, per model.
-- Word error rate on a small reference set of German and English sentences with known text, recorded with the Jabra SPEAK 510.
-- System values per test phase from the Netdata API (`http://wiproraspai:19999`, CPU, clock, temperature, RAM, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)).
-- Results are qualitative and are not compared with other capabilities.
+| Group | Files | Source |
+|---|---|---|
+| Own recordings | `test_de.wav` (9.0 s), `test_en.wav` (8.0 s) | Recorded with the Jabra SPEAK 510 in a room (step 4 and 5 in 1.3) |
+| Short reference clips | 5 English clips (10 to 17 s), 5 German clips (11 to 19 s) | English: [LibriSpeech](https://huggingface.co/datasets/openslr/librispeech_asr) test-clean, speaker 6930; German: [Multilingual LibriSpeech](https://huggingface.co/datasets/facebook/multilingual_librispeech) German test, speaker 4705; both read audiobooks, CC BY 4.0. The script downloads the clips through the Hugging Face dataset viewer API and converts them with `ffmpeg` |
+| Long reference files | Consecutive clips of the same speaker joined with 0.3 s pauses: English 47.3 s and 72.1 s, German 32.9 s and 60.6 s | Same as above |
+
+Per run the script records the transcription time, the real-time factor (transcription time ÷ audio length), the number of segments returned by the API, the word error rate (WER), temperature and `get_throttled` (`vcgencmd`), and CPU load and RAM from the Netdata API (`http://localhost:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)).
+
+- WER = (substitutions + deletions + insertions) ÷ words in the reference. Before counting, the script converts both texts to lower case, removes punctuation and counts "ß" as "ss". Number words are not normalised, so "today" against the reference "to day" counts as errors.
+- One speaker per language and read speech from audiobooks; the own recordings are one sentence each. Results are qualitative and are not compared with other capabilities.
 
 ### 3.2 Results
 
@@ -246,8 +247,27 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 | Word error rate, English | 17 % (2 of 12 words, both proper names) | – | `simple_whisper_chat`, one sentence recorded with the Jabra SPEAK 510, 19.11.2026 |
 | Model load time | 1.24 s | – | `code/stt_file.py`, `VDevice` and `Speech2Text`, 19.11.2026 |
 | Real-time factor (transcription only) | 0.069 (9.0 s audio in 0.62 s) | – | `code/stt_file.py`, German, one recording, 19.11.2026 |
-| Word error rate, German | 37.5 % as counted by the script (3 of 8 words); one clear recognition error (place name), see step 5 | – | `code/stt_file.py`, one sentence recorded with the Jabra SPEAK 510, 19.11.2026 |
-| CPU load / memory / temperature | **TODO** | – | Netdata |
+| Word error rate, German | 25 % (2 of 8 words: an inserted "ich" and the place name); 37.5 % before "ß" was counted as "ss" | – | `code/stt_file.py` 19.11.2026 and `code/benchmark_stt.py` 01.12.2026, one sentence recorded with the Jabra SPEAK 510 |
+| Model load time | 2.73 s | – | `code/benchmark_stt.py`, 01.12.2026 |
+| CPU load / memory / temperature | CPU about 1 to 6 %, RAM of the Pi about 1550 to 1760 MiB, 45.5 to 48.8 °C, `get_throttled` always 0x0 | – | `code/benchmark_stt.py`, 48 runs, 01.12.2026 |
+
+**All test files** (`benchmark_stt.py`, 01.12.2026, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo 5.1.0). The three runs per file gave the same text and the same time within 0.01 s, so the table shows one value per file.
+
+| Group | Language | Audio | Real-time factor | Segments | WER |
+|---|---|---|---|---|---|
+| Own recording | German | 9.0 s | 0.069 | 1 | 25 % (2 of 8) |
+| Own recording | English | 8.0 s | 0.083 | 1 | 17 % (2 of 12) |
+| Short clips (5) | English | 10.0 to 16.8 s | 0.10 to 0.14 | 2 to 3 | 7 % in total (13 of 179 words; 2 to 14 % per clip) |
+| Short clips (5) | German | 10.7 to 18.6 s | 0.07 to 0.12 | 2 to 3 | 62 % in total (93 of 149 words; 23 to 122 % per clip) |
+| Long file | English | 47.3 s / 72.1 s | 0.12 / 0.11 | 8 / 11 | 11 % / 18 % |
+| Long file | German | 32.9 s / 60.6 s | 0.13 / 0.08 | 7 / 8 | 46 % / 61 % |
+
+What the transcripts show (CSV column `text`):
+
+- Recordings longer than one 10 s window work: the API splits them into segments and returns the text of all of them.
+- Parts of sentences are missing at some segment borders, also in English. Example (clip 6930-75918-0001): "... the young princess *the French in return invited* the English ..." comes back without the words in italics. **Assumption:** the decoder HEF returns at most 64 tokens per 10 s window (`out-seq-64`, see 1.2), so fast or token-rich speech in one window is cut off. German needs more tokens per word than English, which would fit the higher German WER.
+- In 3 of 8 German files the output contains Whisper control tokens and filler characters instead of words, for example `Technik<|de|><|de|><|de|>...` (clip 4705_13109_000001, WER above 100 %). The English files do not show this.
+- Proper names and old words are misrecognised (Münchhausen → "Minchhausen", Raoul → "row").
 
 ---
 
@@ -257,34 +277,10 @@ Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-trouble
 
 | ID | Issue | Chapter |
 |---|---|---|
-| T-STT-01 | `arecord`: `Cannot get card index for 2` | 1.3 |
-| T-STT-02 | Parser: `Invalid kernel shape for base dw layer` on 1D convolutions | 2.3 |
-| T-STT-03 | Compiler finds no partition into contexts and crashes | 2.3 |
+| T-STT-01 | Parser: `Invalid kernel shape for base dw layer` on 1D convolutions | 2.3 |
+| T-STT-02 | Compiler finds no partition into contexts and crashes | 2.3 |
 
-### T-STT-01 `arecord`: `Cannot get card index for 2`
-
-**Symptom:** the recording command from step 4 fails:
-
-```
-$ arecord -D plughw:2,0 -f S16_LE -r 16000 -c 1 -d 9 test_de.wav
-ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for 2
-arecord: main:850: audio open error: No such file or directory
-```
-
-**Cause:** at that moment no sound card with number 2 existed. ALSA numbers USB audio devices when they are detected, so the Jabra can get another number, or none if it is not connected. About 30 minutes later the same command worked again; we did not record what had changed.
-
-**Fix:**
-
-1. `arecord -l` and look for `Jabra SPEAK 510 USB`.
-2. If it is listed under another number, use the card name instead of the number: `arecord -D plughw:CARD=USB,DEV=0 ...` (`USB` is the short name after `card N:`). `code/stt_file.py` uses this name by default.
-3. If it is not listed, check `lsusb | grep -i jabra`, then unplug and reconnect the Jabra and run `arecord -l` again.
-
-**Verification:** `arecord` prints `Recording WAVE 'test_de.wav' : Signed 16 bit Little Endian, Rate 16000 Hz, Mono`.
-
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, Jabra SPEAK 510, 19.11.2026.
-
-
-### T-STT-02 Parser: `Invalid kernel shape for base dw layer` on 1D convolutions
+### T-STT-01 Parser: `Invalid kernel shape for base dw layer` on 1D convolutions
 
 **Symptom:** parsing QuartzNet with a fixed input `[1, 64, 1000]` stops at the first convolution ([2.3, step 3](build_hef_fromExternalModel/README.md#step-3-fix-the-input-length-and-parse-failed)):
 
@@ -302,7 +298,7 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 **Tested with:** DFC 5.1.0, QuartzNet 15x5 German (OpenVoiceOS ONNX export), 22.11.2026.
 
-### T-STT-03 Compiler finds no partition into contexts and crashes
+### T-STT-02 Compiler finds no partition into contexts and crashes
 
 **Symptom:** `hailo compiler` crashes with an internal assertion. For large pieces it first fails the single-context attempt and searches for a partition into contexts for hours: the whole QuartzNet ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-compile-the-whole-model-failed)) and the parts with blocks 13 to 15 ([steps 10 and 11](build_hef_fromExternalModel/README.md#step-10-compile-the-parts-always-on-machine)). Single blocks 13 and 14 crash at once, during the single-context attempt ([step 12](build_hef_fromExternalModel/README.md#step-12-blocks-13-14-and-15-one-by-one-failed)).
 
@@ -352,21 +348,33 @@ compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated
 
 **Effort**
 
-- Whisper-Base with `simple_whisper_chat`: low. hailo-apps was already installed for object detection; only the model download (step 2) was missing.
-- **TODO:** own recordings, German, `speech_recognition`, external model, effort in hours.
+We rate the effort of each part on three levels. The rating is our own expert estimate as the people who did the work. Expert estimation is the most common way to estimate software effort, and formal models are not clearly more accurate ([Jørgensen, 2004](https://doi.org/10.1016/S0164-1212(02)00156-5)). A part gets the highest level for which at least one criterion applies.
+
+| Criterion | Low | Medium | High |
+|---|---|---|---|
+| Instructions | Official steps work as documented | Official steps must be changed or extended | No instructions available, own way worked out |
+| Infrastructure | Raspberry Pi with software from official instructions | Additional software not covered by official instructions | Second computer for compiling (for example an x86 host with the Dataflow Compiler) |
+| Own code | None | Own scripts | Own post-processing of the model |
+
+- Whisper-Base with `simple_whisper_chat` (**Low**): hailo-apps was already installed for object detection; only the model download (step 2) was missing.
+- German and other languages (**Medium**): the official example is fixed to English, so we wrote [`code/stt_file.py`](code/README.md).
+- Measurements (**Medium**): own script [`code/benchmark_stt.py`](code/benchmark_stt.py).
+- External model QuartzNet (**High**): no instructions, compiling on an x86 host with GPU, model cut into parts (chapter 2).
+- `speech_recognition` with separate encoder and decoder HEFs: not run. The HEFs load with `hailortcli parse-hef` (1.2).
 
 **Limits (known so far)**
 
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
-- The model processes audio in 10 s windows (MODELS.rst).
-- Whisper writes German in standard spelling (ß), not in Swiss spelling (ss).
-- External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-03](#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+- The model processes audio in 10 s windows (MODELS.rst). Longer recordings work (tested up to 72 s), but words can be missing at window borders (3.2).
+- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones, and control tokens such as `<|de|>` can appear in the German output (3.2).
+- Whisper writes German in standard spelling (ß), not in Swiss spelling (ss). The WER in 3.2 counts "ß" as "ss".
+- External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 - Proper names are misrecognised: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
 - Reported by other users, not yet checked by us: a user with the same hardware got transcriptions that matched at most about 40 % of what was said, using `voice_assistant` with Whisper-Base ([thread](https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003)). Whisper-Small on HailoRT 5.2.0 often answers in English although `language="de"` is set; Whisper-Base does not show this ([thread](https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32)).
 
 **Conclusion**
 
-**TODO** after the measurements.
+Whisper-Base on the Hailo-10H is fast enough for live use: a recording of about 10 s is transcribed in 0.6 to 1.5 s (real-time factor 0.07 to 0.14), the Pi CPU stays almost idle, and no throttling occurred. For English the text is usable for notes (7 % WER on read speech); for German it is not reliable (25 % on one own sentence, 62 % on read audiobook clips) and needs checking by hand. With HailoRT 5.1.1, Whisper-Base is the only official option; larger Whisper models need HailoRT 5.2.0 or newer, and our own German model (QuartzNet) could not be compiled completely. These ratings rest on one speaker per language and few minutes of audio (3.1).
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """QuartzNet 15x5 German on the Hailo-10H: runs the compiled parts one after another.
 
-The model does not compile in one piece (T-STT-03), so it is split into parts
+The model does not compile in one piece (T-STT-02), so it is split into parts
 (part1.hef ... partN.hef). All parts are configured on one VDevice with the
 round-robin scheduler, the same way the hailo-apps example speech_recognition
 runs its separate Whisper encoder and decoder HEFs. The output of each part

@@ -299,7 +299,7 @@ One row per tested model. Figures stay in the capability README.
 | Model | Capability | Source | Status | Details |
 |---|---|---|---|---|
 | deepseek_r1_distill_qwen:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Runs out of the box | [conversational-ai](conversational-ai/README.md) |
-| llama3.2:3b, qwen2.5-coder:1.5b, qwen2.5-instruct:1.5b, qwen2:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | In catalogue, **TODO** test | [conversational-ai](conversational-ai/README.md) |
+| llama3.2:3b, qwen2.5-coder:1.5b, qwen2.5-instruct:1.5b, qwen2:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Run via the REST API (30.11.2026) | [conversational-ai](conversational-ai/README.md) |
 | yolov8m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov11m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov5m_wo_spp, yolov11n, yolov11m, yolov11x | Object detection | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs; yolov11x reaches about 15 fps in our browser stream and about 29 fps in hailo-apps | [object-detection](object-detection/README.md) |
@@ -314,8 +314,8 @@ One row per tested model. Figures stay in the capability README.
 
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
 - Ready-to-use LLMs are limited to about 1–3 B parameters.
-- One process at a time: the camera can only be opened by one process (`Device or resource busy`). Loading a model while another inference is running on the same Hailo device caused a hang in our tests.
-- **TODO:** accelerator sharing between LLM and vision at the same time, thermal behaviour under long load.
+- One process at a time: the camera can only be opened by one process (`Device or resource busy`). While hailo-ollama has a model loaded, object detection cannot open the Hailo-10H (`HAILO_OUT_OF_PHYSICAL_DEVICES`, see [conversational-ai, chapter 5](conversational-ai/README.md#5-implementation-effort-and-conclusion)).
+- **TODO:** thermal behaviour under long load.
 
 ## 5. Troubleshooting
 

@@ -1,4 +1,4 @@
-# Conversational AI: integration of unsupported models (chapter 2)
+# Building a `.hef` from an External Model: DistilGPT2 on Hailo-10H
 
 This folder holds chapter 2 of the [Conversational AI README](../README.md). It documents whether a language model that is **not** part of the Hailo Gen-AI Model Zoo can run on the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0). Problems are explained in detail in [chapter 4 of the capability README](../README.md#4-troubleshooting-for-chapters-1-and-2).
 
@@ -17,6 +17,16 @@ This folder holds chapter 2 of the [Conversational AI README](../README.md). It 
 Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
 
 ---
+
+## Table of Contents
+
+- [2.1 Research](#21-research)
+- [2.2 Our chosen model](#22-our-chosen-model)
+- [2.3 Compile to `.hef`](#23-compile-to-hef)
+  - Steps 1 to 6, [result](#result)
+- [2.4 Integration of the compiled `.hef`](#24-integration-of-the-compiled-hef)
+  - [Why we stop here](#why-we-stop-here)
+- [Sources](#sources)
 
 ## 2.1 Research
 
@@ -59,9 +69,9 @@ Status of the pipeline itself: coherent text is only validated for very small mo
 
 **Goal:** check whether the NanoDet flow (`hailo parser` → `optimize` → `compiler`) works for a small LLM.
 
-Where the commands run: 🖥️ **Garuda** = PC terminal, 🐳 **Container** = inside `hailo-dfc:5.1.0`. The Raspberry Pi is not needed.
+Where the commands run: **host** = terminal on the Garuda PC, **container** = inside `hailo-dfc:5.1.0`. The Raspberry Pi is not needed.
 
-### Step 1: Download · 🖥️ Garuda
+### Step 1: Download (host)
 
 ```bash
 cd ~/hailo/work
@@ -70,13 +80,13 @@ wget -O distilgpt2_64.tflite "https://huggingface.co/distilbert/distilgpt2/resol
 
 Download on the host: `wget` is not in the container image, and `~/hailo/work` is mounted as `/work`. Use `/resolve/main/` in the URL; `/blob/` or `/tree/` return an HTML page.
 
-### Step 2: Start the container · 🖥️ Garuda
+### Step 2: Start the container (host)
 
 ```bash
 docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0
 ```
 
-### Step 3: Inputs and outputs · 🐳 Container
+### Step 3: Inputs and outputs (container)
 
 ```bash
 python -c "
@@ -98,7 +108,7 @@ OUTPUT Identity_1 [ 1  2 12 64 64] <class 'numpy.float32'>
 - `Identity`: logits, one score per vocabulary entry (50,257) and position.
 - `Identity_1` … `_6`: the **KV-cache** of the 6 layers `[1, key+value, 12 heads, 64 positions, 64 dims]`. It is output, but there is **no input** for it, so every new token recomputes all 64 positions.
 
-### Step 4: Operators · 🐳 Container
+### Step 4: Operators (container)
 
 ```bash
 python -c "
@@ -112,7 +122,7 @@ Result: `SLICE` 288, `RESHAPE` 223, `TRANSPOSE` 174, **`FULLY_CONNECTED` 169**, 
 
 The many `SLICE`/`RESHAPE`/`TRANSPOSE` split the attention into the 12 heads; `MEAN`/`SQUARED_DIFFERENCE`/`RSQRT` form LayerNorm; `POW`/`TANH` form GELU; `GATHER` is the embedding lookup.
 
-### Step 5: Parser · 🐳 Container
+### Step 5: Parser (container)
 
 ```bash
 hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.har 2>&1 | tee parser_log.txt
@@ -120,7 +130,7 @@ hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.ha
 
 **The parser crashes** with `ValueError: axes don't match array` in `_create_dense_layer`. Short cause: attention multiplies two computed tensors, but the parser expects constant weights for every `FULLY_CONNECTED`. Fix: none with the standard flow. Details: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array).
 
-### Step 6: Cause · 🐳 Container
+### Step 6: Cause (container)
 
 ```bash
 python check_fc.py distilgpt2_64.tflite 2>/dev/null | tee check_fc_log.txt
@@ -150,7 +160,7 @@ Not reached: no `.hef` was produced in 2.3, and path B was not run.
 
 ---
 
-## Sources for this chapter
+## Sources
 
 - [distilbert/distilgpt2 (Hugging Face)](https://huggingface.co/distilbert/distilgpt2)
 - [l-nmch/hailo-10h-llm-compiler (GitHub)](https://github.com/l-nmch/hailo-10h-llm-compiler): README, `docs/status.md`, `docker/README.md`, release v0.3.0

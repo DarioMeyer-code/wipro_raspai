@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the 10 s 2D QuartzNet into parts and writes calibration data for each part.
 
-Why: the Dataflow Compiler cannot partition the whole model (T-STT-03), but a part
+Why: the Dataflow Compiler cannot partition the whole model (T-STT-02), but a part
 of three blocks compiles. Each part becomes its own .hef; on the Pi they run one
 after another.
 

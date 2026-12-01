@@ -2,7 +2,7 @@
 """Small test models to find out which layer makes the DFC 5.1.0 compiler crash.
 
 Blocks 13 to 15 of QuartzNet (512 channels, depthwise kernel 75) crash the compiler
-even alone (T-STT-03), while blocks with kernel 63 and the output stage with
+even alone (T-STT-02), while blocks with kernel 63 and the output stage with
 kernel 87 (dilation 2) compile. These models contain single layers or one
 sub-block with the same shapes as in QuartzNet (input 512 x 1 x 500), random weights.
 

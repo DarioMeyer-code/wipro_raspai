@@ -1,10 +1,10 @@
-# Speech-to-text: integration of unsupported models (chapter 2)
+# Building a `.hef` from an External Model: QuartzNet 15x5 German on Hailo-10H
 
 This folder holds chapter 2 of the [speech-to-text README](../README.md). It documents whether a speech recognition model that Hailo has **not** prepared, neither the architecture nor the weights, can be compiled for the Hailo-10H with our setup (HailoRT 5.1.1, DFC 5.1.0). Problems are explained in detail in [chapter 4 of the capability README](../README.md#4-troubleshooting-for-chapters-1-and-2).
 
 **Status (26.11.2026): not reached.** The German QuartzNet 15x5 cannot be compiled completely for the Hailo-10H with DFC 5.1.0.
 
-- The whole model is too large; the compiler crashes ([why](#why-the-compiler-fails), [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+- The whole model is too large; the compiler crashes ([why](#why-the-compiler-fails), [T-STT-02](../README.md#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 - Cut into parts, blocks 1 to 12 and the output stage compile: 138 of 171 convolutions.
 - Blocks 13 to 15 (512 channels, depthwise kernel 75) crash the compiler even one by one. A single layer with kernel 75 compiles on its own (step 13), so the cause lies in the combination within a block.
 - On the CPU, the model and our preprocessing recognise German, and the parts in a row give exactly the same result as the whole model.
@@ -22,7 +22,20 @@ This folder holds chapter 2 of the [speech-to-text README](../README.md). It doc
 
 Model files, calibration data and logs are not committed. They stay in `~/hailo/work/quartznet_de/` on the PC.
 
-### The way in short
+---
+
+## Table of Contents
+
+- [The way in short](#the-way-in-short)
+- [2.1 Research](#21-research)
+- [2.2 Our chosen model](#22-our-chosen-model)
+- [2.3 Compile to `.hef`](#23-compile-to-hef)
+  - Steps 1 to 13, [why the compiler fails](#why-the-compiler-fails), [why we stop here](#why-we-stop-here)
+- [2.4 Integration of the compiled `.hef`](#24-integration-of-the-compiled-hef)
+- [Possible improvements](#possible-improvements)
+- [Sources](#sources)
+
+## The way in short
 
 | Step | What | Result |
 |---|---|---|
@@ -101,7 +114,7 @@ The model is a chain of 15 residual blocks between an input and an output stage.
 
 ### Step 3: Fix the input length and parse (failed)
 
-The parser needs fixed shapes. We set batch 1 and 1000 frames (10 s, the same window as Whisper on the Hailo-10H) and saved the model as `quartznet_de_10s.onnx`. Parsing it stops at the first convolution, because the parser reads the time axis of the 3D input as channels: [T-STT-02](../README.md#t-stt-02-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions).
+The parser needs fixed shapes. We set batch 1 and 1000 frames (10 s, the same window as Whisper on the Hailo-10H) and saved the model as `quartznet_de_10s.onnx`. Parsing it stops at the first convolution, because the parser reads the time axis of the 3D input as channels: [T-STT-01](../README.md#t-stt-01-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions).
 
 ### Step 4: Convert 1D to 2D and parse (successful)
 
@@ -130,7 +143,7 @@ hailo compiler quartznet_de_random_opt.har
 | 1 (22.11.2026) | PC with GPU | Still searching a partition into contexts after about 5 h, stopped by us |
 | 2 (23./24.11.2026) | Always-on machine | Compiler crash after 12 h 38 min, no `.hef` |
 
-What happened and why: [Why the compiler fails](#why-the-compiler-fails). The log lines: [T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes).
+What happened and why: [Why the compiler fails](#why-the-compiler-fails). The log lines: [T-STT-02](../README.md#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes).
 
 ### Step 6: Compile only the first three blocks (successful)
 
@@ -167,7 +180,7 @@ The part processes about 56 windows of 10 s per second, about 18 ms per window. 
 - Whole model: `Resources presolve failed: lcus=(357/80)`. The model needs 357 units of one resource (LCUs) where 80 are available, about 4.5 times as many.
 - Blocks 13 to 15 with the output stage (step 10): `SCs: 238/180`, `LCUs: 91/60`, `L3 ios: 1357/480`. Several resources are exceeded, the memory for intermediate results (`L3 ios`) almost three times.
 
-**What then went wrong.** For these pieces the search for a split did not end with a result: after 5 h (stopped by us), after 12 h and after about 5 h the compiler crashed with a failed internal check (an assertion). This is a crash of the compiler itself, not a setting on our side and not a lack of memory ([T-STT-03](../README.md#t-stt-03-compiler-finds-no-partition-into-contexts-and-crashes)).
+**What then went wrong.** For these pieces the search for a split did not end with a result: after 5 h (stopped by us), after 12 h and after about 5 h the compiler crashed with a failed internal check (an assertion). This is a crash of the compiler itself, not a setting on our side and not a lack of memory ([T-STT-02](../README.md#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 
 **What worked, and what not.** Pieces of three residual blocks with kernels 33 to 63 compiled in 1.5 to 5 hours each, and so did the output stage with kernel 87. So we cut the model ourselves into parts small enough for the compiler. This worked for 138 of 171 convolutions. The blocks with kernel 75 crash even one by one, already in the single-context attempt (step 12), so for them the size of the piece is not the cause. **Assumption:** a specific combination in these blocks (512 channels, depthwise kernel 75, five layers in a row) triggers the error. Step 13 rules out the kernel width alone: a single layer with kernel 75 compiles.
 
@@ -295,10 +308,24 @@ Our goal for this capability was to run an unsupported model **completely** on t
 
 **Possible way around, not pursued:** run blocks 13 to 15 on the CPU of the Pi with ONNX Runtime and everything else on the Hailo. `split_parts.py` already writes these blocks as separate ONNX files. **Assumption, not measured:** the three blocks need about 2.3 billion multiply-accumulate operations per 10 s window, which the CPU of the Pi 5 should handle in well under a second. We do not follow this, because then the model would no longer run completely on the Hailo.
 
-### Next steps (TODO)
-
-- Report the compiler crash in the Hailo Community. The smallest model that reproduces it is a single block with kernel 75 (part 5 of step 12).
-
 ## 2.4 Integration of the compiled `.hef`
 
 Not reached: the model does not compile completely ([why we stop here](#why-we-stop-here)). Only the test part from step 6 has run on the Pi, with random input (about 18 ms per 10 s window).
+
+## Possible improvements
+
+- Report the compiler crash in the Hailo Community. The smallest model that reproduces it is a single block with kernel 75 (part 5 of step 12).
+- Run blocks 13 to 15 on the CPU of the Pi, see [why we stop here](#why-we-stop-here).
+
+## Sources
+
+| Topic | Source |
+|---|---|
+| Hailo DFC User Guide 5.1.0 | https://hailo.ai/developer-zone/documentation/ (login required, select version 5.1.0) |
+| Hailo Model Zoo: custom models with the DFC | https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/GETTING_STARTED.rst |
+| Hailo Model Zoo: retraining (no speech models) | https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/RETRAIN_ON_CUSTOM_DATASET.rst |
+| Whisper recipe for the Hailo | https://github.com/hailocs/hailo-whisper, https://github.com/hailocs/hailo-whisper/blob/main/docs/Conversion.md |
+| QuartzNet 15x5 German, ONNX export (CC-BY-4.0) | https://huggingface.co/OpenVoiceOS/stt_de_quartznet15x5_onnx |
+| QuartzNet 15x5 German, NVIDIA model card (WER 11.78 %) | https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/stt_de_quartznet15x5 |
+| Whisper-Tiny German (candidate) | https://huggingface.co/primeline/whisper-tiny-german-1224 |
+| German speech for calibration (LibriVox) | https://archive.org/details/sammlung_kurzer_deutscher_prosa_060_2311_librivox |

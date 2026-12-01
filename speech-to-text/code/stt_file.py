@@ -10,6 +10,9 @@ transcribes one WAV file in English. Additions:
   - web UI: record with the USB microphone on the Pi, or upload a WAV file
   - every result is appended to logs/transcripts.csv
 
+Original: hailo-apps 26.10.0 (commit c61f843), hailo_apps/python/gen_ai_apps/simple_whisper_chat/simple_whisper_chat.py
+Licence: MIT, https://github.com/hailo-ai/hailo-apps/blob/main/LICENSE
+
 Command line:  python3 stt_file.py test_en.wav --language en [--reference "..."]
 Web UI:        ./venv/bin/python stt_file.py --serve --port 8020
 """
@@ -75,7 +78,7 @@ def read_wav(data: bytes):
 
 
 def normalise_words(text: str):
-    text = text.lower().replace("’", "'")
+    text = text.lower().replace("ß", "ss").replace("’", "'")  # Swiss spelling: ß counts as ss
     return re.sub(r"[^\w'\s]", " ", text).split()
 
 

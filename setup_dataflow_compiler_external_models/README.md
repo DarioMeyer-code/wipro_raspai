@@ -230,7 +230,7 @@ Structure:
 
 ### Step 5: Create the Dockerfile
 
-Create the file `~/hailo/Dockerfile` with the content from [Chapter 6](#6-final-dockerfile).
+Copy the [`Dockerfile`](Dockerfile) from this folder of the repository to `~/hailo/Dockerfile`. Chapter 6 shows its content and explains each part.
 
 ### Step 6: Build the Image
 
@@ -301,6 +301,8 @@ Normal output from `hailo -h`, **not errors**:
 ---
 
 ## 6. Final Dockerfile
+
+The same content is in the file [`Dockerfile`](Dockerfile) in this folder. Copy that file into `~/hailo/` (step 5) instead of typing it.
 
 ```dockerfile
 # Ubuntu 24.04 (Python 3.12) with CUDA 12.5.1 incl. nvcc,
@@ -592,4 +594,10 @@ The environment is ready. For a custom model, the workflow looks like this (deta
 4. **Compile:** `hailo compiler <model>_optimized.har …` → `.hef`
 5. Copy the `.hef` to the Raspberry Pi and run it with HailoRT 5.1.1.
 
-We will document the exact options (e.g. `--hw-arch` for Hailo-10H, start and end nodes when parsing) here once we have successfully compiled the first model.
+The exact options for the Hailo-10H (for example `--hw-arch hailo10h`, start and end nodes when parsing) are documented per model:
+
+- Object detection: [NanoDet](../object-detection/build_hef_fromExternalModel/README.md) (compiled and running on the Pi)
+- Speech-to-text: [QuartzNet 15x5 German](../speech-to-text/build_hef_fromExternalModel/README.md) (compiles only in parts)
+- Conversational AI: [DistilGPT2](../conversational-ai/build_hef_fromExternalModel/README.md) (parser fails)
+
+**Tested with:** host Garuda Linux (kernel `6.19.11-zen1-1-zen`, NVIDIA driver 580.142, GeForce GTX 1070), Docker image `hailo-dfc:5.1.0` built from the [`Dockerfile`](Dockerfile) in this folder (Ubuntu 24.04, Python 3.12, CUDA 12.5.1, cuDNN 9.10.2, DFC 5.1.0), last used 26.11.2026 for QuartzNet.

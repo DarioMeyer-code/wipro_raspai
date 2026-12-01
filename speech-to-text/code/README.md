@@ -6,6 +6,7 @@ The code was written with AI assistance (Claude). **Status (19.11.2026):** the c
 
 | File | Purpose |
 |---|---|
+| `benchmark_stt.py` | Measurements for chapter 3: own recordings and LibriSpeech / MLS reference clips, three runs each, with real-time factor, WER, temperature and Netdata values; results in `stt_results_<date>.csv` |
 | `stt_file.py` (~320 lines) | Whisper-Base on the Hailo-10H with language selection: command line for one WAV file, or a small web UI that records with the Jabra SPEAK 510 or takes an uploaded WAV file |
 
 ## Why own code
@@ -15,9 +16,9 @@ The official example `simple_whisper_chat` (hailo-apps, MIT) sets `language="en"
 - `--language` (`de`, `en`, `fr`, `it`, `es`, `pt`, `nl`; default `de`)
 - conversion of any 16-bit PCM WAV to 16 kHz mono (stereo is averaged, other sample rates are resampled by linear interpolation without anti-aliasing filter; for best results record at 16 kHz). The official example passes the samples on unchanged (deviation D3 in the [capability README](../README.md#deviations-from-the-official-documentation))
 - load time, transcription time and real-time factor (transcription time ÷ audio length)
-- word error rate against an optional reference sentence: (substitutions + deletions + insertions) ÷ words in the reference, case and punctuation ignored. Spelling variants count as errors, for example "heiße" against "heisse"
+- word error rate against an optional reference sentence: (substitutions + deletions + insertions) ÷ words in the reference, case and punctuation ignored. "ß" counts as "ss" (Swiss spelling).
 - every result is appended to `logs/transcripts.csv`
-- a timeout of 60 s per transcription instead of 15 s, for recordings longer than one 10 s window (not tested)
+- a timeout of 60 s per transcription instead of 15 s, for recordings longer than one 10 s window (recordings up to 72 s tested with `benchmark_stt.py`, 01.12.2026)
 
 ## Setup (once, on the Pi)
 
