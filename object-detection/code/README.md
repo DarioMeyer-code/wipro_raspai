@@ -4,6 +4,18 @@ Scripts for the own extension of the object-detection capability ([README, chapt
 
 The code was written with AI assistance (Claude) and checked by the team: the COCO class list is identical to the official `coco.txt`, the ImageNet labels were verified with the banana test, and all scripts were run on the target platform.
 
+---
+
+## Table of Contents
+
+- [Files](#files)
+- [Setup (once)](#setup-once)
+- [Browser stream](#browser-stream)
+- [Benchmark on a test video](#benchmark-on-a-test-video)
+- [NanoDet check](#nanodet-check)
+
+---
+
 ## Files
 
 | File | Purpose |

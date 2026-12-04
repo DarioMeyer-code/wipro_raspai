@@ -2,6 +2,17 @@
 
 The code was written with AI assistance (Claude). **Status (19.11.2026):** the command line mode runs on the Pi (German, see [capability README, step 5](../README.md#13-setup-example-with-one-model)). The web UI was tested without the Hailo-10H only (Hailo API and `arecord` replaced by stubs); **TODO:** test it on the Pi.
 
+---
+
+## Table of Contents
+
+- [Files](#files)
+- [Why own code](#why-own-code)
+- [Setup (once, on the Pi)](#setup-once-on-the-pi)
+- [Usage](#usage)
+
+---
+
 ## Files
 
 | File | Purpose |

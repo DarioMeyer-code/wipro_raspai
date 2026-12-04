@@ -30,10 +30,11 @@ Model files, calibration data and logs are not committed. They stay in `~/hailo/
 - [2.1 Research](#21-research)
 - [2.2 Our chosen model](#22-our-chosen-model)
 - [2.3 Compile to `.hef`](#23-compile-to-hef)
-  - Steps 1 to 13, [why the compiler fails](#why-the-compiler-fails), [why we stop here](#why-we-stop-here)
 - [2.4 Integration of the compiled `.hef`](#24-integration-of-the-compiled-hef)
 - [Possible improvements](#possible-improvements)
 - [Sources](#sources)
+
+---
 
 ## The way in short
 
@@ -114,7 +115,7 @@ The model is a chain of 15 residual blocks between an input and an output stage.
 
 ### Step 3: Fix the input length and parse (failed)
 
-The parser needs fixed shapes. We set batch 1 and 1000 frames (10 s, the same window as Whisper on the Hailo-10H) and saved the model as `quartznet_de_10s.onnx`. Parsing it stops at the first convolution, because the parser reads the time axis of the 3D input as channels: [T-STT-01](../README.md#t-stt-01-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions).
+The parser needs fixed shapes. We set batch 1 and 1000 frames (10 s, the same window as Whisper on the Hailo-10H) and saved the model as `quartznet_de_10s.onnx`. Parsing it stops at the first convolution, because the parser reads the time axis of the 3D input as channels: [T-STT-01](../README.md#t-stt-01-parser-rejects-the-1d-convolutions).
 
 ### Step 4: Convert 1D to 2D and parse (successful)
 

@@ -1,5 +1,22 @@
 # Conversational AI (local chat LLM)
 
+## Table of Contents
+
+- [0. Description and overview](#0-description-and-overview)
+- [1. Officially supported models (AI HAT+ 2)](#1-officially-supported-models-ai-hat-2)
+  - [1.1 Research](#11-research)
+  - [1.2 Supported models](#12-supported-models)
+  - [1.3 Setup example with one model](#13-setup-example-with-one-model)
+- [2. Integration of unsupported models](#2-integration-of-unsupported-models)
+- [3. Measurements](#3-measurements)
+  - [3.1 Method and test setup](#31-method-and-test-setup)
+  - [3.2 Results](#32-results)
+- [4. Troubleshooting for chapters 1 and 2](#4-troubleshooting-for-chapters-1-and-2)
+- [5. Implementation effort and conclusion](#5-implementation-effort-and-conclusion)
+- [6. References](#6-references)
+
+---
+
 ## 0. Description and overview
 
 Fully offline text chat with a language model running on the Hailo-10H. You send a text prompt and get a streamed text response, without an internet connection. You can use it through the Ollama-compatible REST API of `hailo-ollama` or through Open WebUI in the browser.
@@ -12,7 +29,7 @@ Prerequisite: the general setup from the [root README](../README.md#2-setup) is 
 |---|---|
 | [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | Chapter 2: external LLMs, DFC experiment with DistilGPT2 and why it is not pursued |
 | [`code/benchmark_llm.py`](code/benchmark_llm.py) | Measurement script: the same three prompts for every catalogue model, with time, tokens, temperature and Netdata values ([3.1](#31-method-and-test-setup)) |
-| [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to disabling Builtin Tools, see [T-CA-01](#t-ca-01-open-webui-server-connection-error-on-every-chat-message)) |
+| [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to disabling Builtin Tools, see [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error)) |
 
 **Status**
 
@@ -33,7 +50,7 @@ Prerequisite: the general setup from the [root README](../README.md#2-setup) is 
 | [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/documentation/computers/ai.html#LLMs) | Official tutorial: install the Hailo Gen-AI Model Zoo, run `hailo-ollama`, optionally add Open WebUI as a browser frontend |
 | [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai) | Pre-compiled LLM, VLM and Whisper models for the Hailo-10H; packaged as `hailo-gen-ai-model-zoo` including the `hailo-ollama` server |
 | [hailo-apps](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/python/gen_ai_apps/README.md) | Official Python examples for the Hailo-10H, for text chat `simple_llm_chat` and `agent_tools_example`, plus a guide for Open WebUI with hailo-ollama. Not used: the examples are single Python programs, while hailo-ollama is a server that Open WebUI and other Ollama clients can use |
-| [Hailo Community](https://community.hailo.ai) | Thread on the Open WebUI incompatibility, see [T-CA-01](#t-ca-01-open-webui-server-connection-error-on-every-chat-message) |
+| [Hailo Community](https://community.hailo.ai) | Thread on the Open WebUI incompatibility, see [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error) |
 
 We follow the Raspberry Pi tutorial, because it is the documented path for the AI HAT+ 2 and uses the same 5.1.1 stack we stay on ([root README 2.3](../README.md#23-hailo-software-installation)).
 
@@ -107,7 +124,7 @@ docker run -d -e OLLAMA_BASE_URL=http://127.0.0.1:8000 \
 
 Open `http://wiproraspai:8080` in the browser.
 
-**Before the first chat message:** in Open WebUI, open **Admin Panel → Settings → Models**, edit each hailo-ollama model, **disable *Builtin Tools*** and save. Otherwise every chat message fails with `Open WebUI: Server Connection Error`. Details and the alternative (reverse proxy on port 8001, then `OLLAMA_BASE_URL=http://127.0.0.1:8001`): [T-CA-01](#t-ca-01-open-webui-server-connection-error-on-every-chat-message).
+**Before the first chat message:** in Open WebUI, open **Admin Panel → Settings → Models**, edit each hailo-ollama model, **disable *Builtin Tools*** and save. Otherwise every chat message fails with `Open WebUI: Server Connection Error`. Details and the alternative (reverse proxy on port 8001, then `OLLAMA_BASE_URL=http://127.0.0.1:8001`): [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error).
 
 #### Deviations from the official documentation
 
@@ -115,10 +132,10 @@ Reference: [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/
 
 | # | Docs say | Finding on our setup | Details |
 |---|---|---|---|
-| D2 | Open WebUI works with `OLLAMA_BASE_URL=http://127.0.0.1:8000` | Every chat message fails until *Builtin Tools* is disabled per model, or a proxy strips unsupported fields | [T-CA-01](#t-ca-01-open-webui-server-connection-error-on-every-chat-message) |
+| D2 | Open WebUI works with `OLLAMA_BASE_URL=http://127.0.0.1:8000` | Every chat message fails until *Builtin Tools* is disabled per model, or a proxy strips unsupported fields | [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error) |
 | D3 | (community write-ups) llama3.2 1B | Model Zoo 5.1.1 ships llama3.2 **3B** | [1.2](#12-supported-models) |
 
-Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-keyerror-model-in-run_initial_title_generation).
+Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-title-generation-crashes).
 
 **Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), September 2026 (kernel not recorded). REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712.
 
@@ -132,7 +149,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 |---|---|
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | LLMs need attention, a KV-cache and two network groups; the DFC accepts only ONNX/TFLite in float32. Two candidate paths: the standard DFC flow, or the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | DistilGPT2 (`64.tflite`), because it ships with a fixed input length |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array) |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2) |
 | [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached. The community pipeline needs DFC/HailoRT 5.3.0, we stay on 5.1.1 ([root README 2.3](../README.md#23-hailo-software-installation)) |
 
 ---
@@ -180,11 +197,11 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 
 | ID | Issue | Chapter |
 |---|---|---|
-| T-CA-01 | Open WebUI: "Server Connection Error" on every chat message | 1.3 |
-| T-CA-02 | Open WebUI: `KeyError: 'model'` in `run_initial_title_generation` | 1.3 |
-| T-CA-03 | DFC parser crashes on DistilGPT2 (`ValueError: axes don't match array`) | 2.3 |
+| T-CA-01 | Open WebUI chat messages fail with a connection error | 1.3 |
+| T-CA-02 | Open WebUI title generation crashes | 1.3 |
+| T-CA-03 | DFC parser crashes on DistilGPT2 | 2.3 |
 
-### T-CA-01 Open WebUI: "Server Connection Error" on every chat message
+### T-CA-01 Open WebUI chat messages fail with a connection error
 
 **Symptom:** with `OLLAMA_BASE_URL=http://127.0.0.1:8000`, as in the official guide, and the default model settings, listing and pulling models in Open WebUI works, and direct `curl` calls against hailo-ollama work too. But **every chat message sent through Open WebUI fails** with `Open WebUI: Server Connection Error`. The official docs and the community guides for AI HAT+ 2 with Open WebUI do not mention this (as of September 2026), and neither does the [Open WebUI guide in hailo-apps](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/python/gen_ai_apps/hailo_ollama/README.md) (checked 30.11.2026).
 
@@ -246,7 +263,7 @@ The proxy runs in the foreground and stops at a reboot. To keep it running, star
 
 **Tested with:** `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), Raspberry Pi OS trixie, September 2026 (kernel not recorded).
 
-### T-CA-02 Open WebUI: `KeyError: 'model'` in `run_initial_title_generation`
+### T-CA-02 Open WebUI title generation crashes
 
 **Symptom:** while debugging T-CA-01, this traceback appears in the Open WebUI logs:
 
@@ -264,7 +281,7 @@ KeyError: 'model'
 
 **Tested with:** Open WebUI v0.11.4, September 2026.
 
-### T-CA-03 DFC parser crashes on DistilGPT2 (`ValueError: axes don't match array`)
+### T-CA-03 DFC parser crashes on DistilGPT2
 
 **Symptom:** `hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.har` aborts ([2.3, step 5](build_hef_fromExternalModel/README.md#23-compile-to-hef)):
 

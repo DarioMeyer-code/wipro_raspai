@@ -7,6 +7,33 @@ Project team: Dario Meyer, Fabio Roos · Supervisor and client: Silvan Wegmann.
 
 This README covers everything general: platform, setup, remote access, monitoring and cross-cutting troubleshooting. Each capability has its own folder with its own README, which follows the same structure every time.
 
+---
+
+## Table of Contents
+
+- [Repository structure](#repository-structure)
+- [1. Platform: hardware, software and versions](#1-platform-hardware-software-and-versions)
+  - [1.1 Hardware components](#11-hardware-components)
+  - [1.2 Software stack on the Raspberry Pi](#12-software-stack-on-the-raspberry-pi)
+  - [1.3 Development host for model compilation](#13-development-host-for-model-compilation)
+  - [1.4 Official documentation](#14-official-documentation)
+- [2. Setup](#2-setup)
+  - [2.1 Hardware assembly](#21-hardware-assembly)
+  - [2.2 Operating system](#22-operating-system)
+  - [2.3 Hailo software installation](#23-hailo-software-installation)
+  - [2.4 Verification](#24-verification)
+  - [2.5 Remote access](#25-remote-access)
+  - [2.6 Monitoring dashboard (Netdata)](#26-monitoring-dashboard-netdata)
+  - [2.7 Persistent system log (deviation from the default)](#27-persistent-system-log-deviation-from-the-default)
+- [3. Working method per capability](#3-working-method-per-capability)
+- [4. Recommendations and limitations](#4-recommendations-and-limitations)
+  - [4.1 Model overview](#41-model-overview)
+  - [4.2 Known limitations](#42-known-limitations)
+- [5. Troubleshooting](#5-troubleshooting)
+- [Appendix](#appendix)
+
+---
+
 ## Repository structure
 
 | Part | Use case | Status | Folder |

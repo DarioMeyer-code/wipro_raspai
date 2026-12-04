@@ -1,5 +1,22 @@
 # Speech-to-Text
 
+## Table of Contents
+
+- [0. Description and overview](#0-description-and-overview)
+- [1. Officially supported models (AI HAT+ 2)](#1-officially-supported-models-ai-hat-2)
+  - [1.1 Research](#11-research)
+  - [1.2 Supported models](#12-supported-models)
+  - [1.3 Setup example with one model](#13-setup-example-with-one-model)
+- [2. Integration of unsupported models](#2-integration-of-unsupported-models)
+- [3. Measurements](#3-measurements)
+  - [3.1 Method and test setup](#31-method-and-test-setup)
+  - [3.2 Results](#32-results)
+- [4. Troubleshooting for chapters 1 and 2](#4-troubleshooting-for-chapters-1-and-2)
+- [5. Implementation effort and conclusion](#5-implementation-effort-and-conclusion)
+- [6. References](#6-references)
+
+---
+
 ## 0. Description and overview
 
 Offline transcription of spoken language into text, with the Whisper model running on the Hailo-10H of the AI HAT+ 2. Audio comes from a WAV file or from the USB speakerphone Jabra SPEAK 510; no internet connection is needed for the transcription.
@@ -219,7 +236,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 |---|---|
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-invalid-kernel-shape-for-base-dw-layer-on-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognises German |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-rejects-the-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognises German |
 | [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached; we stop, because the goal was the complete model on the Hailo ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)). Running blocks 13 to 15 on the CPU is documented as a possible way around |
 
 ---
@@ -336,11 +353,11 @@ Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-trouble
 
 | ID | Issue | Chapter |
 |---|---|---|
-| T-STT-01 | Parser: `Invalid kernel shape for base dw layer` on 1D convolutions | 2.3 |
+| T-STT-01 | Parser rejects the 1D convolutions | 2.3 |
 | T-STT-02 | Compiler finds no partition into contexts and crashes | 2.3 |
 | T-STT-03 | German output contains `<|de|>` instead of words, and parts of the recording are missing | 1.3, 3.2 |
 
-### T-STT-01 Parser: `Invalid kernel shape for base dw layer` on 1D convolutions
+### T-STT-01 Parser rejects the 1D convolutions
 
 **Symptom:** parsing QuartzNet with a fixed input `[1, 64, 1000]` stops at the first convolution ([2.3, step 3](build_hef_fromExternalModel/README.md#step-3-fix-the-input-length-and-parse-failed)):
 
