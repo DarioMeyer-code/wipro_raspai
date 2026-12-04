@@ -25,29 +25,12 @@ Model files, calibration data and logs are not committed. They stay in `~/hailo/
 
 ## Table of Contents
 
-- [The way in short](#the-way-in-short)
 - [2.1 Research](#21-research)
 - [2.2 Our chosen model](#22-our-chosen-model)
 - [2.3 Compile to `.hef`](#23-compile-to-hef)
 - [2.4 Integration of the compiled `.hef`](#24-integration-of-the-compiled-hef)
 - [Possible improvements](#possible-improvements)
 - [Sources](#sources)
-
----
-
-## The way in short
-
-| Step | What | Result |
-|---|---|---|
-| 1 to 2 | Download and inspect the model | 171 convolutions, nothing else that is hard for the Hailo |
-| 3 to 4 | Parse | Works after converting the 1D convolutions to 2D |
-| 5 | Compile the whole model | Fails: the compiler searches for 5 h and 12 h and crashes |
-| 6 | Compile only the first three blocks | Works: 1 h 35 min, 8 contexts, about 18 ms per 10 s window on the Pi |
-| 7 | Test the model on the CPU | Recognizes German; our preprocessing matches NeMo |
-| 8 to 10 | Cut into 5 parts, calibrate with German speech, optimize, compile | Parts 1 to 4 compile; part 5 crashes like step 5 |
-| 11 | Cut part 5 again (6 parts) | Output stage compiles; blocks 13 to 15 crash |
-| 12 | Blocks 13, 14 and 15 one by one (8 parts) | All three crash, each after about 50 min |
-| 13 | Mini test with single layers | All 7 test models compile, also a single layer with kernel 75 |
 
 ---
 
