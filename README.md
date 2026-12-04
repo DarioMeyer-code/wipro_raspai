@@ -344,7 +344,7 @@ One row per tested model. Figures stay in the capability README.
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
 - Ready-to-use LLMs are limited to about 1–3 B parameters.
 - One process at a time: the camera can only be opened by one process (`Device or resource busy`). While hailo-ollama has a model loaded, object detection cannot open the Hailo-10H (`HAILO_OUT_OF_PHYSICAL_DEVICES`, see [conversational-ai, chapter 5](conversational-ai/README.md#5-implementation-effort-limits-and-conclusion)).
-- Thermal behaviour under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. We did not read the chip temperature of the Hailo-10H.
+- Thermal behavior under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. We did not read the chip temperature of the Hailo-10H.
 
 ## 5. Troubleshooting
 
@@ -367,7 +367,7 @@ Capability-specific problems are documented in chapter 4 of the capability READM
 
 ```markdown
 ### T-<area>-xx <symptom>
-**Symptom:** exact error message or behaviour, incl. the triggering command
+**Symptom:** exact error message or behavior, incl. the triggering command
 **Cause:** one or two sentences
 **Fix:** numbered commands
 **Verification:** command and expected output

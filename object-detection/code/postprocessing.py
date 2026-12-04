@@ -4,7 +4,7 @@ stream_detection.py, benchmark_video.py and nanodet_check.py.
 
 NanoDet (compiled by us, see ../build_hef_fromExternalModel/README.md)
   The HEF has no NMS. It returns three outputs (52x52, 26x26, 13x13; strides 8, 16, 32) with 112
-  channels each: 80 class logits and 4 x 8 box bins. Normalisation is inside the HEF, so the input
+  channels each: 80 class logits and 4 x 8 box bins. Normalization is inside the HEF, so the input
   is the raw UINT8 image in BGR order, letterboxed to 416x416 as in the calibration (make_calib.py).
   Based on nanodet.py of the OpenCV Zoo (https://huggingface.co/opencv/object_detection_nanodet, Apache-2.0).
 

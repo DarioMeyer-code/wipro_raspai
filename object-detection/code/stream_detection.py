@@ -255,7 +255,7 @@ class Detector:
     def draw_detection(self, img, result):
         dets = []
         for cls_id, boxes in enumerate(result):
-            for y0, x0, y1, x1, score in boxes:           # coordinates normalised to 0..1
+            for y0, x0, y1, x1, score in boxes:           # coordinates normalized to 0..1
                 if score < self.threshold:
                     continue
                 p0 = (int(x0 * self.main_w), int(y0 * self.main_h))

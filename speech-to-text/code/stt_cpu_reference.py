@@ -4,7 +4,7 @@
 Transcribes the same test files and the same pieces as the chunking test (stt_chunk_test.py) with the
 original Whisper-Base from OpenAI (openai-whisper, PyTorch, float32) on the CPU. If the original
 model repeats <|de|> at the same places, the cause lies in Whisper-Base itself; if not, it lies in
-the conversion for the Hailo-10H (10 s input, A8W8 quantisation) or in the HailoRT decoding loop.
+the conversion for the Hailo-10H (10 s input, A8W8 quantization) or in the HailoRT decoding loop.
 
 Two settings (--window):
   10  like the Hailo HEF: encoder input of 10 s (1000 mel frames, positional embedding cut to the
@@ -63,7 +63,7 @@ SPECIAL = re.compile(r"<\|[^|>]{1,20}\|>")
 torch.set_num_threads(4)
 
 
-def words(text):  # same normalisation as benchmark_stt.py
+def words(text):  # same normalization as benchmark_stt.py
     text = text.lower().replace("ß", "ss").replace("’", "'")
     return re.sub(r"[^\w'\s]", " ", text).split()
 

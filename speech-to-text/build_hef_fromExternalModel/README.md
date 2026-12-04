@@ -7,7 +7,7 @@ This folder holds chapter 2 of the [speech-to-text README](../README.md). It doc
 - The whole model is too large; the compiler crashes ([why](#why-the-compiler-fails), [T-STT-02](../README.md#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 - Cut into parts, blocks 1 to 12 and the output stage compile: 138 of 171 convolutions.
 - Blocks 13 to 15 (512 channels, depthwise kernel 75) crash the compiler even one by one. A single layer with kernel 75 compiles on its own (step 13), so the cause lies in the combination within a block.
-- On the CPU, the model and our preprocessing recognise German, and the parts in a row give exactly the same result as the whole model.
+- On the CPU, the model and our preprocessing recognize German, and the parts in a row give exactly the same result as the whole model.
 - Our goal was the complete model on the Hailo, so we stop here ([why we stop here](#why-we-stop-here)). Running blocks 13 to 15 on the CPU of the Pi would be a possible way around, which we do not pursue.
 
 > **Prerequisite:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
@@ -43,7 +43,7 @@ Model files, calibration data and logs are not committed. They stay in `~/hailo/
 | 3 to 4 | Parse | Works after converting the 1D convolutions to 2D |
 | 5 | Compile the whole model | Fails: the compiler searches for 5 h and 12 h and crashes |
 | 6 | Compile only the first three blocks | Works: 1 h 35 min, 8 contexts, about 18 ms per 10 s window on the Pi |
-| 7 | Test the model on the CPU | Recognises German; our preprocessing matches NeMo |
+| 7 | Test the model on the CPU | Recognizes German; our preprocessing matches NeMo |
 | 8 to 10 | Cut into 5 parts, calibrate with German speech, optimize, compile | Parts 1 to 4 compile; part 5 crashes like step 5 |
 | 11 | Cut part 5 again (6 parts) | Output stage compiles; blocks 13 to 15 crash |
 | 12 | Blocks 13, 14 and 15 one by one (8 parts) | All three crash, each after about 50 min |
@@ -110,7 +110,7 @@ In the container (`docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-df
 | Operators | 171 `Conv`, 78 `Relu`, 15 `Add`, 1 `Transpose`, 1 `LogSoftmax` |
 | Conv layers | 94 with kernel 1; 77 depthwise (groups = channels) with kernels 33, 39, 51, 63, 75 and 87; one with stride 2, one with dilation 2 |
 
-The model is a chain of 15 residual blocks between an input and an output stage. Batch normalisation and dropout are already folded into the convolutions by the export.
+The model is a chain of 15 residual blocks between an input and an output stage. Batch normalization and dropout are already folded into the convolutions by the export.
 
 ### Step 3: Fix the input length and parse (failed)
 
@@ -129,7 +129,7 @@ The script compares both models on the same random input (`max abs difference to
 
 ### Step 5: Compile the whole model (failed)
 
-To see whether the model compiles at all before preparing real calibration data, we optimized it with random calibration data (`--use-random-calib-set`, optimization level 0) and compiled it. Such a `.hef` would not recognise speech, but it shows whether the compiler gets through.
+To see whether the model compiles at all before preparing real calibration data, we optimized it with random calibration data (`--use-random-calib-set`, optimization level 0) and compiled it. Such a `.hef` would not recognize speech, but it shows whether the compiler gets through.
 
 ```bash
 echo "model_optimization_flavor(optimization_level=0, compression_level=0)" > quick.alls
@@ -169,7 +169,7 @@ $ hailortcli run2 -t 10 set-net ~/speechToTextExternalModels/part_b3_random.hef
 quartznet_de_10s_2d: fps: 55.85
 ```
 
-The part processes about 56 windows of 10 s per second, about 18 ms per window. `run2` measures throughput with random input; it does not recognise speech.
+The part processes about 56 windows of 10 s per second, about 18 ms per window. `run2` measures throughput with random input; it does not recognize speech.
 
 ### Why the compiler fails
 
@@ -186,7 +186,7 @@ The part processes about 56 windows of 10 s per second, about 18 ms per window. 
 
 ### Step 7: Test the model on the CPU (successful)
 
-Compiling all parts takes a night. Before that we checked on the CPU that the model recognises German and that our preprocessing matches the one the model was trained with; if not, compiling would not help.
+Compiling all parts takes a night. Before that we checked on the CPU that the model recognizes German and that our preprocessing matches the one the model was trained with; if not, compiling would not help.
 
 The model expects 64 mel bands per 10 ms, computed as in NVIDIA NeMo. [`quartznet_cpu.py`](quartznet_cpu.py) does this with NumPy only, so the same code can run on the Pi. Compared with `FilterbankFeatures` from NeMo 3.0.0 on test signals of 7.7 s, 9 s and 10 s, the maximum difference is 5e-5. The settings (20 ms Hann window, 10 ms hop, FFT size 512, Slaney mel filters, per-feature normalization) are the QuartzNet defaults in NeMo; the result below confirms them.
 
@@ -201,7 +201,7 @@ python3 quartznet_cpu.py test_de.wav --reference "Hallo, ich heisse Fabio und wo
 | 10 s 2D model | hallo ich heiße fadio und ich wohne in rotenburg |
 | Whisper-Base on the Hailo-10H, for comparison ([capability README, step 5](../README.md#13-setup-example-with-one-model)) | Hallo, ich heiße Fabio und ich wohne in Rotenburg. |
 
-The model recognises German, and the 10 s 2D model gives the same text as the original. QuartzNet writes lower case without punctuation; its vocabulary has 32 entries. Both models insert "ich"; the reference sentence was written before the recording, so this may be a wrong reference rather than an error. One sentence is not a comparison; that follows in step 12.
+The model recognizes German, and the 10 s 2D model gives the same text as the original. QuartzNet writes lower case without punctuation; its vocabulary has 32 entries. Both models insert "ich"; the reference sentence was written before the recording, so this may be a wrong reference rather than an error. One sentence is not a comparison; that follows in step 12.
 
 ### Step 8: Cut the model into parts and create calibration data
 

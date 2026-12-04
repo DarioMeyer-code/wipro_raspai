@@ -10,7 +10,7 @@ on three groups of WAV files and writes one CSV row per run:
   long  - consecutive clips of the same recording joined to about 30 s and 60 s per language
 Per run: transcription time, real-time factor, number of segments, word error rate (WER),
 temperature, get_throttled, CPU load and RAM from the Netdata API.
-WER normalisation: lower case, punctuation removed, "ß" counted as "ss".
+WER normalization: lower case, punctuation removed, "ß" counted as "ss".
 
 Usage on the Pi:  python3 benchmark_stt.py [--runs 3] [--own-dir ~/Documents/Capabilities/Speech_to_Text]
 Needs: hailo_platform (system package), numpy, ffmpeg (to convert the downloaded clips).

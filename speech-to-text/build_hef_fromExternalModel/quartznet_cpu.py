@@ -17,7 +17,7 @@ fixed 10 s 2D model the Hailo parts are built from (quartznet_de_10s_2d.onnx).
 """
 
 # mel_filterbank(), _hz_to_mel() and _mel_to_hz() are adapted from librosa
-# (librosa/filters.py and librosa/core/convert.py), which is under the following licence:
+# (librosa/filters.py and librosa/core/convert.py), which is under the following license:
 #
 # ISC License
 #

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Speech-to-text with Whisper-Base on the Hailo-10H: command line and small web UI.
 
-Based on the official hailo-apps example simple_whisper_chat (MIT licence), which
+Based on the official hailo-apps example simple_whisper_chat (MIT license), which
 transcribes one WAV file in English. Additions:
   - choose the language (--language), the example has language="en" in the code
   - accepts WAV files with any sample rate, mono or stereo (converted to 16 kHz mono)
@@ -11,13 +11,13 @@ transcribes one WAV file in English. Additions:
   - every result is appended to logs/transcripts.csv
 
 Original: hailo-apps 26.10.0 (commit c61f843), hailo_apps/python/gen_ai_apps/simple_whisper_chat/simple_whisper_chat.py
-Copyright (c) 2024 Hailo, licence: MIT (full text below), https://github.com/hailo-ai/hailo-apps/blob/main/LICENSE
+Copyright (c) 2024 Hailo, license: MIT (full text below), https://github.com/hailo-ai/hailo-apps/blob/main/LICENSE
 
 Command line:  python3 stt_file.py test_en.wav --language en [--reference "..."]
 Web UI:        ./venv/bin/python stt_file.py --serve --port 8020
 """
 
-# The parts taken from simple_whisper_chat are under the following licence:
+# The parts taken from simple_whisper_chat are under the following license:
 #
 # MIT License
 #

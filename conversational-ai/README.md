@@ -28,14 +28,14 @@ Prerequisite: the general setup from the [root README](../README.md#2-setup) is 
 | Folder / file | Purpose |
 |---|---|
 | [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | Chapter 2: external LLMs, DFC experiment with DistilGPT2 and why it is not pursued |
-| [`code/benchmark_llm.py`](code/benchmark_llm.py) | Measurement script: the same three prompts for every catalogue model, with time, tokens, temperature and Netdata values ([3.1](#31-method-and-test-setup)) |
+| [`code/benchmark_llm.py`](code/benchmark_llm.py) | Measurement script: the same three prompts for every catalog model, with time, tokens, temperature and Netdata values ([3.1](#31-method-and-test-setup)) |
 | [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to disabling Builtin Tools, see [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error)) |
 
 **Status**
 
 | Path | Status |
 |---|---|
-| Officially supported models (chapter 1) | All five catalogue models run via the REST API (30.11.2026); `deepseek_r1_distill_qwen:1.5b` also runs in Open WebUI |
+| Officially supported models (chapter 1) | All five catalog models run via the REST API (30.11.2026); `deepseek_r1_distill_qwen:1.5b` also runs in Open WebUI |
 | Unsupported model (chapter 2) | Not pursued: the standard DFC flow fails for LLMs, and the only known compile path needs the 5.3.0 stack |
 | Measurements (chapter 3) | All five models with the same three prompts, one run each (30.11.2026) |
 
@@ -56,7 +56,7 @@ We follow the Raspberry Pi tutorial, because it is the documented path for the A
 
 ### 1.2 Supported models
 
-`hailo-ollama` lists the installed catalogue with `curl --silent http://localhost:8000/hailo/v1/list`. Catalogue of Hailo Gen-AI Model Zoo 5.1.1:
+`hailo-ollama` lists the installed catalog with `curl --silent http://localhost:8000/hailo/v1/list`. Catalog of Hailo Gen-AI Model Zoo 5.1.1:
 
 | Model | Parameters | Status on our setup |
 |---|---|---|
@@ -159,7 +159,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 ### 3.1 Method and test setup
 
 - **Done:** one request via `curl` against the REST API (section 1.3), model `deepseek_r1_distill_qwen:1.5b`, translation prompt, no concurrent load. Tokens per second = generated tokens ÷ end-to-end time of the reply.
-- **All models (30.11.2026):** [`code/benchmark_llm.py`](code/benchmark_llm.py) sends the same three prompts to every catalogue model through `/api/chat` without streaming: an English explanation ("Explain in three sentences what an edge AI accelerator is."), a translation ("Translate to French: The cat is on the table.") and a German question (three advantages of a local language model). Before the prompts, one warm-up request loads the model. Per request the script records the end-to-end time, `eval_count` from the hailo-ollama reply, temperature and `get_throttled` (`vcgencmd`), and the average CPU load and RAM use from the Netdata API (`http://localhost:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). One run per model and prompt.
+- **All models (30.11.2026):** [`code/benchmark_llm.py`](code/benchmark_llm.py) sends the same three prompts to every catalog model through `/api/chat` without streaming: an English explanation ("Explain in three sentences what an edge AI accelerator is."), a translation ("Translate to French: The cat is on the table.") and a German question (three advantages of a local language model). Before the prompts, one warm-up request loads the model. Per request the script records the end-to-end time, `eval_count` from the hailo-ollama reply, temperature and `get_throttled` (`vcgencmd`), and the average CPU load and RAM use from the Netdata API (`http://localhost:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). One run per model and prompt.
 - Tokens per second = `eval_count` ÷ end-to-end time. The time includes reading the prompt, so short replies (7 tokens) give lower values.
 - Limits: one run only; hailo-ollama returns no `eval_duration`; Netdata stores one value per second, so the CPU value of a request of 1 to 2 s rests on one or two values. Reply quality was judged only from the start of each reply (first 200 characters in the CSV).
 - Results are qualitative and are not compared with other capabilities.
@@ -176,7 +176,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 | Temperature | 46.1 to 49.9 °C, `get_throttled` always 0x0 | – | `vcgencmd`, all requests of 30.11.2026 |
 | Stability | 20 requests to five models in about 17 min without an error or a restart of hailo-ollama | – | `benchmark_llm.py`, 30.11.2026 |
 
-**All catalogue models** (`benchmark_llm.py`, 30.11.2026, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Gen-AI Model Zoo 5.1.1):
+**All catalog models** (`benchmark_llm.py`, 30.11.2026, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Gen-AI Model Zoo 5.1.1):
 
 | Model | First request incl. model load | Tokens/s (English explanation / German question) | CPU load during requests | RAM used (Pi) | Translation (start of reply) | German answer (start of reply) |
 |---|---|---|---|---|---|---|
@@ -216,7 +216,7 @@ stacktrace:
   - [ApiController]: Error processing request
 ```
 
-The request is rejected while the body is deserialised: hailo-ollama logs no `handle_completion` or `GenerationThread` line for it, so it never reaches the generation logic.
+The request is rejected while the body is deserialized: hailo-ollama logs no `handle_completion` or `GenerationThread` line for it, so it never reaches the generation logic.
 
 Open WebUI always sends further fields, at least `keep_alive`, regardless of the setting *Settings → General → Advanced Parameters → Keep Alive* (leaving it at "Default" has no effect). Isolated with direct `curl` calls against hailo-ollama:
 
@@ -236,7 +236,7 @@ There are two fixes. We recommend the first one, because it needs no extra compo
 
 1. Open WebUI → **Admin Panel → Settings → Models**.
 2. Edit the hailo-ollama model, **disable *Builtin Tools***, save.
-3. Repeat for every catalogue model you want to use in Open WebUI.
+3. Repeat for every catalog model you want to use in Open WebUI.
 
 With Builtin Tools disabled, Open WebUI sends a request that hailo-ollama accepts, so Open WebUI talks to hailo-ollama directly on port 8000 without a proxy. Why we prefer this over the proxy:
 
@@ -340,7 +340,7 @@ We rate the effort of each part on three levels. The rating is our own expert es
 
 ### Conclusion
 
-Of the five catalogue models, `llama3.2:3b` gave the most coherent German answer and a correct translation, but at about 2.6 tokens/s, a third of the speed of the 1.5 B models. `deepseek_r1_distill_qwen:1.5b` puts its reasoning text into the reply, which makes it unsuitable for short answers. These ratings rest on one run with three prompts each (3.2).
+Of the five catalog models, `llama3.2:3b` gave the most coherent German answer and a correct translation, but at about 2.6 tokens/s, a third of the speed of the 1.5 B models. `deepseek_r1_distill_qwen:1.5b` puts its reasoning text into the reply, which makes it unsuitable for short answers. These ratings rest on one run with three prompts each (3.2).
 
 Usable for lightweight, fully offline chat, for example classroom demos of edge inference or a privacy-sensitive assistant for short interactions. Setup on the command line is standard; a browser UI needs one setting change in Open WebUI, with a reverse proxy as an alternative. Expect much lower throughput and much smaller models than a cloud LLM or a desktop GPU. The capability suits short interactions and demos, not long or latency-sensitive conversations.
 

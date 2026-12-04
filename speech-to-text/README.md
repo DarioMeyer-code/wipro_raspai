@@ -30,7 +30,7 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 | Path | Status |
 |---|---|
 | Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line and web UI). `speech_recognition` runs with Whisper base, English output only (1.2) |
-| Unsupported model (chapter 2) | QuartzNet 15x5 German: recognises German on the CPU, but cannot be compiled completely for the Hailo-10H. Blocks 1 to 12 and the output stage compile in parts (138 of 171 convolutions); blocks 13 to 15 crash the compiler even one by one. Not pursued further |
+| Unsupported model (chapter 2) | QuartzNet 15x5 German: recognizes German on the CPU, but cannot be compiled completely for the Hailo-10H. Blocks 1 to 12 and the output stage compile in parts (138 of 171 convolutions); blocks 13 to 15 crash the compiler even one by one. Not pursued further |
 | Measurements (chapter 3) | Done for Whisper-Base (01.12.2026): own recordings and reference clips in English and German, 8 to 72 s, three runs each ([3.2](#32-results)). Analysis of the `<|de|>` failures in German: they come from the implementation on the Hailo-10H; the original Whisper-Base on the CPU has none ([3.2](#32-results)) |
 
 | Folder / file | Content |
@@ -85,7 +85,7 @@ Details of the Whisper-Base HEF that hailo-apps downloads for HailoRT 5.1.1 (`ha
 | Compatible with | HAILO15H, HAILO10H |
 | Network group 1 | `base-whisper-encoder-10s`, 8 contexts, input 1×1000×80 (log-mel spectrogram of a 10 s window) |
 | Network group 2 | `base-whisper-decoder-10s-out-seq-64`, 10 contexts, output sequence of 64 tokens |
-| Quantisation | A8W8 (Hailo, MODELS.rst v5.1.1) |
+| Quantization | A8W8 (Hailo, MODELS.rst v5.1.1) |
 
 The Gen-AI Model Zoo lists the model size as 155 MB. Our HEF file is 131 MiB; the table does not say which file the 155 MB refer to.
 
@@ -158,7 +158,7 @@ What is the temperature today?
 real    0m2.248s
 ```
 
-The transcription matches the spoken sentence. `real` includes device initialisation, model loading and transcription.
+The transcription matches the spoken sentence. `real` includes device initialization, model loading and transcription.
 
 **Step 4: own recording with the Jabra SPEAK 510.** Address the Jabra by its card name `plughw:CARD=USB,DEV=0`, not by its number: ALSA can give a USB device another number after a reboot. `arecord -l` shows the name after `card N:` (`USB` on our Pi). Record 16 kHz mono, because the example passes the samples on without conversion (D3), and stay below 10 s, the window size of the model:
 
@@ -236,7 +236,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 |---|---|
 | [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-rejects-the-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognises German |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-rejects-the-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognizes German |
 | [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached; we stop, because the goal was the complete model on the Hailo ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)). Running blocks 13 to 15 on the CPU is documented as a possible way around |
 
 ---
@@ -255,14 +255,14 @@ Script: [`code/benchmark_stt.py`](code/benchmark_stt.py). It uses the same Hailo
 
 Per run the script records the transcription time, the real-time factor (transcription time ÷ audio length), the number of segments returned by the API, the word error rate (WER), temperature and `get_throttled` (`vcgencmd`), and CPU load and RAM from the Netdata API (`http://localhost:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)).
 
-- WER = (substitutions + deletions + insertions) ÷ words in the reference. Before counting, the script converts both texts to lower case, removes punctuation and counts "ß" as "ss". Number words are not normalised, so "today" against the reference "to day" counts as errors.
+- WER = (substitutions + deletions + insertions) ÷ words in the reference. Before counting, the script converts both texts to lower case, removes punctuation and counts "ß" as "ss". Number words are not normalized, so "today" against the reference "to day" counts as errors.
 - One speaker per language and read speech from audiobooks; the own recordings are one sentence each. Results are qualitative and are not compared with other capabilities.
 
 ### 3.2 Results
 
 | Metric | Official model (Whisper-Base) | External model | Conditions |
 |---|---|---|---|
-| End-to-end run time | 2.25 s for 1.33 s of audio, incl. device initialisation and model loading | – | `simple_whisper_chat`, sample file `audio.wav`, one run, `time`, 15.11.2026 |
+| End-to-end run time | 2.25 s for 1.33 s of audio, incl. device initialization and model loading | – | `simple_whisper_chat`, sample file `audio.wav`, one run, `time`, 15.11.2026 |
 | Word error rate, English | 17 % (2 of 12 words, both proper names) | – | `simple_whisper_chat`, one sentence recorded with the Jabra SPEAK 510, 19.11.2026 |
 | Model load time | 1.24 s | – | `code/stt_file.py`, `VDevice` and `Speech2Text`, 19.11.2026 |
 | Real-time factor (transcription only) | 0.069 (9.0 s audio in 0.62 s) | – | `code/stt_file.py`, German, one recording, 19.11.2026 |
@@ -286,7 +286,7 @@ What the transcripts show (CSV column `text`):
 - Recordings longer than one 10 s window work: the API splits them into segments and returns the text of all of them.
 - Parts of sentences are missing at some segment borders, also in English. Example (clip 6930-75918-0001): "... the young princess *the French in return invited* the English ..." comes back without the words in italics. The follow-up test below shows two causes.
 - In 3 of 8 German files the output contains the language token `<|de|>` instead of words (clips 4705_13109_000001 and 4705_13109_000002, long file 60.6 s). In clip 4705_13109_000001 the token follows "Technik" 25 times. It happened in all three runs at the same place; the English files do not show it.
-- Proper names and old words are misrecognised (Münchhausen → "Minchhausen", Raoul → "row").
+- Proper names and old words are misrecognized (Münchhausen → "Minchhausen", Raoul → "row").
 
 **Follow-up test of the `<|de|>` failures (01.12.2026).** A simple explanation without technical detail is in [`simplyExplained.md`](simplyExplained.md). We transcribed the 8 German files again with [`code/stt_loop_tests.py`](code/stt_loop_tests.py). It uses the same API calls and test files as `benchmark_stt.py` and stores the start time, end time and text of every segment (129 segments in total, [`results/loop_tests_20261201_1924.json`](results/loop_tests_20261201_1924.json)). Three variants:
 
@@ -342,7 +342,7 @@ A pause is at least 0.2 s of 20 ms frames whose energy is below p10 + 0.1 × (p9
 - The original model writes no control token and no repetition in any of the 128 runs (2 settings × 16 files × 4 variants), also with the 10 s input and the limit of 32 tokens of the HEF. The passage "bei ihren technischen Kenntnissen", which starts a repetition on the Hailo-10H in all four variants, comes out correctly in all of them.
 - With the whole file (A), the CPU makes less than half the word errors of the Hailo-10H in both languages, and the gaps between segments almost disappear: German 1.4 s with the 10 s input and 0 s with 30 s, against 16.5 s on the Hailo-10H.
 - The 10 s input costs some accuracy (A, German: 23.2 % instead of 20.4 %), far less than the difference to the Hailo-10H.
-- The repetitions, the skipped audio and most of the additional errors therefore come from the implementation on the Hailo-10H, not from Whisper-Base or its 10 s window. Two parts of that implementation remain possible causes, and we cannot separate them: the A8W8 quantisation (1.2) and the decoding loop of HailoRT, which is not published. **Assumption:** the reference implementation does not suppress language tokens either, and the original model still never chose one; this points to output probabilities changed by the quantisation rather than to a missing rule in the decoding loop.
+- The repetitions, the skipped audio and most of the additional errors therefore come from the implementation on the Hailo-10H, not from Whisper-Base or its 10 s window. Two parts of that implementation remain possible causes, and we cannot separate them: the A8W8 quantization (1.2) and the decoding loop of HailoRT, which is not published. **Assumption:** the reference implementation does not suppress language tokens either, and the original model still never chose one; this points to output probabilities changed by the quantization rather than to a missing rule in the decoding loop.
 - The CPU is slower: the 60.6 s German file took 37.0 s with the 10 s input (real-time factor 0.61), against 4.9 s on the Hailo-10H (0.08).
 
 ---
@@ -423,7 +423,7 @@ compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated
 
 **Symptom:** with `language="de"`, some transcripts contain the control token `<|de|>` instead of words, up to 25 times in a row (`Technik<|de|><|de|>…`), and the rest of that 10 s window is missing; sometimes a whole window is skipped. It happens at the same place in every run: 3 of 8 German test files, none of the English ones (3.2).
 
-**Cause:** the implementation of Whisper-Base on the Hailo-10H. The original Whisper-Base on the CPU of the Pi, with the same 10 s input and the same token limit, writes no control token on the same audio (CPU reference in 3.2). Whether the A8W8 quantisation or the decoding loop of HailoRT is responsible cannot be told from outside, because HailoRT does not publish the decoding loop. A repetition runs until the limit of 31 text tokens per segment; after a segment that ends with `<|de|>`, the API moves on by almost a whole window, so that audio is missing from the text (3.2).
+**Cause:** the implementation of Whisper-Base on the Hailo-10H. The original Whisper-Base on the CPU of the Pi, with the same 10 s input and the same token limit, writes no control token on the same audio (CPU reference in 3.2). Whether the A8W8 quantization or the decoding loop of HailoRT is responsible cannot be told from outside, because HailoRT does not publish the decoding loop. A repetition runs until the limit of 31 text tokens per segment; after a segment that ends with `<|de|>`, the API moves on by almost a whole window, so that audio is missing from the text (3.2).
 
 **Fix:** none in HailoRT 5.1.1, because `generate_all_segments` has no decoding parameters (3.2). Workarounds:
 
@@ -458,11 +458,11 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
 - `speech_recognition` (group `whisper_h8`, separate encoder and decoder HEFs, `InferModel` API): runs with Whisper base on our setup, but has no language option. Our German recording came out as English text (1.2), so for German it is no alternative to the `Speech2Text` path.
 - The model processes audio in 10 s windows (MODELS.rst). Longer recordings work (tested up to 72 s), but words can be missing at window borders: a segment holds at most 31 text tokens, and the API sometimes skips up to one window. Both match the rules of the OpenAI reference implementation ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)); see 3.2.
-- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones. In 3 of 8 German files the output contains `<|de|>`, followed by a gap of up to one window. Whether a file fails depends on where its speech lies relative to the windows (3.2, simple explanation in [`simplyExplained.md`](simplyExplained.md)). The original Whisper-Base on the CPU of the Pi shows no repetitions on the same audio, also with the 10 s input of the HEF, and less than half the word errors (German 23.2 % instead of 54.0 %); the cause lies in the quantisation or in the decoding loop of HailoRT (3.2). The literature links repetitions to unclear audio and to quantisation ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882); [Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)).
+- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones. In 3 of 8 German files the output contains `<|de|>`, followed by a gap of up to one window. Whether a file fails depends on where its speech lies relative to the windows (3.2, simple explanation in [`simplyExplained.md`](simplyExplained.md)). The original Whisper-Base on the CPU of the Pi shows no repetitions on the same audio, also with the 10 s input of the HEF, and less than half the word errors (German 23.2 % instead of 54.0 %); the cause lies in the quantization or in the decoding loop of HailoRT (3.2). The literature links repetitions to unclear audio and to quantization ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882); [Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)).
 - `Speech2Text` in HailoRT 5.1.1 has no decoding parameters (beam search, temperature, repetition penalty), which the reference implementation uses against repetitions ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). A failed segment can only be detected in the text afterwards and transcribed again, for example with 0.5 s of silence in front. This removed the failure in all 3 failed files; 3 files are too few to rely on it. Cutting the audio at speech pauses into pieces up to 10 s before the API lowered the WER slightly (German 54.0 % → 48.5 %, English 12.4 % → 11.6 %), but caused new repetitions in other files; shorter pieces made the repetitions more frequent (3.2).
 - Whisper writes German in standard spelling (ß), not in Swiss spelling (ss). The WER in 3.2 counts "ß" as "ss".
 - External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
-- Proper names are misrecognised: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
+- Proper names are misrecognized: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
 - Reported by other users, not yet checked by us: a user with the same hardware got transcriptions that matched at most about 40 % of what was said, using `voice_assistant` with Whisper-Base ([thread](https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003)). Whisper-Small on HailoRT 5.2.0 often answers in English although `language="de"` is set; Whisper-Base does not show this ([thread](https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32)).
 - The guide was tested with the versions in the *Tested with* lines. The official documentation and tools changed during the project, and later versions may behave differently.
 

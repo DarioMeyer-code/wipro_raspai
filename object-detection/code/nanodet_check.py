@@ -4,7 +4,7 @@ Check the compiled NanoDet HEF on the Hailo-10H with one or more images.
 
 Default: run the HEF on each image, print the detections and save the image with boxes.
 --compare-cpu: also run the original ONNX model (float32) on the CPU with OpenCV DNN, with the same
-pre- and post-processing, and print the time per call for both. This shows what quantisation to 8 bit
+pre- and post-processing, and print the time per call for both. This shows what quantization to 8 bit
 costs in detections and how much faster the Hailo is. The lines PHASE_*_START/END contain Unix times
 for Netdata queries (CPU load, temperature).
 
@@ -79,7 +79,7 @@ def draw(dets, img, sx, sy, px, py, tag):
 
 def run_hailo(hef, prep, runs, thr, order):
     times, res = [], {}
-    with Hailo(hef) as hailo:   # output FLOAT32: HailoRT dequantises UINT8 to float
+    with Hailo(hef) as hailo:   # output FLOAT32: HailoRT dequantizes UINT8 to float
         for p, (inp, *_rest) in prep.items():
             x = np.ascontiguousarray(cv2.cvtColor(inp, cv2.COLOR_BGR2RGB) if order == "rgb" else inp)
             for i in range(runs + 2):
