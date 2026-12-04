@@ -11,11 +11,36 @@ transcribes one WAV file in English. Additions:
   - every result is appended to logs/transcripts.csv
 
 Original: hailo-apps 26.10.0 (commit c61f843), hailo_apps/python/gen_ai_apps/simple_whisper_chat/simple_whisper_chat.py
-Licence: MIT, https://github.com/hailo-ai/hailo-apps/blob/main/LICENSE
+Copyright (c) 2024 Hailo, licence: MIT (full text below), https://github.com/hailo-ai/hailo-apps/blob/main/LICENSE
 
 Command line:  python3 stt_file.py test_en.wav --language en [--reference "..."]
 Web UI:        ./venv/bin/python stt_file.py --serve --port 8020
 """
+
+# The parts taken from simple_whisper_chat are under the following licence:
+#
+# MIT License
+#
+# Copyright (c) 2024 Hailo
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
 
 import argparse
 import csv
@@ -23,6 +48,7 @@ import html
 import io
 import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -48,6 +74,7 @@ from hailo_platform.genai import Speech2Text, Speech2TextTask  # noqa: E402
 DEFAULT_HEF = "/usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef"
 DEFAULT_MIC = "plughw:CARD=USB,DEV=0"  # Jabra SPEAK 510, see `arecord -l`
 TARGET_RATE = 16000
+MAX_RECORD_S = 60  # a recording stops by itself after this time
 CSV_PATH = LOG_DIR / "transcripts.csv"
 CSV_FIELDS = ["timestamp", "source", "file", "language", "audio_s", "input_rate",
               "input_channels", "transcribe_s", "rtf", "wer", "reference", "text"]
@@ -180,9 +207,8 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
  <input type="text" id="ref" placeholder="exactly what is said"></p>
 </fieldset>
 <fieldset><legend>Record with the microphone on the Pi</legend>
- <label>Seconds <input type="number" id="secs" value="8" min="1" max="30" style="width:4em"></label>
- <button id="rec">Record and transcribe</button>
- <span class="muted">Starts immediately. Keep it under 10 s for one model window.</span>
+ <button id="rec">Start recording</button>
+ <span class="muted">Click again to stop and transcribe. Stops by itself after __MAX__ s.</span>
 </fieldset>
 <fieldset><legend>Upload a WAV file</legend>
  <input type="file" id="file" accept=".wav,audio/wav"> <button id="up">Transcribe file</button>
@@ -204,9 +230,20 @@ function show(j){
     (j.wer!==''?`, WER ${(j.wer*100).toFixed(1)} %`:'')+
     (j.input_rate!=16000||j.input_channels!=1?` · converted from ${j.input_rate} Hz, ${j.input_channels} ch`:'');
   loadHistory();}
-$('rec').onclick=async()=>{const s=$('secs').value;busy(true,`Recording ${s} s ... speak now`);
-  try{show(await call('/api/record?'+params({seconds:s}),{method:'POST'}));}catch(e){$('status').textContent='Error: '+e.message;}
-  finally{for(const b of ['rec','up'])$(b).disabled=false;}};
+let recTimer=null;
+function recIdle(){clearInterval(recTimer);recTimer=null;$('rec').textContent='Start recording';
+  for(const b of ['rec','up'])$(b).disabled=false;}
+$('rec').onclick=async()=>{
+  if(!recTimer){
+    try{await call('/api/record/start',{method:'POST'});}catch(e){$('status').textContent='Error: '+e.message;return;}
+    const t0=Date.now();$('rec').textContent='Stop and transcribe';$('up').disabled=true;
+    const tick=()=>$('status').textContent=`Recording ... ${((Date.now()-t0)/1000).toFixed(0)} s, speak now`;
+    tick();recTimer=setInterval(tick,500);
+  }else{
+    clearInterval(recTimer);$('rec').disabled=true;$('status').textContent='Transcribing ...';
+    try{show(await call('/api/record/stop?'+params({}),{method:'POST'}));}catch(e){$('status').textContent='Error: '+e.message;}
+    finally{recIdle();}
+  }};
 $('up').onclick=async()=>{const f=$('file').files[0];if(!f){$('status').textContent='Choose a WAV file first.';return;}
   busy(true,'Transcribing '+f.name+' ...');
   try{show(await call('/api/transcribe?'+params({name:f.name}),{method:'POST',body:f}));}catch(e){$('status').textContent='Error: '+e.message;}
@@ -230,6 +267,7 @@ def serve(whisper: WhisperHailo, host: str, port: int, mic: str):
     page = (PAGE.replace("__HEF__", html.escape(Path(whisper.hef_path).name))
                 .replace("__LOAD__", f"{whisper.load_s:.1f}")
                 .replace("__MIC__", html.escape(mic))
+                .replace("__MAX__", str(MAX_RECORD_S))
                 .replace("__LANG_OPTIONS__", options))
 
     def check_language(language: str):
@@ -266,21 +304,47 @@ def serve(whisper: WhisperHailo, host: str, port: int, mic: str):
         (REC_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_{safe}").write_bytes(data)  # keep valid uploads only
         return finish(row)
 
-    @app.post("/api/record")
-    def record(seconds: int = 8, language: str = "de", reference: str = ""):
+    rec = {"proc": None, "path": None}  # the running arecord process, one at a time
+    rec_lock = threading.Lock()
+
+    @app.post("/api/record/start")
+    def record_start():
+        with rec_lock:
+            if rec["proc"] is not None:
+                raise HTTPException(409, "a recording is already running")
+            path = REC_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_rec.wav"
+            cmd = ["arecord", "-q", "-D", mic, "-f", "S16_LE", "-r", str(TARGET_RATE),
+                   "-c", "1", "-d", str(MAX_RECORD_S), str(path)]
+            try:
+                proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            except FileNotFoundError as exc:
+                raise HTTPException(500, f"arecord failed: {exc}")
+            time.sleep(0.3)  # arecord exits at once if the device is missing or busy
+            if proc.poll() is not None:
+                raise HTTPException(500, f"arecord failed: {proc.stderr.read().strip()}")
+            rec["proc"], rec["path"] = proc, path
+        return {"recording": True, "max_s": MAX_RECORD_S}
+
+    @app.post("/api/record/stop")
+    def record_stop(language: str = "de", reference: str = ""):
         check_language(language)
-        if not 1 <= seconds <= 30:
-            raise HTTPException(400, "seconds must be between 1 and 30")
-        path = REC_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_rec_{language}.wav"
-        cmd = ["arecord", "-q", "-D", mic, "-f", "S16_LE", "-r", str(TARGET_RATE),
-               "-c", "1", "-d", str(seconds), str(path)]
+        with rec_lock:
+            proc, path = rec["proc"], rec["path"]
+            rec["proc"] = rec["path"] = None
+        if proc is None:
+            raise HTTPException(409, "no recording is running")
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGINT)  # arecord closes the WAV file properly on SIGINT
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=seconds + 10)
-        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
-            raise HTTPException(500, f"arecord failed: {exc}")
-        if proc.returncode != 0:
-            raise HTTPException(500, f"arecord failed: {proc.stderr.strip()}")
-        row = run_once(whisper, path.read_bytes(), "mic", path.name, language, reference)
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            raise HTTPException(500, "arecord did not stop")
+        if not path.exists() or path.stat().st_size <= 44:  # 44 bytes = WAV header only
+            raise HTTPException(500, f"no audio recorded: {proc.stderr.read().strip()}")
+        final = path.with_name(path.stem + f"_{language}.wav")
+        path.rename(final)
+        row = run_once(whisper, final.read_bytes(), "mic", final.name, language, reference)
         return finish(row)
 
     print(f"Web UI on http://{host}:{port}  (Ctrl+C to stop and release the Hailo-10H)")

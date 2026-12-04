@@ -40,7 +40,7 @@ Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
 | On the chip | One network | Two network groups: **prefill** (whole prompt) and **token-by-token** (one token per pass, reads/writes the KV-cache) |
 | DFC flow | Documented standard flow | Separate LLM flow, not documented for own models |
 
-Model files on Hugging Face: the DFC only accepts **ONNX** and **TFLite**, and needs the **float32** variant (not `int8`, `q4`, `fp16`, …). Safetensors/PyTorch need an export first; GGUF is for llama.cpp/Ollama on the CPU and cannot be used.
+Model files on Hugging Face: the DFC only accepts **ONNX** and **TFLite** (Hailo Dataflow Compiler User Guide v5.1.0, [Hailo Developer Zone](https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw), sign-in required), and needs the **float32** variant (not `int8`, `q4`, `fp16`, …). Safetensors/PyTorch need an export first; GGUF is for llama.cpp/Ollama on the CPU and cannot be used.
 
 ### Candidate paths
 

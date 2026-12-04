@@ -4,7 +4,7 @@
 The preprocessing reproduces the mel features of NVIDIA NeMo
 (FilterbankFeatures, NeMo 3.0.0) with NumPy only, so the same code runs in the
 DFC container, for the calibration data and later on the Raspberry Pi.
-Mel filterbank re-implemented after librosa.filters.mel (ISC License, https://github.com/librosa/librosa).
+Mel filterbank adapted from librosa.filters.mel (ISC License, https://github.com/librosa/librosa, full text below).
 Settings (QuartzNet defaults, assumption until the CPU test confirms them):
 16 kHz, window 20 ms (320 samples, Hann), hop 10 ms (160), n_fft 512,
 64 mel bands (Slaney), pre-emphasis 0.97, log(x + 2^-24), per-feature normalization.
@@ -15,6 +15,26 @@ Usage (inside the DFC container, folder /work/quartznet_de):
 It transcribes with the original model (model.onnx, any length) and with the
 fixed 10 s 2D model the Hailo parts are built from (quartznet_de_10s_2d.onnx).
 """
+
+# mel_filterbank(), _hz_to_mel() and _mel_to_hz() are adapted from librosa
+# (librosa/filters.py and librosa/core/convert.py), which is under the following licence:
+#
+# ISC License
+#
+# Copyright (c) 2013--2026, librosa development team.
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
 import argparse
 import re
 import wave

@@ -1,6 +1,6 @@
 # Speech-to-text – own scripts (level 3)
 
-The code was written with AI assistance (Claude). **Status (19.11.2026):** the command line mode runs on the Pi (German, see [capability README, step 5](../README.md#13-setup-example-with-one-model)). The web UI was tested without the Hailo-10H only (Hailo API and `arecord` replaced by stubs); **TODO:** test it on the Pi.
+The code was written with AI assistance (Claude). **Status (04.12.2026):** the command line mode and the web UI run on the Pi (German, see [capability README, step 5](../README.md#13-setup-example-with-one-model)). Web UI test on 04.12.2026: upload of `test_de.wav` gave the same result as the command line; a 42 s recording with the Jabra SPEAK 510 was transcribed in 3.9 s and ended in the `<|de|>` repetitions described in [T-STT-03](../README.md#t-stt-03-german-output-contains-de-instead-of-words).
 
 ## Files
 
@@ -64,8 +64,9 @@ The page records with the microphone **on the Pi** (`arecord`), not with the mic
 
 | Endpoint | Content |
 |---|---|
-| `/` | Web page: language, reference sentence, record (1–30 s) or upload a WAV file, last 20 results |
-| `POST /api/record?seconds=8&language=de&reference=...` | Records with `--mic`, transcribes, returns JSON |
+| `/` | Web page: language, reference sentence, record (start and stop with one button, at most 60 s) or upload a WAV file, last 20 results |
+| `POST /api/record/start` | Starts `arecord` with `--mic` (stops by itself after 60 s) |
+| `POST /api/record/stop?language=de&reference=...` | Stops the recording, transcribes it, returns JSON |
 | `POST /api/transcribe?language=de&name=file.wav` | Transcribes the WAV file sent as request body |
 | `/api/history` | Last 20 results as JSON |
 
@@ -73,4 +74,4 @@ Options: `--language --reference --hef-path --serve --host --port --mic`. The de
 
 Output in `~/Documents/Capabilities/Speech_to_Text/`: `recordings/` (recorded and uploaded WAV files), `logs/transcripts.csv` (timestamp, source, file, language, audio_s, input_rate, input_channels, transcribe_s, rtf, wer, reference, text), `logs/` also receives `hailort.log` (`HAILORT_LOGGER_PATH`).
 
-**Tested with:** command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: not yet tested on the Pi.
+**Tested with:** command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, FastAPI 0.165.0, uvicorn 0.54.0, Jabra SPEAK 510 (`plughw:CARD=USB,DEV=0`), 04.12.2026.

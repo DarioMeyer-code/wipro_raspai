@@ -15,10 +15,9 @@ This folder holds chapter 2 of the [speech-to-text README](../README.md). It doc
 | File | Purpose |
 |---|---|
 | [`to_conv2d.py`](to_conv2d.py) | Rewrites the 1D QuartzNet ONNX into an equivalent 2D model the parser accepts and checks it against the original (step 4) |
-| [`quartznet_cpu.py`](quartznet_cpu.py) | Preprocessing (64 mel bands as in NeMo, NumPy only), CTC decoding and a CPU test of the ONNX models with a WAV file (step 7) |
+| [`quartznet_cpu.py`](quartznet_cpu.py) | Preprocessing (64 mel bands as in NeMo, NumPy only), [CTC](https://www.cs.toronto.edu/~graves/icml_2006.pdf) decoding and a CPU test of the ONNX models with a WAV file (step 7) |
 | [`split_parts.py`](split_parts.py) | Cuts the 10 s 2D model into parts, writes the calibration data for each part and checks the parts against the whole model (steps 8, 11 and 12) |
 | [`make_mini_tests.py`](make_mini_tests.py) | Small test models (single layers with the shapes of QuartzNet) to find the layer that crashes the compiler (step 13) |
-| [`quartznet_hailo.py`](quartznet_hailo.py) | Prepared to run all compiled parts one after another on the Pi; not used, because the model does not compile completely. Tested only with a stand-in for the Hailo API |
 
 Model files, calibration data and logs are not committed. They stay in `~/hailo/work/quartznet_de/` on the PC.
 

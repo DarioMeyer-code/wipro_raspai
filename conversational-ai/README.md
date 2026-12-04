@@ -120,7 +120,7 @@ Reference: [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/
 
 Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-keyerror-model-in-run_initial_title_generation).
 
-**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), September 2026 (kernel not recorded). REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712.
+**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712.
 
 ---
 
@@ -244,7 +244,7 @@ The proxy runs in the foreground and stops at a reboot. To keep it running, star
 
 **Verification (both fixes):** a chat message sent in Open WebUI completes, and the streamed tokens appear in the chat window.
 
-**Tested with:** `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), Raspberry Pi OS trixie, September 2026 (kernel not recorded).
+**Tested with:** `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, September 2026.
 
 ### T-CA-02 Open WebUI: `KeyError: 'model'` in `run_initial_title_generation`
 
@@ -296,9 +296,9 @@ Limits of this finding: tested with DFC 5.1.0 and a TFLite export only. An ONNX 
 
 ---
 
-## 5. Implementation effort and conclusion
+## 5. Implementation effort, limits and conclusion
 
-**Effort**
+### Effort
 
 We rate the effort of each part on three levels. The rating is our own expert estimate as the people who did the work. Expert estimation is the most common way to estimate software effort, and formal models are not clearly more accurate ([Jørgensen, 2004](https://doi.org/10.1016/S0164-1212(02)00156-5)). A part gets the highest level for which at least one criterion applies.
 
@@ -313,14 +313,15 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - Measurements (**Medium**): own script [`code/benchmark_llm.py`](code/benchmark_llm.py).
 - External model (**High**): no instructions for the 5.1.1 stack, compile attempt with DistilGPT2 on an x86 host stopped at parsing; the community path was evaluated but not run (chapter 2).
 
-**Limits**
+### Limits
 
 - Ready-to-use models are capped at about 1–3 B parameters. This is the practical ceiling of the pre-compiled HEFs, not a setting.
 - hailo-ollama tolerates only a minimal subset of the Ollama API. Open WebUI works only with **Builtin Tools disabled** for the model, or with the proxy in front. Other clients that send `keep_alive` or a populated `options` object need the proxy.
 - External LLMs cannot be compiled for the Hailo-10H with the supported Raspberry Pi stack (5.1.1). Revisit once Raspberry Pi ships a newer `hailo-h10-all`.
 - One capability at a time: while hailo-ollama has a model loaded, a second process cannot open the Hailo-10H. Our object detection benchmark ([`benchmark_video.py`](../object-detection/code/README.md), Picamera2 `Hailo` class, `yolov8m_h10`) stopped with `HAILO_OUT_OF_PHYSICAL_DEVICES` (error 74), while hailo-ollama answered normally. With hailo-ollama running but no model loaded, the same benchmark ran at 33.6 fps. The HailoRT User Guide 5.1.0 (section 6.8, Hailo Developer Zone) states that multi-process support is enabled by default on the Hailo-10H. **Assumption, not tested:** both processes would have to create their virtual device with the same group ID. Stop hailo-ollama (`pkill hailo-ollama`) before you run another capability. Tested 30.11.2026, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1.
+- The guide was tested with the versions in the *Tested with* lines. The official documentation and tools changed during the project, and later versions may behave differently.
 
-**Conclusion**
+### Conclusion
 
 Of the five catalogue models, `llama3.2:3b` gave the most coherent German answer and a correct translation, but at about 2.6 tokens/s, a third of the speed of the 1.5 B models. `deepseek_r1_distill_qwen:1.5b` puts its reasoning text into the reply, which makes it unsuitable for short answers. These ratings rest on one run with three prompts each (3.2).
 

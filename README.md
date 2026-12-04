@@ -1,6 +1,6 @@
 # Edge AI on Raspberry Pi 5 with AI HAT+ 2 – Technical Guide
 
-Technical guide of the WIPRO project *Edge AI auf Raspberry Pi 5 mit AI HAT+: Evaluation, Modellintegration und Praxisleitfaden* (HSLU, autumn semester 2026).
+Technical guide of the WIPRO project *Edge AI auf Raspberry Pi 5 mit AI HAT+ 2: Evaluation, Modellintegration und Praxisleitfaden* (HSLU, autumn semester 2026).
 Project team: Dario Meyer, Fabio Roos · Supervisor and client: Silvan Wegmann.
 
 > **Scope of this guide:** it explains *how to do it why we did what we did and what came out of it*.
@@ -16,6 +16,8 @@ This README covers everything general: platform, setup, remote access, monitorin
 | Conversational AI | Offline text chat with a local LLM via REST API or browser UI | Official model running, measurements partial | [conversational-ai/](conversational-ai/README.md) |
 | Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German); external model QuartzNet does not compile completely (138 of 171 convolutions), not pursued further | [speech-to-text/](speech-to-text/README.md) |
 | Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done, external model open | [object-detection/](object-detection/README.md) |
+
+The code in this repository was written with AI assistance (Claude) and tested by us on the setup described in the *Tested with* lines.
 
 ---
 
@@ -212,7 +214,7 @@ Use this to easely read and edit code within VS Code. If you prefere the Shell f
 
 Skip this if you work in the terminal only. Install TigerVNC Viewer on the client; the Pi uses the preinstalled WayVNC server. Follow the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html) ("Screen share with VNC") and enter `wiproraspai` as the server.
 
-> VNC is not suitable for live camera video: preview windows from rpicam-apps and the Picamera2 examples stutter heavily, and TigerVNC froze once. Use the browser stream from [object-detection](object-detection/README.md) instead.
+> VNC is not suitable for live camera video: preview windows from rpicam-apps and the Picamera2 examples stutter heavily, and TigerVNC froze repeatedly. Use the browser stream from [object-detection](object-detection/README.md) instead.
 
 **Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1 version, TigerVNC Viewer 1.16.2 version.
 
@@ -233,7 +235,7 @@ We run the Netdata Agent standalone without Netdata Cloud ([Single agents withou
 | CPU (total and per core), memory, disk and network I/O, per-application usage | Collected out of the box | Available |
 | SoC temperature | `sensors` collector, chart `sensors.temperature_cpu_thermal-virtual-0_temp1_input` (kernel sensor `cpu-thermal`, the same as `/sys/class/thermal/thermal_zone0`) | Available. The chart `…rp1_adc…` in the same group is the RP1 I/O chip, not the SoC |
 | Fan speed of the Active Cooler | `sensors.fan_pwmfan-isa-0000_fan1_input` | Available |
-| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | **TODO** define the method, for example `hailortcli monitor` (needs the application started with `HAILO_MONITOR=1`, not tested yet) or FPS / tokens per second measured in the application |
+| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | Not measured directly. Each capability measures the speed in the application instead: time per frame and frames per second for object detection, tokens per second for Conversational AI, real-time factor for speech-to-text (chapter 3 of each capability README). We did not use `hailortcli monitor`, which needs the application started with `HAILO_MONITOR=1` |
 
 The measurements read these values per test phase from the Netdata API instead of the web UI, for example the SoC temperature of the last 60 seconds:
 
@@ -314,8 +316,8 @@ One row per tested model. Figures stay in the capability README.
 
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
 - Ready-to-use LLMs are limited to about 1–3 B parameters.
-- One process at a time: the camera can only be opened by one process (`Device or resource busy`). While hailo-ollama has a model loaded, object detection cannot open the Hailo-10H (`HAILO_OUT_OF_PHYSICAL_DEVICES`, see [conversational-ai, chapter 5](conversational-ai/README.md#5-implementation-effort-and-conclusion)).
-- **TODO:** thermal behaviour under long load.
+- One process at a time: the camera can only be opened by one process (`Device or resource busy`). While hailo-ollama has a model loaded, object detection cannot open the Hailo-10H (`HAILO_OUT_OF_PHYSICAL_DEVICES`, see [conversational-ai, chapter 5](conversational-ai/README.md#5-implementation-effort-limits-and-conclusion)).
+- Thermal behaviour under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. We did not read the chip temperature of the Hailo-10H.
 
 ## 5. Troubleshooting
 
@@ -383,7 +385,7 @@ ls -l /dev/hailo*             # /dev/hailo0
 hailortcli fw-control identify  # Device Architecture: HAILO10H, Firmware 5.1.1
 ```
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, **TODO** date.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 04.12.2026.
 
 ---
 
@@ -446,6 +448,7 @@ Accessed between 09.10. and 15.10.2026 unless stated otherwise.
 - hailo-apps. https://github.com/hailo-ai/hailo-apps
 - Hailo Model Zoo. https://github.com/hailo-ai/hailo_model_zoo
 - Hailo Model Zoo GenAI. https://github.com/hailo-ai/hailo_model_zoo_genai
+- Hailo TAPPAS. https://github.com/hailo-ai/tappas
 - Hailo Model Explorer. https://hailo.ai/products/hailo-software/model-explorer-vision/
 - Hailo Community. https://community.hailo.ai
 

@@ -120,7 +120,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 - CUDA 12.5.1
 - cuDNN 9.10
 
-> **Pascal warning:** According to NVIDIA, the **580** driver branch is the last one that supports Pascal cards. During system updates, make sure the driver is **not** upgraded to a newer branch (on Arch, e.g. switch to the `nvidia-580xx-dkms` package from the AUR), otherwise the GTX 1070 will stop working.
+> **Pascal warning:** According to [NVIDIA](https://forums.developer.nvidia.com/t/unix-graphics-feature-deprecation-schedule/60588), the **580** driver branch is the last one that supports Pascal cards. During system updates, make sure the driver is **not** upgraded to a newer branch (on Arch, e.g. switch to the `nvidia-580xx-dkms` package from the AUR), otherwise the GTX 1070 will stop working.
 
 ---
 
@@ -549,7 +549,7 @@ sudo systemctl restart docker
 
 **Without an NVIDIA GPU:** Skip the Container Toolkit part and start the container without `--gpus all`. The DFC then works on the CPU, but optimization only runs at level 0 (see 7.7).
 
-**Windows/WSL2:** According to the Hailo forum, the DFC does not support the GPU under WSL2.
+**Windows/WSL2:** According to the [Hailo forum](https://community.hailo.ai/t/get-error-when-install-ai-software-suite-on-wsl2/17165/4), the DFC does not support the GPU under WSL2.
 
 ---
 
@@ -600,4 +600,4 @@ The exact options for the Hailo-10H (for example `--hw-arch hailo10h`, start and
 - Speech-to-text: [QuartzNet 15x5 German](../speech-to-text/build_hef_fromExternalModel/README.md) (compiles only in parts)
 - Conversational AI: [DistilGPT2](../conversational-ai/build_hef_fromExternalModel/README.md) (parser fails)
 
-**Tested with:** host Garuda Linux (kernel `6.19.11-zen1-1-zen`, NVIDIA driver 580.142, GeForce GTX 1070), Docker image `hailo-dfc:5.1.0` built from the [`Dockerfile`](Dockerfile) in this folder (Ubuntu 24.04, Python 3.12, CUDA 12.5.1, cuDNN 9.10.2, DFC 5.1.0), last used 26.11.2026 for QuartzNet.
+**Tested with:** host Garuda Linux (kernel `6.19.11-zen1-1-zen`, NVIDIA driver 580.142, GeForce GTX 1070), Docker image `hailo-dfc:5.1.0` built on 22.10.2026 from the [`Dockerfile`](Dockerfile) in this folder (Ubuntu 24.04, Python 3.12, CUDA 12.5.1, cuDNN 9.10.2, DFC 5.1.0), last used 26.11.2026 for QuartzNet.

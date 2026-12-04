@@ -6,13 +6,13 @@ Offline transcription of spoken language into text, with the Whisper model runni
 
 **Use case:** you record a short voice note or dictation (German or English) with the Jabra SPEAK 510 and get the text back on the Pi, for example to file notes from a meeting or a lab session without sending audio to a cloud service. Extra hardware: Jabra SPEAK 510 (USB).
 
-**Status (01.12.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line. Measurements for English and German are in chapter 3. In German, Whisper-Base on the Hailo-10H sometimes writes the control token `<|de|>` instead of words; the cause lies in the implementation on the Hailo-10H (3.2). The external model QuartzNet could not be compiled completely (chapter 2). Not tested: the web UI with recording from the Jabra and the second official app `speech_recognition`.
+**Status (04.12.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line and in the web UI. Measurements for English and German are in chapter 3. In German, Whisper-Base on the Hailo-10H sometimes writes the control token `<|de|>` instead of words; the cause lies in the implementation on the Hailo-10H (3.2). The external model QuartzNet could not be compiled completely (chapter 2). The second official app `speech_recognition` runs with Whisper base, but gives English output only (1.2).
 
 Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
 
 | Path | Status |
 |---|---|
-| Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line). Web UI and `speech_recognition` (Whisper tiny/base) are not tested yet |
+| Officially supported models (chapter 1) | Whisper-Base runs with `simple_whisper_chat` on the sample file and on an own English recording. German runs with our script (command line and web UI). `speech_recognition` runs with Whisper base, English output only (1.2) |
 | Unsupported model (chapter 2) | QuartzNet 15x5 German: recognises German on the CPU, but cannot be compiled completely for the Hailo-10H. Blocks 1 to 12 and the output stage compile in parts (138 of 171 convolutions); blocks 13 to 15 crash the compiler even one by one. Not pursued further |
 | Measurements (chapter 3) | Done for Whisper-Base (01.12.2026): own recordings and reference clips in English and German, 8 to 72 s, three runs each ([3.2](#32-results)). Analysis of the `<|de|>` failures in German: they come from the implementation on the Hailo-10H; the original Whisper-Base on the CPU has none ([3.2](#32-results)) |
 
@@ -46,7 +46,7 @@ cat /proc/asound/card2/stream0      # capture: 16 kHz, mono only
 | [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/MODELS.rst) | Pre-compiled Whisper models for the Hailo-10H. Version 5.1.x contains Whisper-Base only; Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer (see 1.2) |
 | [hailo-apps](https://github.com/hailo-ai/hailo-apps) | Four applications that use Whisper on the Hailo-10H: `simple_whisper_chat` (transcribes a WAV file), `voice_assistant` (Whisper, LLM and Piper TTS), `v2a_demo` (wake word, Whisper, tool selection, LLM, TTS) and `speech_recognition` (microphone loop with separate encoder and decoder HEFs). The first three use the `Speech2Text` API of HailoRT, the last one the `InferModel` API |
 | [Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO10H/HAILO10H_audio_classification.rst) | No speech-to-text model. The only audio model for the Hailo-10H is `yamnet` (audio event classification, Model Zoo v5.5.0) |
-| [Hailo Community](https://community.hailo.ai) | Reports on transcription quality of Whisper-Base and on Whisper-Small ignoring the language parameter, see [5](#5-implementation-effort-and-conclusion) |
+| [Hailo Community](https://community.hailo.ai) | Reports on transcription quality of Whisper-Base and on Whisper-Small ignoring the language parameter, see [5](#5-implementation-effort-limits-and-conclusion) |
 
 We start with `simple_whisper_chat`, because it is the smallest official Whisper example (one Python file), needs only `numpy` and the system package `hailo_platform`, and runs the model of the Gen-AI Model Zoo. Hailo tested the `Speech2Text` path with Whisper-Base on "HailoRT 5.1.1 (the Raspberry Pi `apt` packages)" ([`v2a_demo` README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/v2a_demo)), which is the stack we stay on ([root README 2.3](../README.md#23-hailo-software-installation)).
 
@@ -58,7 +58,7 @@ Pre-compiled speech-to-text models for the Hailo-10H. The figures in the first t
 |---|---|---|---|---|
 | Whisper-Base | Gen-AI Model Zoo v5.1.0 / v5.1.1 (`Speech2Text` API) | 74 M | Yes | Runs with `simple_whisper_chat` (1.3) |
 | Whisper-Tiny, Whisper-Small, Whisper-Base (new build) | Gen-AI Model Zoo v5.2.0 and newer | 39 M / 244 M / 74 M | No, marked "> 5.2.0" | Not usable, we stay on 5.1.1 |
-| Whisper base, tiny, tiny.en (encoder and decoder as separate HEFs) | hailo-apps, group `whisper_h8` (`InferModel` API) | 74 M / 39 M / 39 M | Not documented; the HEFs for `hailo10h` load with `hailortcli parse-hef` on HailoRT 5.1.1 | Not run. `parse-hef` (30.11.2026): base encoder 9 and decoder 12 contexts, tiny encoder 10 and decoder 15 contexts, all four "Compatible for: HAILO15H, HAILO10H"; tiny.en not checked ([resources_config.yaml](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/config/resources_config.yaml)) |
+| Whisper base, tiny, tiny.en (encoder and decoder as separate HEFs) | hailo-apps, group `whisper_h8` (`InferModel` API) | 74 M / 39 M / 39 M | Not documented by Hailo; runs on our setup (04.12.2026) | Base runs in file mode (`--audio`), installed and started as in the [app README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/standalone_apps/speech_recognition), hailo-apps 26.10.0, 04.12.2026. `test_en.wav`: "Hello my name is Forpio, I'm living here in Rottenburg,."; `test_de.wav`: "Hello, I'm Heise Fabio and live in Rotenburg." The app has no language option, so German speech came out as English text. Tiny and tiny.en not run. `parse-hef` (30.11.2026): base encoder 9 and decoder 12 contexts, tiny encoder 10 and decoder 15 contexts, all four "Compatible for: HAILO15H, HAILO10H"; tiny.en not checked ([resources_config.yaml](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/config/resources_config.yaml)) |
 
 Details of the Whisper-Base HEF that hailo-apps downloads for HailoRT 5.1.1 (`hailortcli parse-hef`, `ls -lh`, 15.11.2026):
 
@@ -193,7 +193,7 @@ The script counted 3 of 8 words as wrong (37.5 %). Since 30.11.2026 it counts "�
 - "ich" is inserted. The reference sentence was written before the recording; we did not check whether it was spoken.
 - "Rotenburg" instead of "Rothenburg": a place name, as in the English test.
 
-Not tested: the web UI of `code/stt_file.py` with recording from the Jabra, and the app `speech_recognition` (its HEFs load, see 1.2).
+The web UI of `code/stt_file.py` runs on the Pi with upload and recording ([code README](code/README.md)). `speech_recognition` runs, see 1.2.
 
 #### Deviations from the official documentation
 
@@ -418,9 +418,9 @@ compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated
 
 ---
 
-## 5. Implementation effort and conclusion
+## 5. Implementation effort, limits and conclusion
 
-**Effort**
+### Effort
 
 We rate the effort of each part on three levels. The rating is our own expert estimate as the people who did the work. Expert estimation is the most common way to estimate software effort, and formal models are not clearly more accurate ([Jørgensen, 2004](https://doi.org/10.1016/S0164-1212(02)00156-5)). A part gets the highest level for which at least one criterion applies.
 
@@ -435,11 +435,11 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - Measurements (**Medium**): own script [`code/benchmark_stt.py`](code/benchmark_stt.py).
 - Analysis of the German `<|de|>` failures (**Medium**): three own scripts and, for the CPU reference, PyTorch and openai-whisper in a separate venv on the Pi (3.2).
 - External model QuartzNet (**High**): no instructions, compiling on an x86 host with GPU, model cut into parts (chapter 2).
-- `speech_recognition` with separate encoder and decoder HEFs: not run. The HEFs load with `hailortcli parse-hef` (1.2).
 
-**Limits (known so far)**
+### Limits
 
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
+- `speech_recognition` (group `whisper_h8`, separate encoder and decoder HEFs, `InferModel` API): runs with Whisper base on our setup, but has no language option. Our German recording came out as English text (1.2), so for German it is no alternative to the `Speech2Text` path.
 - The model processes audio in 10 s windows (MODELS.rst). Longer recordings work (tested up to 72 s), but words can be missing at window borders: a segment holds at most 31 text tokens, and the API sometimes skips up to one window. Both match the rules of the OpenAI reference implementation ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)); see 3.2.
 - German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones. In 3 of 8 German files the output contains `<|de|>`, followed by a gap of up to one window. Whether a file fails depends on where its speech lies relative to the windows (3.2, simple explanation in [`simplyExplained.md`](simplyExplained.md)). The original Whisper-Base on the CPU of the Pi shows no repetitions on the same audio, also with the 10 s input of the HEF, and less than half the word errors (German 23.2 % instead of 54.0 %); the cause lies in the quantisation or in the decoding loop of HailoRT (3.2). The literature links repetitions to unclear audio and to quantisation ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882); [Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)).
 - `Speech2Text` in HailoRT 5.1.1 has no decoding parameters (beam search, temperature, repetition penalty), which the reference implementation uses against repetitions ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). A failed segment can only be detected in the text afterwards and transcribed again, for example with 0.5 s of silence in front. This removed the failure in all 3 failed files; 3 files are too few to rely on it. Cutting the audio at speech pauses into pieces up to 10 s before the API lowered the WER slightly (German 54.0 % → 48.5 %, English 12.4 % → 11.6 %), but caused new repetitions in other files; shorter pieces made the repetitions more frequent (3.2).
@@ -447,8 +447,9 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 - Proper names are misrecognised: in our English recording both errors were names (Fabio → forpio, Rothenburg → Rottenburg), in the German recording the place name (Rothenburg → Rotenburg). One sentence per language, so this is an observation, not a measurement.
 - Reported by other users, not yet checked by us: a user with the same hardware got transcriptions that matched at most about 40 % of what was said, using `voice_assistant` with Whisper-Base ([thread](https://community.hailo.ai/t/speech-to-text-does-not-work-well-upgrading-to-hailort-5-2-0-using-whisper-small/19003)). Whisper-Small on HailoRT 5.2.0 often answers in English although `language="de"` is set; Whisper-Base does not show this ([thread](https://community.hailo.ai/t/automatic-speech-recognition-pipeline-with-whisper-model/13127/32)).
+- The guide was tested with the versions in the *Tested with* lines. The official documentation and tools changed during the project, and later versions may behave differently.
 
-**Conclusion**
+### Conclusion
 
 Whisper-Base on the Hailo-10H is fast enough for live use: a recording of about 10 s is transcribed in 0.6 to 1.5 s (real-time factor 0.07 to 0.14), the Pi CPU stays almost idle, and no throttling occurred. For English the text is usable for notes (7 % WER on read speech); for German it is not reliable (25 % on one own sentence, 62 % on read audiobook clips) and needs checking by hand. With HailoRT 5.1.1, Whisper-Base is the only official option; larger Whisper models need HailoRT 5.2.0 or newer, and our own German model (QuartzNet) could not be compiled completely. The original Whisper-Base on the CPU of the Pi transcribed the same German audio with less than half the word errors and without repetitions, but about 8 times slower (real-time factor 0.61 instead of 0.08 for the 60.6 s file, 3.2); for German, where accuracy matters more than speed, it is the better choice on this hardware. These ratings rest on one speaker per language and few minutes of audio (3.1).
 
