@@ -2,6 +2,17 @@
 
 The code was written with AI assistance (Claude). **Status (04.12.2026):** the command line mode and the web UI run on the Pi (German, see [capability README, step 5](../README.md#13-setup-example-with-one-model)). Web UI test on 04.12.2026: upload of `test_de.wav` gave the same result as the command line; a 42 s recording with the Jabra SPEAK 510 was transcribed in 3.9 s and ended in the `<|de|>` repetitions described in [T-STT-03](../README.md#t-stt-03-german-output-contains-de-instead-of-words).
 
+---
+
+## Table of Contents
+
+- [Files](#files)
+- [Why own code](#why-own-code)
+- [Setup (once, on the Pi)](#setup-once-on-the-pi)
+- [Usage](#usage)
+
+---
+
 ## Files
 
 | File | Purpose |

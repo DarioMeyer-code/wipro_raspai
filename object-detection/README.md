@@ -1,5 +1,22 @@
 # Object detection (computer vision)
 
+## Table of Contents
+
+- [0. Description and overview](#0-description-and-overview)
+- [1. Officially supported models (AI HAT+ 2)](#1-officially-supported-models-ai-hat-2)
+  - [1.1 Research](#11-research)
+  - [1.2 Supported models](#12-supported-models)
+  - [1.3 Setup example with one model](#13-setup-example-with-one-model)
+- [2. Integration of unsupported models](#2-integration-of-unsupported-models)
+- [3. Measurements](#3-measurements)
+  - [3.1 Method and test setup](#31-method-and-test-setup)
+  - [3.2 Results](#32-results)
+- [4. Troubleshooting for chapters 1 and 2](#4-troubleshooting-for-chapters-1-and-2)
+- [5. Implementation effort, limits and conclusion](#5-implementation-effort-limits-and-conclusion)
+- [6. References](#6-references)
+
+---
+
 ## 0. Description and overview
 
 Live object detection on Camera Module 3 video, with the neural network running on the Hailo-10H of the AI HAT+ 2. The same camera pipeline also runs image classification, pose estimation and instance segmentation, and an external model (NanoDet) that we compiled ourselves.

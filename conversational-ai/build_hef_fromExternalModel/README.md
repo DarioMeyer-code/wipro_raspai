@@ -4,7 +4,7 @@ This folder holds chapter 2 of the [Conversational AI README](../README.md). It 
 
 **Result: not pursued.**
 
-- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for LLMs. Tested with DistilGPT2: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array)).
+- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for LLMs. Tested with DistilGPT2: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)).
 - The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 2.3](../../README.md#23-hailo-software-installation)). See [Why we stop here](#why-we-stop-here).
 
 > **Prerequisite for the experiment:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
@@ -12,7 +12,7 @@ This folder holds chapter 2 of the [Conversational AI README](../README.md). It 
 | File | Purpose |
 |---|---|
 | [`inspect_tflite.py`](inspect_tflite.py) | Prints inputs, outputs and operator counts of a `.tflite` file (steps 3 and 4 below in one script) |
-| [`check_fc.py`](check_fc.py) | Counts `FULLY_CONNECTED` operators with constant weights vs. a computed second input (used for [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array)) |
+| [`check_fc.py`](check_fc.py) | Counts `FULLY_CONNECTED` operators with constant weights vs. a computed second input (used for [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)) |
 
 Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
 
@@ -23,10 +23,10 @@ Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
 - [2.1 Research](#21-research)
 - [2.2 Our chosen model](#22-our-chosen-model)
 - [2.3 Compile to `.hef`](#23-compile-to-hef)
-  - Steps 1 to 6, [result](#result)
 - [2.4 Integration of the compiled `.hef`](#24-integration-of-the-compiled-hef)
-  - [Why we stop here](#why-we-stop-here)
 - [Sources](#sources)
+
+---
 
 ## 2.1 Research
 
@@ -128,7 +128,7 @@ The many `SLICE`/`RESHAPE`/`TRANSPOSE` split the attention into the 12 heads; `M
 hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.har 2>&1 | tee parser_log.txt
 ```
 
-**The parser crashes** with `ValueError: axes don't match array` in `_create_dense_layer`. Short cause: attention multiplies two computed tensors, but the parser expects constant weights for every `FULLY_CONNECTED`. Fix: none with the standard flow. Details: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array).
+**The parser crashes** with `ValueError: axes don't match array` in `_create_dense_layer`. Short cause: attention multiplies two computed tensors, but the parser expects constant weights for every `FULLY_CONNECTED`. Fix: none with the standard flow. Details: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2).
 
 ### Step 6: Cause (container)
 
@@ -136,7 +136,7 @@ hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.ha
 python check_fc.py distilgpt2_64.tflite 2>/dev/null | tee check_fc_log.txt
 ```
 
-Result: 25 `FULLY_CONNECTED` with constant weights, 144 with a computed input; the first computed one (operator 61) is the first attention multiplication. Output and interpretation: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2-valueerror-axes-dont-match-array).
+Result: 25 `FULLY_CONNECTED` with constant weights, 144 with a computed input; the first computed one (operator 61) is the first attention multiplication. Output and interpretation: [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2).
 
 ### Result
 
