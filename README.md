@@ -38,11 +38,11 @@ This README covers everything general: platform, setup, remote access, monitorin
 
 | Part | Use case | Status | Folder |
 |---|---|---|---|
-| Initial setup | Raspberry Pi 5 with AI HAT+ 2 ready for all capabilities: OS, Hailo software, remote access, monitoring | Running and verified (`hailortcli fw-control identify`); open: assembly notes, Tailscale and VNC details, Netdata versions | [Chapter 2](#2-setup), scripts in [setup/](setup/) |
-| Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection) and DistilGPT2 (conversational AI) | [setup_dataflow_compiler_external_models/](setup_dataflow_compiler_external_models/README.md) |
-| Conversational AI | Offline text chat with a local LLM via REST API or browser UI | Official model running, measurements partial | [conversational-ai/](conversational-ai/README.md) |
-| Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German); external model QuartzNet does not compile completely (138 of 171 convolutions), not pursued further | [speech-to-text/](speech-to-text/README.md) |
-| Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done, external model open | [object-detection/](object-detection/README.md) |
+| Initial setup | Raspberry Pi 5 with AI HAT+ 2 ready for all capabilities: OS, Hailo software, remote access, monitoring | Running and verified (`hailortcli fw-control identify`, 04.12.2026) | [Chapter 2](#2-setup), scripts in [setup/](setup/) |
+| Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection), QuartzNet (speech-to-text) and DistilGPT2 (conversational AI) | [setup_dataflow_compiler_external_models/](setup_dataflow_compiler_external_models/README.md) |
+| Conversational AI | Offline text chat with a local LLM via REST API or browser UI | All five catalog models run via the REST API and are measured; Open WebUI needs one setting change; external model DistilGPT2 fails at parsing (DFC 5.1.0) | [conversational-ai/](conversational-ai/README.md) |
+| Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German, command line and web UI); external model QuartzNet does not compile completely (138 of 171 convolutions), not pursued further | [speech-to-text/](speech-to-text/README.md) |
+| Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done; external model NanoDet-Plus-m-1.5x compiled and running | [object-detection/](object-detection/README.md) |
 
 The code in this repository was written with AI assistance (Claude) and tested by us on the setup described in the *Tested with* lines.
 
@@ -137,7 +137,7 @@ Follow the [AI HAT+ documentation](https://www.raspberrypi.com/documentation/acc
 
 Flash Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) with Raspberry Pi Imager, then update once as described in the official docs.
 
-> **We recommend running `sudo apt full-upgrade`. with caution** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel, which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
+> **Caution with `sudo apt full-upgrade`.** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel, which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
 
 Optional: pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
 
@@ -212,7 +212,7 @@ All procedures in this guide are carried out from a client computer over SSH. Ta
 | Tailscale | Encrypted private network (WireGuard mesh VPN) between Pi and clients | Required |
 | SSH | Terminal access; all commands are run this way | Required |
 | VS Code Remote-SSH | Read and edit scripts on the Pi from the laptop | Recommended |
-| VNC (WayVNC server, TigerVNC Viewer) | Graphical desktop of the Pi | Optional if you prevere a Ui|
+| VNC (WayVNC server, TigerVNC Viewer) | Graphical desktop of the Pi | Optional, for a graphical desktop |
 
 > **Recommendation:** use SSH over Tailscale. Tailscale provides a VPN to the Pi and makes every service on the Pi reachable from any network. For example Open WebUI on port 8080, hailo-ollama on port 8000 and Netdata on port 19999.
 
@@ -243,7 +243,7 @@ Skip this if you work in the terminal only. Install TigerVNC Viewer on the clien
 
 > VNC is not suitable for live camera video: preview windows from rpicam-apps and the Picamera2 examples stutter heavily, and TigerVNC froze repeatedly. Use the browser stream from [object-detection](object-detection/README.md) instead.
 
-**Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1 version, TigerVNC Viewer 1.16.2 version.
+**Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1, TigerVNC Viewer 1.16.2.
 
 ### 2.6 Monitoring dashboard (Netdata)
 
@@ -329,6 +329,7 @@ One row per tested model. Figures stay in the capability README.
 |---|---|---|---|---|
 | deepseek_r1_distill_qwen:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Runs out of the box | [conversational-ai](conversational-ai/README.md) |
 | llama3.2:3b, qwen2.5-coder:1.5b, qwen2.5-instruct:1.5b, qwen2:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Run via the REST API (30.11.2026) | [conversational-ai](conversational-ai/README.md) |
+| DistilGPT2 | Conversational AI | Compiled by us (DFC 5.1.0) | Fails at parsing ([T-CA-03](conversational-ai/README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)) | [conversational-ai, chapter 2](conversational-ai/build_hef_fromExternalModel/README.md) |
 | yolov8m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov11m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov5m_wo_spp, yolov11n, yolov11m, yolov11x | Object detection | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs; yolov11x reaches about 15 fps in our browser stream and about 29 fps in hailo-apps | [object-detection](object-detection/README.md) |
@@ -338,6 +339,9 @@ One row per tested model. Figures stay in the capability README.
 | yolov8m_pose | Pose estimation | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs | [object-detection](object-detection/README.md) |
 | yolov5n_seg_h10 | Instance segmentation | `hailo-models` (apt) | Runs; the rpicam demo needs the Pi desktop | [object-detection](object-detection/README.md) |
 | resnet_v1_50_h10 | Image classification | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
+| Whisper-Base | Speech-to-text | Hailo Gen-AI Model Zoo v5.1.0 | Runs (English and German); German output sometimes contains `<\|de\|>` ([T-STT-03](speech-to-text/README.md#t-stt-03-german-output-contains-de-instead-of-words)) | [speech-to-text](speech-to-text/README.md) |
+| Whisper base (separate encoder and decoder HEFs) | Speech-to-text | hailo-apps 26.10.0, `speech_recognition` | Runs, English output only | [speech-to-text, 1.2](speech-to-text/README.md#12-supported-models) |
+| QuartzNet 15x5 German | Speech-to-text | Compiled by us (DFC 5.1.0) | Does not compile completely (138 of 171 convolutions) | [speech-to-text, chapter 2](speech-to-text/build_hef_fromExternalModel/README.md) |
 
 ### 4.2 Known limitations
 
