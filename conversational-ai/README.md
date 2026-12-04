@@ -12,7 +12,7 @@
   - [3.1 Method and test setup](#31-method-and-test-setup)
   - [3.2 Results](#32-results)
 - [4. Troubleshooting for chapters 1 and 2](#4-troubleshooting-for-chapters-1-and-2)
-- [5. Implementation effort and conclusion](#5-implementation-effort-and-conclusion)
+- [5. Implementation effort, limits and conclusion](#5-implementation-effort-limits-and-conclusion)
 - [6. References](#6-references)
 
 ---
