@@ -4,7 +4,7 @@ This folder holds chapter 2 of the [Conversational AI README](../README.md). It 
 
 **Result: not pursued.**
 
-- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for LLMs. Tested with DistilGPT2: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)).
+- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for DistilGPT2 exported as TFLite: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)). An ONNX export was not tried.
 - The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 2.3](../../README.md#23-hailo-software-installation)). See [Why we stop here](#why-we-stop-here).
 
 > **Prerequisite for the experiment:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
@@ -38,9 +38,9 @@ Model files and logs are not committed. They stay in `~/hailo/work` on the PC.
 | Core operations | Convolutions with trained weights | Attention: matrix multiplications between **two computed tensors** (Q·Kᵀ, attention·V) |
 | State | None, every frame is independent | **KV-cache**: keys/values of all earlier tokens are reused for every new token |
 | On the chip | One network | Two network groups: **prefill** (whole prompt) and **token-by-token** (one token per pass, reads/writes the KV-cache) |
-| DFC flow | Documented standard flow | Separate LLM flow, not documented for own models |
+| DFC flow | Documented standard flow | Separate GenAI flow, documented only for pre-optimized Gen-AI Model Zoo models adapted with LoRA (DFC User Guide 5.1.0, section 6.2, p. 154) |
 
-Model files on Hugging Face: the DFC only accepts **ONNX** and **TFLite** (Hailo Dataflow Compiler User Guide v5.1.0, [Hailo Developer Zone](https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw), sign-in required), and needs the **float32** variant (not `int8`, `q4`, `fp16`, …). Safetensors/PyTorch need an export first; GGUF is for llama.cpp/Ollama on the CPU and cannot be used.
+Model files on Hugging Face: the DFC reads **ONNX**, **TFLite** and TensorFlow 2/Keras models (Hailo Dataflow Compiler User Guide v5.1.0, p. 69, [Hailo Developer Zone](https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw), sign-in required), and needs the **float32** variant (not `int8`, `q4`, `fp16`, …). Safetensors/PyTorch need an export first; GGUF is for llama.cpp/Ollama on the CPU and cannot be used.
 
 ### Candidate paths
 
@@ -48,6 +48,7 @@ Model files on Hugging Face: the DFC only accepts **ONNX** and **TFLite** (Hailo
 |---|---|
 | A: standard DFC flow (`hailo parser` → `optimize` → `compiler`) with a small Hugging Face model | Tested with DistilGPT2: **no**, fails at parsing ([2.3](#23-compile-to-hef)) |
 | B: community pipeline [l-nmch/hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) | **Not with 5.1.1**: needs the 5.3.0 stack on PC and Pi (table below). Not run |
+| C: official GenAI flow with LoRA (DFC User Guide 5.1.0, section 6.2, p. 154) | **No**: starts from a pre-optimized HAR of a Gen-AI Model Zoo model and only adds a LoRA adapter, so it cannot bring in an external model. The LoRA tutorial needs a GPU with at least 24 GB and at least 160 GB RAM (p. 60), our GTX 1070 has 8 GB. Not run |
 
 Path B in detail: the pipeline (MIT, unofficial, reverse-engineered, release v0.3.0, 02.10.2026) uses the LLM flow of the DFC. It takes a Hugging Face model ID, exports its own ONNX, splits prefill and token-by-token, adds the KV-cache and produces one self-contained `.hef` that hailo-ollama serves like a Zoo model (it would then appear in Open WebUI without extra code).
 
@@ -140,9 +141,9 @@ Result: 25 `FULLY_CONNECTED` with constant weights, 144 with a computed input; t
 
 ### Result
 
-The standard DFC flow fails for a transformer LLM already at **parsing**, because attention multiplies two computed tensors. Cutting the graph (as after the last convolutions for NanoDet) does not help: attention is in every layer. Even a successful parse would leave a model without KV-cache input that hailo-ollama cannot serve.
+For DistilGPT2 as a TFLite export, the standard DFC flow fails already at **parsing**, because attention multiplies two computed tensors. Cutting the graph (as after the last convolutions for NanoDet) does not help: attention is in every layer. Even a successful parse would leave a model without KV-cache input that hailo-ollama cannot serve.
 
-Limits: tested with DFC 5.1.0 and a TFLite export. An ONNX export or a newer DFC may represent attention differently.
+Limits: tested with DFC 5.1.0 and a TFLite export only. The DFC User Guide 5.1.0 maps TFLite `FULLY_CONNECTED` only to a dense layer with constant weights (p. 70). For ONNX it lists MatMul between two computed tensors and multi-head attention (p. 74). We did not try an ONNX export.
 
 **Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1), Garuda Linux host (i7-4790, 31 GB RAM, GTX 1070), `distilbert/distilgpt2` `64.tflite`, 29.10.2026.
 
@@ -156,13 +157,14 @@ Not reached: no `.hef` was produced in 2.3, and path B was not run.
 2. **Backporting is not an option:** the pipeline relies on undocumented, version-dependent DFC functions and is validated on 5.3.0 only. Running it with DFC 5.1.0 would be a research project of its own.
 3. **Benefit:** even with 5.3.0, only a 25M-parameter story model produces coherent text. It would demonstrate feasibility, not a usable assistant, while the Zoo models (1.5–3B) already cover the use case.
 
-**Conclusion:** with the supported Raspberry Pi stack (5.1.1), external LLMs cannot be compiled for the Hailo-10H. The conversational AI capability uses the Gen-AI Model Zoo models. Revisit this once Raspberry Pi ships a newer `hailo-h10-all`.
+**Conclusion:** with the supported Raspberry Pi stack (5.1.1), we did not get an external LLM compiled for the Hailo-10H: the TFLite export fails at parsing, an ONNX export was not tried, and the only known end-to-end path needs 5.3.0. The conversational AI capability uses the Gen-AI Model Zoo models. Revisit this once Raspberry Pi ships a newer `hailo-h10-all`.
 
 ---
 
 ## Sources
 
 - [distilbert/distilgpt2 (Hugging Face)](https://huggingface.co/distilbert/distilgpt2)
+- Hailo Dataflow Compiler User Guide, release 5.1.0 ([Hailo Developer Zone](https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw), sign-in required): supported TFLite and ONNX layers (pp. 70, 74), GenAI workflow (section 6.2, p. 154), LoRA tutorial requirements (p. 60)
 - [l-nmch/hailo-10h-llm-compiler (GitHub)](https://github.com/l-nmch/hailo-10h-llm-compiler): README, `docs/status.md`, `docker/README.md`, release v0.3.0
 - [I compiled an LLM for the hailo-10h (Hailo Community, 24.08.2026)](https://community.hailo.ai/t/i-compiled-an-llm-for-the-hailo-10h/19685)
 - [Bringing Generative AI to the Edge: LLM on Hailo-10H (Hailo Blog)](https://hailo.ai/blog/bringing-generative-ai-to-the-edge-llm-on-hailo-10h/)

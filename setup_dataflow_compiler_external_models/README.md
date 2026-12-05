@@ -108,7 +108,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 | Raspberry Pi with Hailo-10H | – |
 | HailoRT | 5.1.1 |
 
-> **Match the versions:** The DFC version must match the HailoRT version on the Pi (Hailo-10H → DFC 5.x, Hailo-8/8L → DFC 3.x). DFC 5.1.0 and HailoRT 5.1.1 belong to the same 5.1 line. The exact compatibility is listed in the release notes. Check the HailoRT version on the Pi with:
+> **Match the versions:** The DFC version must match the HailoRT version on the Pi (Hailo-10H → DFC 5.x, Hailo-8/8L → DFC 3.x). DFC 5.1.0 and HailoRT 5.1.1 belong to the same 5.1 line. The exact compatibility is listed in the AI SW Suite User Guide, section 5.1, table 2 (see [chapter 2](#2-decisions-and-rationale)). Check the HailoRT version on the Pi with:
 > ```bash
 > hailortcli --version
 > ```
@@ -464,7 +464,7 @@ apt-cache madison libcudnn9-cuda-12
 [info] No GPU chosen and no suitable GPU found, falling back to CPU.
 ```
 
-**Why this matters:** Without a detected GPU, the DFC sets the optimization level to 0. Quantization is then not optimized for accuracy, and no compression is used. Compilation still works, but the model becomes less accurate.
+**Why this matters:** Without a detected GPU, the DFC sets the optimization level to 0 (DFC User Guide 5.1.0, p. 94: default level 0 for CPU only). Quantization is then not optimized for accuracy, and no compression is used. Compilation still works, but the model becomes less accurate.
 
 **First attempt: adjust CUDA and cuDNN versions.** Our first image used `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04` (CUDA 12.6, cuDNN 9, no `nvcc`). We switched to exactly **CUDA 12.5.1 and cuDNN 9.10** as required by the User Guide (`-devel` image + cuDNN via apt). Result: the versions matched, but the message persisted.
 
@@ -505,6 +505,8 @@ CUDA_VISIBLE_DEVICES=0 hailo -h
 CUDA_VISIBLE_DEVICES=0 python -c "import hailo_model_optimization, tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
 # → [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
 ```
+
+> Note: the DFC User Guide 5.1.0 (p. 84) says that in Hailo's Docker the GPU is only used if TensorFlow is imported before the DFC packages. Our check works with `CUDA_VISIBLE_DEVICES=0`; if the GPU is still not found, import `tensorflow` first.
 
 > With multiple GPUs, set the appropriate index (as shown by `nvidia-smi`). Alternatively, set the variable at startup instead of in the image: `docker run -e CUDA_VISIBLE_DEVICES=0 …`
 
@@ -547,9 +549,9 @@ sudo systemctl restart docker
 
 **Directly on Ubuntu without Docker:** On a native Ubuntu 24.04, you can also work without Docker, as described in the User Guide (venv + `pip install` of the wheel). In that case, CUDA 12.5.1 and cuDNN 9.10 must be installed on the host. The fixes from 7.3, 7.4 and 7.7 (setuptools, typeguard, `CUDA_VISIBLE_DEVICES`) apply there as well.
 
-**Without an NVIDIA GPU:** Skip the Container Toolkit part and start the container without `--gpus all`. The DFC then works on the CPU, but optimization only runs at level 0 (see 7.7).
+**Without an NVIDIA GPU:** Skip the Container Toolkit part and start the container without `--gpus all`. The DFC then works on the CPU, but optimization only runs at level 0 (see 7.7; DFC User Guide 5.1.0, p. 94).
 
-**Windows/WSL2:** According to the [Hailo forum](https://community.hailo.ai/t/get-error-when-install-ai-software-suite-on-wsl2/17165/4), the DFC does not support the GPU under WSL2.
+**Windows/WSL2:** According to the [Hailo forum](https://community.hailo.ai/t/get-error-when-install-ai-software-suite-on-wsl2/17165/4), the DFC does not support the GPU under WSL2. The DFC User Guide 5.1.0 says the same (p. 23: WSL2 "does not currently support GPU").
 
 ---
 

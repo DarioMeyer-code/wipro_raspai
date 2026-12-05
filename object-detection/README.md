@@ -240,7 +240,7 @@ Videos B and C come with hailo-apps, so you can repeat our measurements, for exa
 What the values mean:
 
 - **Hailo ms:** time of one `hailo.run()` call from Python. It covers sending the frame to the Hailo-10H, the inference and returning the outputs. Post-processing on the CPU, drawing and video decoding are not included. Our scripts process one frame at a time. Programs that work on several frames at once, such as hailo-apps, can reach more frames per second than 1000 divided by Hailo ms ([3.2](#32-results)).
-- **Chip alone:** how many frames per second the Hailo-10H manages by itself, measured with Hailo's test tool, without Python and image transfer.
+- **Chip alone:** throughput of the Hailo-10H measured with `hailortcli run2`. The tool sends random input over PCIe and keeps several frames in flight; no Python, no camera or image decoding (HailoRT User Guide 5.1.0, p. 103). The value is frames per second, not a time per frame.
 - **fps in the stream:** frames per second of the whole loop (getting the frame, Hailo, post-processing on the CPU and drawing), whose steps run one after the other. The camera delivers at most 30 frames per second.
 
 ### 3.2 Results
@@ -278,9 +278,9 @@ Observations:
 - The Hailo time depends on the model, not on the scene. On videos A, B and C it differs by less than 1 ms per model (values for A in the CSV file), and p95 lies only about 0.5 ms above the median.
 - Model size decides the time per frame on the Hailo-10H. Processed one frame at a time, as in our benchmark and stream, models up to size m need less than 33 ms per call, which is the interval between two frames at 30 fps. `yolov11x` needs about 57 ms.
 - Our browser stream handles one frame at a time: get the frame, run the Hailo, draw, encode and send it. Only then does it take the next frame. With the camera, frames that arrive in the meantime are skipped, because Picamera2 keeps the last frame it received and may return it on the next request ([Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 4.2.1). With a test video, the stream reads every frame in order, so the video plays more slowly instead (`get_frame()` in [`code/stream_detection.py`](code/stream_detection.py)). Measured with the camera on 29.11.2026, 300 frames per model: `yolov8m_h10` about 28 fps, `yolov11x` about 15 fps (about every second camera frame). With test video B, `yolov11x` plays at about 46 % of the original speed.
-- hailo-apps runs the same models in a GStreamer pipeline. Its stages work in parallel, and the detection app uses batch size 2 by default (`detection_pipeline.py`). With `hailo-detect`, `yolov11x` reached about 29 fps with the camera and with test video B (29.11.2026). Large models therefore run close to real time in hailo-apps, but not in our stream.
+- hailo-apps runs the same models in a GStreamer pipeline built on TAPPAS (AI SW Suite User Guide 2026-10, p. 4). Its stages work in parallel, and the detection app uses batch size 2 by default (`detection_pipeline.py`). With `hailo-detect`, `yolov11x` reached about 29 fps with the camera and with test video B (29.11.2026). Large models therefore run close to real time in hailo-apps, but not in our stream.
 - The same network from both sources (`yolov11m_h10` and `yolov11m`) runs at the same speed.
-- From Python, a frame takes longer than the chip alone needs (`yolov8m_h10`: 26.6 ms instead of 13 ms at 76 fps), because the image is transferred and the outputs are returned and converted. For `yolov5n_seg_h10`, with about 3.8 million output values per frame, this share is largest (83 ms instead of 21 ms). We did not measure the share of each step.
+- From Python, a frame takes 26.6 ms with `yolov8m_h10`. `run2` reaches 76 fps for the same model, which corresponds to 13 ms per frame, but as a throughput with several frames in flight, not as a time per frame. The two values are therefore not directly comparable. **Assumption:** the difference comes from processing one frame at a time in Python (no overlap) plus returning and converting the outputs. For `yolov5n_seg_h10`, with about 3.8 million output values per frame, the gap is largest (83 ms per frame from Python, 21 ms derived from the `run2` throughput). We did not measure the share of each step.
 - No throttling (`vcgencmd get_throttled` returns `0x0`), and the main chip of the Raspberry Pi stayed below about 60 °C.
 
 #### External model NanoDet: CPU vs. Hailo
@@ -319,7 +319,7 @@ Cup and cell phone are among the 80 COCO classes of all models, so the differenc
 - **Parameters:** the numbers a network learns during training. More parameters let a model tell finer details apart, but make it slower. `yolov11n` has 2.6 million, `yolov8m` 25.9 million ([Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/), [Ultralytics YOLOv8](https://docs.ultralytics.com/models/yolov8/)).
 - **mAP (mean average precision):** how well a model finds the objects in the COCO test images, on a scale from 0 to 100. On the Hailo-10H, Hailo lists 38.1 for `yolov11n` and 49.3 for `yolov8m` ([Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst)). NanoDet-Plus-m-1.5x reaches 34.1 ([NanoDet](https://github.com/RangiLyu/nanodet)).
 
-We assume that small objects held in the hand, like the cup and the phone, are the first ones the smaller models miss. In addition, the YOLO models drop every box below 0.2 already on the chip, so a lower threshold cannot bring them back.
+We assume that small objects held in the hand, like the cup and the phone, are the first ones the smaller models miss. In addition, the NMS included in the YOLO HEFs drops boxes below its score threshold (**assumption:** 0.2; we did not read the value from the HEF) before our code sees them. Lowering the threshold in our code therefore cannot bring them back. HailoRT can change the HEF threshold at runtime (`set_nms_score_threshold`, HailoRT User Guide 5.1.0, p. 322); we did not use it.
 
 **Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, scripts in [`code/`](code/README.md), hailo-apps 26.10.0, 13.10.–29.11.2026.
 
@@ -392,11 +392,11 @@ We rate the effort of each part on three levels. The rating is our own expert es
 ### Limits
 
 - Only 3 of the 6 documented vision demos work on the Hailo-10H. The other three run without detections and still exit with code 0 (T-OD-01).
-- The official examples are built for a local desktop. For remote work you need your own stream.
+- The official examples are built for a local desktop (the TAPPAS User Guide 5.1.0 states that its application examples require a monitor, p. 4). For remote work you need your own stream.
 - The camera can be opened by one process at a time (`Device or resource busy`). Stop the stream before you run a benchmark or another camera program.
 - Pose and segmentation need post-processing on the CPU (about 28 ms per frame), which limits them to 8 to 15 fps in our stream.
 - Our browser stream processes one frame at a time. Large models such as `yolov11x` reach about 15 fps in it, while hailo-apps reaches about 29 fps with the same model. For large models in live use, build on hailo-apps or process several frames at once.
-- An external model needs an x86 host with the Dataflow Compiler and its own post-processing on the Pi. Transformer-based detectors (DETR family) were not attempted. Community reports describe them failing at the parse step on the Hailo-10H ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979)).
+- An external model needs an x86 host with the Dataflow Compiler and its own post-processing on the Pi. Transformer-based detectors (DETR family) were not attempted. Without a Hailo recipe, community reports describe them failing at the parse step on the Hailo-10H ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979)). Hailo itself ships transformer models such as DETR and ViT with recipes, partly with LayerNorm replaced (Hailo Model Zoo User Guide v5.1.0, changelog).
 - Accuracy was only assessed qualitatively, without annotated data.
 - The guide was tested with the versions in the *Tested with* lines. The official documentation and tools changed during the project, and later versions may behave differently.
 
@@ -418,6 +418,8 @@ Accessed between 12.10. and 25.11.2026.
 - picamera2-examples (BSD-2-Clause). https://github.com/raspberrypi/picamera2-examples
 - hailo-apps. https://github.com/hailo-ai/hailo-apps · Installation guide: https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md
 - Hailo Model Zoo v5.1.0. https://github.com/hailo-ai/hailo_model_zoo · Hailo-10H models: https://github.com/hailo-ai/hailo_model_zoo/tree/v5.1.0/docs/public_models/HAILO10H · object detection with mAP: https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst
+- Hailo: Model Zoo User Guide, release v5.1.0 (changelog, transformer models). Hailo Developer Zone, sign-in required: https://hailo.ai/developer-zone/documentation/
+- Hailo: HailoRT User Guide, release 5.1.0 (`hailortcli run2`, p. 103; `set_nms_score_threshold`, p. 322), TAPPAS User Guide, release 5.1.0 (p. 4), AI SW Suite User Guide, release 2026-10 (p. 4). Hailo Developer Zone, sign-in required
 - Hailo Community: Hailo-10H on RPi5, DFC conversion failures with transformer-based models. https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979
 - OpenCV Zoo, NanoDet-Plus. https://huggingface.co/opencv/object_detection_nanodet · original project with mAP values: https://github.com/RangiLyu/nanodet
 - Ultralytics: YOLO11 and YOLOv8 model pages (number of parameters). https://docs.ultralytics.com/models/yolo11/ · https://docs.ultralytics.com/models/yolov8/

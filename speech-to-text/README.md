@@ -105,7 +105,7 @@ Steps 0 and 1 below are our own checks and are not part of the official instruct
 pgrep -af "hailo-ollama|stream|detect"
 ```
 
-Reason: with HailoRT 5.1.1 we use the Hailo-10H from one process at a time. Sharing the device with hailo-ollama is only documented from Gen-AI Model Zoo 5.3.0 on (`HAILO_OLLAMA_VDEVICE_GROUP_ID`, [CHANGELOG](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/CHANGELOG.rst)). We did not test what happens if both run.
+Reason: HailoRT 5.1.0 lets several processes share the Hailo-10H if they use the same group ID (HailoRT User Guide 5.1.0, section 6.8, p. 99). hailo-ollama can set this ID only from Gen-AI Model Zoo 5.3.0 on (`HAILO_OLLAMA_VDEVICE_GROUP_ID`, [CHANGELOG](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/CHANGELOG.rst)). While hailo-ollama has a model loaded, other processes cannot open the device (see [conversational-ai, chapter 5](../conversational-ai/README.md#5-implementation-effort-limits-and-conclusion)). We did not test speech-to-text and hailo-ollama together.
 
 **Step 1: check that the Python API is available.** Run from your home directory, otherwise HailoRT warns that it cannot write `hailort.log` ([root README 2.4](../README.md#24-verification)):
 
@@ -114,7 +114,7 @@ cd ~
 python3 -c "from hailo_platform.genai import Speech2Text, Speech2TextTask; print('Speech2Text ok')"
 ```
 
-Output on our setup: `Speech2Text ok`. The system package of HailoRT 5.1.1 includes the `Speech2Text` Python API, although the Gen-AI Model Zoo table lists only "CPP" as inference API for Whisper-Base (deviation D2).
+Output on our setup: `Speech2Text ok`. The Gen-AI Model Zoo table lists only "CPP" as inference API for Whisper-Base, but the HailoRT User Guide 5.1.0 documents the Python classes (section 18.1.4, p. 347), and they are part of the HailoRT 5.1.1 system package (D2).
 
 **Step 2: download Whisper-Base.**
 
@@ -219,8 +219,8 @@ Reference: [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps
 | # | Docs say | Finding on our setup | Details |
 |---|---|---|---|
 | D1 | Install the Gen-AI dependencies with `pip install -e ".[gen-ai]"` before running the Gen-AI applications | Not done. `simple_whisper_chat` needs only NumPy, which the hailo-apps venv already contains. The extra installs packages for the other Gen-AI apps (`piper-tts`, `sounddevice`, `openwakeword`, ...) | Step 3 ran without it |
-| D2 | Gen-AI Model Zoo 5.1.1: inference API of Whisper-Base is "CPP" | The Python API `hailo_platform.genai.Speech2Text` is available in HailoRT 5.1.1 and works | Step 1 and step 3 |
-| D3 | `simple_whisper_chat` README: WAV files with any sample rate, mono or stereo | The script reads the samples as 16-bit values and passes them on without resampling or downmixing (`simple_whisper_chat.py`, commit `c61f843`). **Assumption** (not tested): other sample rates or stereo files give wrong text. Record 16 kHz mono | Next steps above |
+| D2 | Gen-AI Model Zoo 5.1.1 lists "CPP" as the only inference API for Whisper-Base | We use the Python API `hailo_platform.genai.Speech2Text`, which the HailoRT User Guide 5.1.0 documents (section 18.1.4, p. 347). The two Hailo sources disagree; the Python API works on HailoRT 5.1.1 | Step 1 and step 3 |
+| D3 | `simple_whisper_chat` README: WAV files with any sample rate, mono or stereo | The script reads the samples as 16-bit values and passes them on without resampling or downmixing (`simple_whisper_chat.py`, commit `c61f843`). HailoRT expects float32 audio at 16 kHz, mono (HailoRT User Guide 5.1.0, pp. 102, 292), so other sample rates or stereo files are passed on in a format the model does not expect (not tested). Record 16 kHz mono | Next steps above |
 
 Found later in the measurements: in German, the output sometimes contains the control token `<|de|>` instead of words, and parts of the recording are missing ([T-STT-03](#t-stt-03-german-output-contains-de-instead-of-words)). The test sentence of step 5 is not affected.
 
@@ -301,9 +301,9 @@ We counted the text tokens per segment with the Whisper tokenizer (multilingual 
 - Gaps of 2 to 8 s between segments also occur without any control token, for example from 49.66 to 57.66 s in the 60.6 s file with 0.5 s shift. This fits the missing words at segment borders above; we did not repeat the test for English.
 - Whether a file fails depends on where its speech lies relative to the windows. With 0.5 s of silence in front, none of the 3 files fails. In clip 4705_13109_000001, "bei ihren Technik" is followed by repeated `<|de|>` at 0 and 1 s shift, but not at 0.5, 2 or 3 s. The 60.6 s file contains the same clip and repeats `<|de|>` at the same words with 3 s shift. The shift alone changes the WER of the 60.6 s file between 38 % and 61 % (control tokens removed before counting).
 - The text of the previous segment is not the cause: the 10 s pieces transcribed alone also contain `<|de|>`, partly at other places. The API does not cut fixed 10 s windows; it moves on by the timestamps the decoder writes (segments start at 6.72 s, 18.32 s and so on). Our 10 s pieces therefore do not match the API's windows exactly.
-- Repetitions also occur without control tokens (`hab''''…`, "Erfindung, Erfindung, Erfindung", `Kreuäääää`), and once a timestamp token (`<|0.04|>`) appeared in the text. Repetition loops are a known failure of Whisper with greedy decoding; OpenAI uses beam search with 5 beams and temperature fallback against them ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). In HailoRT 5.1.1, `generate_all_segments` accepts only `audio_data`, `task`, `language` and `timeout_ms` (`inspect.signature`, 01.12.2026), so no decoding parameter can be set.
+- Repetitions also occur without control tokens (`hab''''…`, "Erfindung, Erfindung, Erfindung", `Kreuäääää`), and once a timestamp token (`<|0.04|>`) appeared in the text. Repetition loops are a known failure of Whisper with greedy decoding; OpenAI uses beam search with 5 beams and temperature fallback against them ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). In HailoRT 5.1.1, `generate_all_segments` accepts only `audio_data`, `task`, `language` and `timeout_ms` (`inspect.signature`, 01.12.2026; the HailoRT User Guide 5.1.0 lists only task and language as generator parameters, pp. 293, 347), so no decoding parameter can be set.
 
-**Comparison with the reference implementation.** HailoRT does not publish the decoding loop of `Speech2Text`. The reference implementation of OpenAI ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)) has three rules that match our results. Whether HailoRT uses the same rules is an **assumption**.
+**Comparison with the reference implementation.** HailoRT does not publish the decoding loop of `Speech2Text`; according to Hailo, the whole pipeline including tokenization and post-processing runs on the Hailo device (HailoRT User Guide 5.1.0, p. 292). The reference implementation of OpenAI ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)) has three rules that match our results. Whether HailoRT uses the same rules is an **assumption**.
 
 - Token limit: the reference samples at most half of the decoder's text context (`sample_len = n_text_ctx // 2`), and the first sampled token must be a timestamp. With the 64-token sequence of `out-seq-64` this gives 32 tokens: one timestamp and 31 text tokens, which is the limit we measured ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py): `sample_len` in `DecodingTask`, first token in `ApplyTimestampRules`).
 - Skipped audio: if a window ends with a single timestamp, the reference treats the rest of the window as silence and moves on by the full window. If the decoder writes no complete pair of timestamps, it also moves on by the full window. This matches the 0.04 s segments followed by a jump of 9.96 s, and the segments cut at 10.0 s ([`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py): `single_timestamp_ending` and `seek += segment_size`).
@@ -367,9 +367,9 @@ Either the input shape doesn't match the kernel shape, or the calculated groups 
 Kernel features: 64 Input features: 1000 Groups: 15
 ```
 
-**Cause:** the model uses 1D convolutions on a 3D input `[batch, 64 mel bands, time]`. The parser reads the time axis (1000) as the channel axis, so the depthwise convolution with 64 groups does not fit (1000 ÷ 64 = 15). The same message is reported in the Hailo Community for the 1D convolution of distil-whisper ([thread](https://community.hailo.ai/t/using-rpi5-hailo8-ai-hat-26-tops-for-local-voice-transcription/16092)).
+**Cause:** the model uses 1D convolutions on a 3D input `[batch, 64 mel bands, time]`. The DFC assumes `[batch, width, channels]` for a 3D input by default (DFC User Guide 5.1.0, p. 176), so the parser reads the time axis (1000) as the channel axis, and the depthwise convolution with 64 groups does not fit (1000 ÷ 64 = 15). The same message is reported in the Hailo Community for the 1D convolution of distil-whisper ([thread](https://community.hailo.ai/t/using-rpi5-hailo8-ai-hat-26-tops-for-local-voice-transcription/16092)).
 
-**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef_fromExternalModel/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime.
+**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef_fromExternalModel/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime. Alternative, not tested: the parser option `--input-format` (`net_input_format` in the Python API) describes the axes explicitly for exactly this case, `[B, C, N]` (DFC User Guide 5.1.0, changelog, p. 11; preview).
 
 **Verification:** `same best character per time step: 100.0 %`, and `hailo parser` ends with `Saved HAR to: .../quartznet_de.har`.
 
@@ -479,6 +479,7 @@ Accessed between 29.10. and 01.12.2026.
 **Official documentation and repositories**
 - Raspberry Pi Ltd.: AI software. https://www.raspberrypi.com/documentation/computers/ai.html
 - Hailo Model Zoo GenAI, MODELS.rst and CHANGELOG. https://github.com/hailo-ai/hailo_model_zoo_genai
+- Hailo: HailoRT User Guide, release 5.1.0, section 6.8 (multi-process), section 18.1.4 (Python `Speech2Text` classes). Hailo Developer Zone, sign-in required: https://hailo.ai/developer-zone/documentation/
 - hailo-apps (commit `c61f843`). https://github.com/hailo-ai/hailo-apps · installation guide: https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md
   - `simple_whisper_chat`: https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/simple_whisper_chat
   - `v2a_demo`: https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/gen_ai_apps/v2a_demo

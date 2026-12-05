@@ -25,7 +25,7 @@ Example model: NanoDet-Plus-m-1.5x (416×416) from the OpenCV Model Zoo on Huggi
 We were looking for an object-detection model that Hailo does not support on the Hailo-10H. Our criteria (research 22.–23.10.2026):
 
 - The model is not in the [Hailo Model Zoo v5.1.0](https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst), so there is no Hailo recipe (end nodes, model script, NMS configuration) to copy.
-- It is a convolutional network, because a community report describes transformer-based models failing on the Hailo-10H already at the parse step ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979)).
+- It is a convolutional network, so that compiling without a Hailo recipe has a good chance to work. A community report describes transformer-based models failing on the Hailo-10H already at the parse step ([Hailo Community, 2026](https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979)). Hailo itself ships transformer models such as DETR and ViT with recipes, partly with LayerNorm replaced (Hailo Model Zoo User Guide v5.1.0, changelog, pp. 5–8), and the DFC lists LayerNorm and attention layers for ONNX (DFC User Guide 5.1.0, p. 74).
 - A float ONNX or TFLite file is available, and the license allows its use in this project.
 
 | Candidate | Source | What it does | Assessment |
@@ -33,7 +33,7 @@ We were looking for an object-detection model that Hailo does not support on the
 | NanoDet-Plus-m-1.5x | [OpenCV Zoo on Hugging Face](https://huggingface.co/opencv/object_detection_nanodet) (Apache-2.0), original project [RangiLyu/nanodet](https://github.com/RangiLyu/nanodet) | Detects the 80 COCO classes, small anchor-free CNN, input 416×416 | NanoDet-Plus is not in the Model Zoo v5.1.0. The Zoo only has three NanoDet variants with a RepVGG backbone (`nanodet_repvgg`, `nanodet_repvgg_a12`, `nanodet_repvgg_a1_640`). Float ONNX and reference pre- and post-processing (`nanodet.py`) are available. Same classes as the YOLO models, so results on the same test video are comparable. Also runs with OpenCV on the Pi CPU, which allows a CPU vs. Hailo comparison with the same model. Chosen |
 | PicoDet-S "SpotPredator" | [JZVince/spotpredator-picodet](https://huggingface.co/JZVince/spotpredator-picodet) (Apache-2.0), based on Baidu [PaddleDetection](https://github.com/PaddlePaddle/PaddleDetection) | Detects predators (coyote, fox, bird of prey) to protect chickens, input 640×640 | Not in the Model Zoo, available as TFLite, so it would test the second input format of the DFC. Not chosen, because the training images are only partly public, which makes calibration harder, and the classes cannot be tested live in an office |
 | YOLOX (original) | [Megvii YOLOX](https://github.com/Megvii-BaseDetection/YOLOX) (Apache-2.0), ONNX export | Detects the 80 COCO classes | The Model Zoo only has modified variants (`yolox_tiny`, `yolox_s_leaky`, `yolox_s_wide_leaky`, `yolox_l_leaky`). Not pursued after NanoDet was chosen |
-| RF-DETR Nano and other DETR-type detectors | [RF-DETR](https://rfdetr.roboflow.com/latest/) (Apache-2.0) | Transformer-based detectors | Not attempted. Attention and LayerNorm layers fit the Hailo-10H poorly (see the community report above), and the [Ultralytics Hailo export](https://docs.ultralytics.com/integrations/hailo) does not accept RT-DETR |
+| RF-DETR Nano and other DETR-type detectors | [RF-DETR](https://rfdetr.roboflow.com/latest/) (Apache-2.0) | Transformer-based detectors | Not attempted. There is no Hailo recipe for these models, the community report above describes transformer models failing at the parse step, and the [Ultralytics Hailo export](https://docs.ultralytics.com/integrations/hailo) does not accept RT-DETR |
 
 For every model in the Hailo Model Zoo, Hailo ships a recipe, a configuration with the end nodes, the model script (`.alls`) and the NMS settings used to compile it. A model with a recipe can be compiled by following it. We chose a model without one on purpose. The recipes of the RepVGG variants do not cover NanoDet-Plus, so we worked out the end nodes, the model script and the post-processing from the ONNX graph and the reference implementation (Steps 2 to 5). We had also planned a control run with a model that has a complete recipe (YOLO11n), to compare our toolchain with Hailo's. We left it out because NanoDet compiled and ran on the first attempt, with almost the same detections as the original ONNX model on the CPU (see [Possible improvements](#possible-improvements)).
 
@@ -122,7 +122,7 @@ What the reference implementation `nanodet.py` in the Hugging Face repository te
 python inspect_onnx.py nanodet.onnx
 ```
 
-**Why:** The parser needs to know where the network ends on the chip. Many detection models end with reshaping and activation layers that bring no benefit on the accelerator or are not supported there. We cut the graph right after the last convolutions and do the rest on the CPU.
+**Why:** The parser needs to know where the network ends on the chip. Many detection models end with reshaping and activation layers that bring no benefit on the accelerator or are not supported there. We cut the graph right after the last convolutions and do the rest on the CPU. Hailo's Dataflow Compiler Studio (preview) suggests start and end nodes graphically (DFC User Guide 5.1.0, section 1.2.6, p. 5); we did not use it.
 
 **Our output (shortened):**
 
@@ -167,8 +167,8 @@ hailo parser onnx nanodet.onnx \
 **Watch out:**
 
 - The parser asks: *"Would you like to add nms postprocess command to the model script? (y/n)"*. We answered `n`.
-  - Hailo's built-in NMS expects YOLO-style heads with separate box and class convolutions. NanoDet combines both in one 112-channel conv, and computes box centers slightly differently (`x·stride + 0.5·(stride − 1)` instead of `(x + 0.5)·stride`).
-  - The remaining post-processing works on small tensors and takes about 2.8 ms per frame on the Pi CPU (see [Postprocessing on the Pi](#postprocessing-on-the-pi)). On-chip NMS could be revisited if it becomes a bottleneck.
+  - The DFC User Guide 5.1.0 lists NanoDet as compatible with the YOLOv8 NMS post-processing (section 5.1.5, p. 78). We did not try it. **Assumption:** the built-in NMS would not decode our heads correctly, because NanoDet-Plus puts box and class values in one 112-channel conv, uses `reg_max = 7`, and computes box centers as `x·stride + 0.5·(stride − 1)` instead of `(x + 0.5)·stride`.
+  - The remaining post-processing works on small tensors and takes about 2.8 ms per frame on the Pi CPU (see [Postprocessing on the Pi](#postprocessing-on-the-pi)). Hailo's NMS post-processing (which runs on a CPU, not in the neural network core; DFC User Guide, p. 78) could be tried if this becomes a bottleneck.
 - If the parser proposes its own end nodes, decline and use the three above.
 
 **Result:** `nanodet.har`
@@ -230,7 +230,7 @@ model_optimization_flavor(optimization_level=2, compression_level=0)
 ```
 
 - Line 1 adds the mean/std normalization from `nanodet.py` as the first layer on the chip. The values are in BGR order, as in the original model. The Pi then only resizes the raw camera image and sends uint8 data, without floating-point arithmetic on the CPU.
-- Line 2 sets optimization level 2, which enables the fine-tuning described in Step 4 and requires a GPU. `compression_level=0` turns off additional weight compression, because the model is small enough without it.
+- Line 2 sets optimization level 2, which enables the fine-tuning described in Step 4 and requires a GPU. `compression_level=0` keeps all weights at 8 bit, because the model is small enough without compression (level 1, the default, would store part of the weights in 4 bit; DFC User Guide 5.1.0, p. 94).
 
 #### Run
 
@@ -248,12 +248,12 @@ This took a few minutes on our GTX 1070.
 | Log line | Meaning |
 |---|---|
 | `Using dataset with 64 entries for calibration` | The statistics collector uses 64 images by default. |
-| `Quantization-Aware Fine-Tuning: Dataset didn't have enough data for dataset_size of 1024. Quantizing using calibration size of 512` | Fine-tuning prefers 1024 images and used our 512. The optimization level stays at 2. |
+| `Quantization-Aware Fine-Tuning: Dataset didn't have enough data for dataset_size of 1024. Quantizing using calibration size of 512` | The DFC User Guide 5.1.0 says levels 2 and 4 require at least 1024 images (p. 84). With 512 the DFC only warned and ran the fine-tuning on 512 images. Without an explicit level it would have chosen level 1 (p. 94); we set level 2 in the model script. |
 | `Starting Quantization-Aware Fine-Tuning … Epoch 1/4` | Fine-tuning is running, so the GPU is in use. Without a GPU this step does not run. |
 | `Bias Correction skipped`, `Adaround skipped`, … | Other algorithms that this level does not use. |
 | `Add Normalization Layer skipped` | Refers to an internal step. The normalization from our model script is in the model (checked below). |
 
-**Bad sign (did not happen for us):** `Reducing optimization level to 0 … there's no available GPU`. In that case the GPU fix (`CUDA_VISIBLE_DEVICES=0`, see the [DFC setup README](../../setup_dataflow_compiler_external_models/README.md)) is not active. Check it with `echo $CUDA_VISIBLE_DEVICES`.
+**Bad sign (did not happen for us):** `Reducing optimization level to 0 … there's no available GPU`. In that case the GPU fix (`CUDA_VISIBLE_DEVICES=0`, see the [DFC setup README](../../setup_dataflow_compiler_external_models/README.md)) is not active. Check it with `echo $CUDA_VISIBLE_DEVICES`. Without a GPU the DFC defaults to level 0 (DFC User Guide 5.1.0, p. 94).
 
 #### Verify the normalization is in the model
 
@@ -331,9 +331,9 @@ hailortcli run2 -t 10 set-net models/nanodet.hef   # Hailo-10H: use run2 (run is
 Expected:
 
 - `parse-hef`: one input 416×416×3 (UINT8) and three outputs 52×52×112, 26×26×112, 13×13×112.
-- `run2`: benchmark with random input, prints FPS.
+- `run2`: throughput benchmark with random input sent over PCIe, prints FPS (HailoRT User Guide 5.1.0, p. 103).
 
-> **Note (Hailo-10H):** The older `hailortcli run nanodet.hef` fails with *"The "run" command is not supported for this device type! Use "run2" instead."* (HailoRT 5.1.1, tested 23.10.2026).
+> **Note (Hailo-10H):** The older `hailortcli run nanodet.hef` fails with *"The "run" command is not supported for this device type! Use "run2" instead."* (HailoRT 5.1.1, tested 23.10.2026). The HailoRT User Guide 5.1.0 lists `run` for the Hailo-15 only and `run2` for the Hailo-10H in `full_async` mode only (p. 103).
 
 **Output on our Pi (23.10.2026, HailoRT 5.1.1, HEF at that time in `~/objectDetectionExternalModels/`):**
 
@@ -353,7 +353,7 @@ nanodet: fps: 344.17
 ```
 
 - The HEF compiled with DFC 5.1.0 loads and runs on HailoRT 5.1.1, with the expected inputs and outputs.
-- 344 fps is the chip alone with random input (for comparison, `yolov11n` from the Hailo Model Zoo reached 221 to 228 fps with the same command over several runs, 27.11.2026). Including Python and data transfer it is 14.5 ms per image (see Step 6 note).
+- 344 fps is the throughput of `run2` with random input and several frames in flight, not the speed of our Python loop (for comparison, `yolov11n` from the Hailo Model Zoo reached 221 to 228 fps with the same command over several runs, 27.11.2026). Our Python loop, which processes one image at a time, needs 14.5 ms per image (see Step 6 note).
 
 ### Postprocessing on the Pi
 
@@ -390,10 +390,10 @@ The DFC quantizes for the Hailo hardware itself and needs float input.
 On the host in `~/hailo/work`. The folder is mounted as `/work` in the container. Run the scripts in the container.
 
 **Why say `n` to the NMS question?**
-See Step 3: NanoDet's head layout does not match Hailo's built-in NMS meta-architectures.
+See Step 3: the DFC lists NanoDet as compatible with its YOLOv8 NMS, but we did not test it with our head layout and kept our own post-processing, which we could check against the ONNX reference.
 
 **512 or 1024 calibration images?**
-512 worked. The DFC only warned and used 512 for fine-tuning. 1024 images may improve accuracy slightly. To try it, repeat Steps 4 to 6.
+512 worked, although the DFC User Guide 5.1.0 asks for at least 1024 images at level 2 (p. 84). The DFC only warned and used 512 for fine-tuning. 1024 images would follow the documentation and may improve accuracy slightly. To try it, repeat Steps 4 to 6.
 
 ---
 
@@ -405,7 +405,7 @@ See Step 3: NanoDet's head layout does not match Hailo's built-in NMS meta-archi
   ```
   performance_param(compiler_optimization_level=max)
   ```
-  The compiler then searches longer than the 8 minutes above for a better allocation.
+  The compiler then tries to fit the model in one context with the highest performance and searches longer than the 8 minutes above (DFC User Guide 5.1.0, p. 141).
 - Accuracy check: compare the detections of the original ONNX model (e.g. with `nanodet.py` on the PC) and of the HEF on the same test images.
   Done on the Pi (29.10.2026) with the same pre- and post-processing for both. On `bus.jpg` the bus scored 0.74 (ONNX, CPU) and 0.73 (HEF, Hailo-10H), the persons differed by 0.01 at most (`bus.jpg` is installed with hailo-apps in `/usr/local/hailo/resources/images/`). One call took 68.1 ms on the CPU (ONNX float32, OpenCV, 4 threads) and 14.5 ms on the Hailo-10H, about 4.7 times faster, with a lower CPU load (see [README 3.2](../README.md#external-model-nanodet-cpu-vs-hailo)).
 
@@ -418,7 +418,8 @@ See Step 3: NanoDet's head layout does not match Hailo's built-in NMS meta-archi
 | Model, ONNX files, reference pre/postprocessing (`nanodet.py`), license | https://huggingface.co/opencv/object_detection_nanodet |
 | Original NanoDet project (training code, architecture) | https://github.com/RangiLyu/nanodet |
 | COCO val2017 images (calibration) | https://cocodataset.org/#download |
-| Hailo DFC User Guide 5.1.0 (parser, model script commands, optimization, compiler) | https://hailo.ai/developer-zone/documentation/ (login required, select version 5.1.0) |
+| Hailo DFC User Guide 5.1.0 (parser, model script commands, optimization, compiler; NMS p. 78, supported ONNX layers p. 74) | https://hailo.ai/developer-zone/documentation/ (login required, select version 5.1.0) |
+| Hailo Model Zoo User Guide v5.1.0 (changelog with transformer models) | https://hailo.ai/developer-zone/documentation/ (login required, select version 5.1.0) |
 | DFC wheel / HailoRT downloads | https://hailo.ai/developer-zone/software-downloads/ |
 | Hailo Community Forum | https://community.hailo.ai/ |
 | ONNX graph viewer | https://netron.app |

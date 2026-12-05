@@ -92,7 +92,7 @@ Post-processing per model type:
 
 | Type | Models | Post-processing |
 |---|---|---|
-| Detection | all YOLO HEFs with NMS on the chip | none needed |
+| Detection | all YOLO HEFs with NMS included in the HEF (runs on a CPU, not in the neural network core; DFC User Guide 5.1.0, p. 78) | none needed |
 | Classification | `resnet_v1_50_h10` | top-3 of 1000 ImageNet classes |
 | Pose | `yolov8s_pose_h10`, `yolov8m_pose_h10` | `postproc_yolov8_pose` from picamera2-examples `pose_utils.py`, imported unchanged |
 | Instance segmentation | `yolov5n_seg_h10` | own implementation following hailo-apps `instance_segmentation` (MIT), NMS with OpenCV |

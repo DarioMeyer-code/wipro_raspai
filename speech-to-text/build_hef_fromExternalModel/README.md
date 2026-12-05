@@ -40,9 +40,9 @@ There are four ways to bring a model onto the Hailo-10H. Only the first two appl
 
 | Way | Documentation | Speech-to-text |
 |---|---|---|
-| 1 Dataflow Compiler directly (any ONNX/TFLite model) | DFC User Guide 5.1.0, [Hailo Developer Zone](https://hailo.ai/developer-zone/documentation/) (login). The Hailo Model Zoo states: "If you wish to use your custom model, use the Dataflow Compiler directly" ([GETTING_STARTED.rst](https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/GETTING_STARTED.rst)) | Possible for models whose layers the DFC supports; no recipe |
+| 1 Dataflow Compiler directly (any ONNX/TFLite model) | DFC User Guide 5.1.0, [Hailo Developer Zone](https://hailo.ai/developer-zone/documentation/) (login). The Hailo Model Zoo states: "If you wish to use your custom model, use the Dataflow Compiler directly" ([GETTING_STARTED.rst](https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/GETTING_STARTED.rst); same sentence in the Model Zoo User Guide v5.1.0, pp. 16, 21) | Possible for models whose layers the DFC supports; no recipe |
 | 2 Model-specific recipe [hailocs/hailo-whisper](https://github.com/hailocs/hailo-whisper) | [docs/Conversion.md](https://github.com/hailocs/hailo-whisper/blob/main/docs/Conversion.md) | Whisper tiny/base only, also with fine-tuned weights of the same architecture (shown by a community user, not documented by Hailo) |
-| 3 Hailo Model Zoo retraining (`hailomz`) | [RETRAIN_ON_CUSTOM_DATASET.rst](https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/RETRAIN_ON_CUSTOM_DATASET.rst) | No speech models in the list |
+| 3 Hailo Model Zoo retraining (`hailomz`) | [RETRAIN_ON_CUSTOM_DATASET.rst](https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/RETRAIN_ON_CUSTOM_DATASET.rst) | No speech models in the list (also in the Model Zoo User Guide v5.1.0, p. 67) |
 | 4 Gen-AI format (`Speech2Text`, hailo-ollama) | No public guide for own models | Not usable |
 
 Candidates we looked at:
@@ -160,8 +160,9 @@ The part processes about 56 windows of 10 s per second, about 18 ms per window. 
 
 **How we noticed that the model is too large.** The log says it directly when the single-context attempt fails:
 
-- Whole model: `Resources presolve failed: lcus=(357/80)`. The model needs 357 units of one resource (LCUs) where 80 are available, about 4.5 times as many.
-- Blocks 13 to 15 with the output stage (step 10): `SCs: 238/180`, `LCUs: 91/60`, `L3 ios: 1357/480`. Several resources are exceeded, the memory for intermediate results (`L3 ios`) almost three times.
+- Whole model: `Resources presolve failed: lcus=(357/80)`. The model needs 357 units of one resource (LCUs, Layer Controller Units, which control the layers; DFC User Guide 5.1.0, p. 163) where 80 are available, about 4.5 times as many.
+- Blocks 13 to 15 with the output stage (step 10): `SCs: 238/180`, `LCUs: 91/60`, `L3 ios: 1357/480`. Several resources are exceeded (SCs: sub-clusters for computing; L3: cluster memory; DFC User Guide 5.1.0, p. 163), `L3 ios` almost three times. **Assumption:** `L3 ios` is the memory for intermediate results; the DFC User Guide does not define the term.
+- The DFC supports depthwise kernels of any size, but lists optimized parameters only up to 9×9 (DFC User Guide 5.1.0, p. 146); QuartzNet uses 1×33 to 1×87.
 
 **What then went wrong.** For these pieces the search for a split did not end with a result: after 5 h (stopped by us), after 12 h and after about 5 h the compiler crashed with a failed internal check (an assertion). This is a crash of the compiler itself, not a setting on our side and not a lack of memory ([T-STT-02](../README.md#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).
 
@@ -205,7 +206,7 @@ python3 split_parts.py --calib-dir calib_wav --test test_de.wav
 
 ### Step 9: Optimize the parts (PC with GPU)
 
-This time with real calibration data and optimization level 2: after the 8-bit quantization the DFC fine-tunes the part briefly so it loses as little accuracy as possible (needs the GPU; same setting as for NanoDet).
+This time with real calibration data and optimization level 2: after the 8-bit quantization the DFC fine-tunes the part briefly so it loses as little accuracy as possible (needs the GPU; same setting as for NanoDet). The DFC User Guide 5.1.0 asks for at least 1024 samples at level 2 (p. 84); we had 352 windows.
 
 ```bash
 echo "model_optimization_flavor(optimization_level=2, compression_level=0)" > parts/opt.alls
@@ -299,6 +300,7 @@ Not reached: the model does not compile completely ([why we stop here](#why-we-s
 
 - Report the compiler crash in the Hailo Community. The smallest model that reproduces it is a single block with kernel 75 (part 5 of step 12).
 - Run blocks 13 to 15 on the CPU of the Pi, see [why we stop here](#why-we-stop-here).
+- Shorten the partition search with `performance_param(compiler_optimization_level=0)` (returns the first feasible solution, DFC User Guide 5.1.0, p. 141) or `allocator_param(timeout=…)` (p. 133) instead of `timeout 3600`; not tested, and it may not avoid the crash.
 
 ## Sources
 

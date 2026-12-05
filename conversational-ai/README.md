@@ -36,7 +36,7 @@ Prerequisite: the general setup from the [root README](../README.md#2-setup) is 
 | Path | Status |
 |---|---|
 | Officially supported models (chapter 1) | All five catalog models run via the REST API (30.11.2026); `deepseek_r1_distill_qwen:1.5b` also runs in Open WebUI |
-| Unsupported model (chapter 2) | Not pursued: the standard DFC flow fails for LLMs, and the only known compile path needs the 5.3.0 stack |
+| Unsupported model (chapter 2) | Not pursued: the standard DFC flow fails for DistilGPT2 as a TFLite export, and the only known compile path needs the 5.3.0 stack |
 | Measurements (chapter 3) | All five models with the same three prompts, one run each (30.11.2026) |
 
 ---
@@ -132,7 +132,7 @@ Reference: [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/
 
 | # | Docs say | Finding on our setup | Details |
 |---|---|---|---|
-| D2 | Open WebUI works with `OLLAMA_BASE_URL=http://127.0.0.1:8000` | Every chat message fails until *Builtin Tools* is disabled per model, or a proxy strips unsupported fields | [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error) |
+| D2 | Open WebUI works with `OLLAMA_BASE_URL=http://127.0.0.1:8000` | Every chat message fails until *Builtin Tools* is disabled per model, or a proxy strips unsupported fields. The Hailo AI SW Suite User Guide 2026-10 shows the same command and does not mention this either (pp. 13, 17) | [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error) |
 | D3 | (community write-ups) llama3.2 1B | Model Zoo 5.1.1 ships llama3.2 **3B** | [1.2](#12-supported-models) |
 
 Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-title-generation-crashes).
@@ -147,9 +147,9 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 
 | Section | Short result |
 |---|---|
-| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | LLMs need attention, a KV-cache and two network groups; the DFC accepts only ONNX/TFLite in float32. Two candidate paths: the standard DFC flow, or the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler) |
+| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | LLMs need attention, a KV-cache and two network groups; the DFC reads ONNX, TFLite or TensorFlow 2 models in float32. Three candidate paths: the standard DFC flow, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), or the official GenAI flow with LoRA, which only adapts Gen-AI Model Zoo models |
 | [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | DistilGPT2 (`64.tflite`), because it ships with a fixed input length |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2) |
+| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention from the TFLite file, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2) |
 | [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached. The community pipeline needs DFC/HailoRT 5.3.0, we stay on 5.1.1 ([root README 2.3](../README.md#23-hailo-software-installation)) |
 
 ---
@@ -244,7 +244,7 @@ With Builtin Tools disabled, Open WebUI sends a request that hailo-ollama accept
 - One fewer hop and no custom code in the request path.
 - The setting is stored in the Open WebUI data volume (`open-webui`) and survives container restarts.
 
-Trade-off: Open WebUI's builtin tools (for example web search or other built-in tool calls) are not available for these models. The small 1–3 B models on the Hailo-10H do not handle tool calling reliably anyway (**assumption**, not tested), so in practice nothing is lost.
+Trade-off: Open WebUI's builtin tools (for example web search or other built-in tool calls) are not available for these models. The small 1.5–3 B models on the Hailo-10H do not handle tool calling reliably anyway (**assumption**, not tested), so in practice nothing is lost.
 
 **Fix B (alternative): reverse proxy that strips unsupported fields.** Use this if you want to keep the Open WebUI model settings untouched, or if another client sends fields that hailo-ollama cannot parse. The proxy whitelists fields instead of removing only `keep_alive`, so it works regardless of what the client sends.
 
@@ -305,9 +305,9 @@ Examples computed: [(61, '.../h_._0/attn/MatMul_b0/slice_b/reshape', [64, 64]), 
 - **144 computed:** attention unrolled per head, 6 layers × 12 heads × 2 (Q·Kᵀ and attention·V). The second input has no values in the file; it is computed at runtime.
 - The first computed one is operator 61 (layer 0, head 0); the constant ones before it pass. The crash is therefore at the first attention multiplication. **Assumption** (strongly indicated): the log does not print the layer name.
 
-**Fix:** none with the standard DFC flow. Cutting the graph (as after the last convolutions for NanoDet) does not help, because attention is in every layer. Even a successful parse would leave a model without KV-cache input that hailo-ollama cannot serve. The only known alternative is the LLM flow of [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), which needs the 5.3.0 stack ([2.4](build_hef_fromExternalModel/README.md#why-we-stop-here)).
+**Fix:** none with the standard DFC flow and a TFLite file. Cutting the graph (as after the last convolutions for NanoDet) does not help, because attention is in every layer. Even a successful parse would leave a model without KV-cache input that hailo-ollama cannot serve. The only known alternative is the LLM flow of [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), which needs the 5.3.0 stack ([2.4](build_hef_fromExternalModel/README.md#why-we-stop-here)).
 
-Limits of this finding: tested with DFC 5.1.0 and a TFLite export only. An ONNX export or a newer DFC may represent attention differently.
+Limits of this finding: tested with DFC 5.1.0 and a TFLite export only. The DFC User Guide 5.1.0 maps TFLite `FULLY_CONNECTED` only to a dense layer with constant weights (p. 70). For ONNX it lists MatMul between two computed tensors and multi-head attention (p. 74). We did not try an ONNX export.
 
 **Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0` (Ubuntu 24.04, Python 3.12, CUDA 12.5.1), Garuda Linux host (i7-4790, 31 GB RAM, GTX 1070), `distilbert/distilgpt2` `64.tflite`, 29.10.2026.
 
@@ -332,9 +332,9 @@ We rate the effort of each part on three levels. The rating is our own expert es
 
 ### Limits
 
-- Ready-to-use models are capped at about 1–3 B parameters. This is the practical ceiling of the pre-compiled HEFs, not a setting.
-- hailo-ollama tolerates only a minimal subset of the Ollama API. Open WebUI works only with **Builtin Tools disabled** for the model, or with the proxy in front. Other clients that send `keep_alive` or a populated `options` object need the proxy.
-- External LLMs cannot be compiled for the Hailo-10H with the supported Raspberry Pi stack (5.1.1). Revisit once Raspberry Pi ships a newer `hailo-h10-all`.
+- Ready-to-use models in Gen-AI Model Zoo 5.1.1 have 1.5–3 B parameters. This is the range of the pre-compiled HEFs of this version, not a setting. Later releases add larger models such as `qwen3:4b` (AI SW Suite User Guide 2026-10, p. 6). **Assumption:** they need a newer HailoRT than 5.1.1.
+- hailo-ollama tolerates only a minimal subset of the Ollama API. Open WebUI works only with **Builtin Tools disabled** for the model, or with the proxy in front. Other clients that send `keep_alive` or a populated `options` object need the proxy. Later Gen-AI Model Zoo releases add Ollama-compatible tool calling to hailo-ollama (AI SW Suite User Guide 2026-10, p. 6); whether this removes the need to disable Builtin Tools is not tested.
+- With the supported Raspberry Pi stack (5.1.1), we did not get an external LLM compiled for the Hailo-10H (TFLite export fails at parsing, ONNX not tried, the only known end-to-end path needs 5.3.0). Revisit once Raspberry Pi ships a newer `hailo-h10-all`.
 - One capability at a time: while hailo-ollama has a model loaded, a second process cannot open the Hailo-10H. Our object detection benchmark ([`benchmark_video.py`](../object-detection/code/README.md), Picamera2 `Hailo` class, `yolov8m_h10`) stopped with `HAILO_OUT_OF_PHYSICAL_DEVICES` (error 74), while hailo-ollama answered normally. With hailo-ollama running but no model loaded, the same benchmark ran at 33.6 fps. The HailoRT User Guide 5.1.0 (section 6.8, Hailo Developer Zone) states that multi-process support is enabled by default on the Hailo-10H. **Assumption, not tested:** both processes would have to create their virtual device with the same group ID. Stop hailo-ollama (`pkill hailo-ollama`) before you run another capability. Tested 30.11.2026, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1.
 - The guide was tested with the versions in the *Tested with* lines. The official documentation and tools changed during the project, and later versions may behave differently.
 
@@ -352,6 +352,8 @@ Usable for lightweight, fully offline chat, for example classroom demos of edge 
 - Raspberry Pi Ltd.: AI software, LLM section. https://www.raspberrypi.com/documentation/computers/ai.html#LLMs
 - Docker Engine on Debian. https://docs.docker.com/engine/install/debian/
 - Hailo Model Zoo GenAI. https://github.com/hailo-ai/hailo_model_zoo_genai
+- Hailo Dataflow Compiler User Guide, release 5.1.0, pp. 70 and 74 (supported TFLite and ONNX layers). Hailo Developer Zone, sign-in required: https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw
+- Hailo AI SW Suite User Guide, release 2026-10, pp. 6, 13, 17 (Open WebUI command, tool calling in later releases). Hailo Developer Zone, sign-in required
 - hailo-apps. https://github.com/hailo-ai/hailo-apps · installation guide: https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md
 - Hailo Blog: Bringing Generative AI to the Edge: LLM on Hailo-10H. https://hailo.ai/blog/bringing-generative-ai-to-the-edge-llm-on-hailo-10h/
 

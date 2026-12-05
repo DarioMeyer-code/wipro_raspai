@@ -32,7 +32,7 @@ The official example `simple_whisper_chat` (hailo-apps, MIT) sets `language="en"
 - load time, transcription time and real-time factor (transcription time ÷ audio length)
 - word error rate against an optional reference sentence: (substitutions + deletions + insertions) ÷ words in the reference, case and punctuation ignored. "ß" counts as "ss" (Swiss spelling).
 - every result is appended to `logs/transcripts.csv`
-- a timeout of 60 s per transcription instead of 15 s, for recordings longer than one 10 s window (recordings up to 72 s tested with `benchmark_stt.py`, 01.12.2026)
+- a timeout of 60 s per transcription instead of 15 s, for recordings longer than one 10 s window (recordings up to 72 s tested with `benchmark_stt.py`, 01.12.2026; the default of `generate_all_segments` in HailoRT 5.1.0 is 10 s, HailoRT User Guide 5.1.0, p. 347; later releases raised it to 10 min, AI SW Suite User Guide 2026-10, p. 9)
 
 ## Setup (once, on the Pi)
 

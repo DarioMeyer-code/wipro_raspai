@@ -59,12 +59,12 @@ Check the current state on the Pi with [`setup/check_platform.sh`](setup/check_p
 | Component | Model / identifier | Role | Last verified |
 |---|---|---|---|
 | Single-board computer | Raspberry Pi 5, host name `wiproraspai` (user `wiprouser`) | Host computer: OS, CPU pre/post-processing, web servers | 11.10.2026 |
-| AI accelerator | Raspberry Pi AI HAT+ 2 with Hailo-10H, PCIe `0001:01:00.0` | Neural network accelerator. Has its own on-board RAM and can therefore also run LLMs and VLMs | 11.10.2026 |
+| AI accelerator | Raspberry Pi AI HAT+ 2 with Hailo-10H, PCIe `0001:01:00.0` | Neural network accelerator. Has direct access to its own DRAM, which lets it run larger models such as LLMs and VLMs (DFC User Guide 5.1.0, section 1.4.2) | 11.10.2026 |
 | Cooling | Raspberry Pi Active Cooler | Keeps the SoC below throttling temperature under load | – |
 | Camera | Raspberry Pi Camera Module 3 (IMX708) | Video input for object detection (autofocus) | 11.10.2026 |
 | Microphone / speaker | Jabra SPEAK 510 (USB) | Audio input/output for speech-to-text; detected without a driver | 11.10.2026 |
 
-> The AI HAT+ 2 uses the **Hailo-10H**. Models compiled for the Hailo-8/8L (AI HAT+, AI Kit) do not run on it.
+> The AI HAT+ 2 uses the **Hailo-10H**. Models compiled for the Hailo-8/8L (AI HAT+, AI Kit) do not run on it. HailoRT 5.x supports only the Hailo-10 and Hailo-15 families; the Hailo-8 stays on HailoRT 4.x (HailoRT User Guide 5.1.0, changelog v5.0.0, p. 8).
 
 ### 1.2 Software stack on the Raspberry Pi
 
@@ -122,6 +122,7 @@ External models are compiled to `.hef` on an x86 PC with the Hailo Dataflow Comp
 | [Netdata Agent deployment](https://learn.netdata.cloud/docs/netdata-agent) | Standalone Netdata Agent with and without Netdata Cloud |
 | [hailo-apps](https://github.com/hailo-ai/hailo-apps) | Official Hailo applications (detection, pose, Whisper, …) |
 | [Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo) / [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai) | Pre-compiled vision models / LLM, VLM and Whisper models |
+| [Hailo Developer Zone: documentation](https://hailo.ai/developer-zone/documentation/) (sign-in required, select the version) | User guides of the Dataflow Compiler 5.1.0, HailoRT 5.1.0, TAPPAS 5.1.0, Model Zoo v5.1.0 and AI SW Suite. The other READMEs cite them by section and page |
 
 The full source list is in [References](#references).
 
@@ -137,7 +138,7 @@ Follow the [AI HAT+ documentation](https://www.raspberrypi.com/documentation/acc
 
 Flash Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) with Raspberry Pi Imager, then update once as described in the official docs.
 
-> **Caution with `sudo apt full-upgrade`.** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel, which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
+> **Caution with `sudo apt full-upgrade`.** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel (HailoRT User Guide 5.1.0, chapter 9, p. 109), which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
 
 Optional: pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
 
@@ -197,9 +198,13 @@ lspci | grep -i hailo          # Hailo Technologies Ltd. Hailo-10H AI Processor 
 dkms status                    # hailo1x_pci/5.1.1, <kernel>, aarch64: installed
 lsmod | grep -i hailo          # hailo1x_pci
 ls -l /dev/hailo*              # /dev/hailo0
+dmesg | grep -i hailo          # driver messages, e.g. firmware load errors
+hailortcli scan                # HailoRT finds the device
 ```
 
-Harmless message: `Cannot create log file hailort.log` means the current directory is not writable. Run the command from your home directory, or set `HAILORT_LOGGER_PATH`.
+Same checks as in the HailoRT User Guide 5.1.0, section 3.6 (pp. 26–27); expected `lspci` output: p. 20.
+
+Harmless message: `Cannot create log file hailort.log` means the current directory is not writable. Run the command from your home directory, or set `HAILORT_LOGGER_PATH` (HailoRT User Guide 5.1.0, section 6.3, p. 95; `NONE` disables the log file). If the warning also appears in your home directory, an older `hailort.log` owned by root is the likely cause (created by a command run with `sudo`; on our Pi from 17.09.2026). Remove it with `sudo rm ~/hailort.log`.
 
 **Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 11.10.2026.
 
@@ -262,7 +267,7 @@ We run the Netdata Agent standalone without Netdata Cloud ([Single agents withou
 | CPU (total and per core), memory, disk and network I/O, per-application usage | Collected out of the box | Available |
 | SoC temperature | `sensors` collector, chart `sensors.temperature_cpu_thermal-virtual-0_temp1_input` (kernel sensor `cpu-thermal`, the same as `/sys/class/thermal/thermal_zone0`) | Available. The chart `…rp1_adc…` in the same group is the RP1 I/O chip, not the SoC |
 | Fan speed of the Active Cooler | `sensors.fan_pwmfan-isa-0000_fan1_input` | Available |
-| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | Not measured directly. Each capability measures the speed in the application instead: time per frame and frames per second for object detection, tokens per second for Conversational AI, real-time factor for speech-to-text (chapter 3 of each capability README). We did not use `hailortcli monitor`, which needs the application started with `HAILO_MONITOR=1` |
+| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | Not measured directly. Each capability measures the speed in the application instead: time per frame and frames per second for object detection, tokens per second for Conversational AI, real-time factor for speech-to-text (chapter 3 of each capability README). We did not use `hailortcli monitor`. It needs the application started with `HAILO_MONITOR=1` (HailoRT User Guide 5.1.0, p. 105), and according to Hailo it supports the Hailo-10H only from HailoRT 5.3.0 on (AI SW Suite User Guide 2026-10, p. 9). **Assumption:** it does not work for the Hailo-10H on our HailoRT 5.1.1; we did not test it. |
 
 The measurements read these values per test phase from the Netdata API instead of the web UI, for example the SoC temperature of the last 60 seconds:
 
@@ -346,9 +351,13 @@ One row per tested model. Figures stay in the capability README.
 ### 4.2 Known limitations
 
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
-- Ready-to-use LLMs are limited to about 1–3 B parameters.
+- Ready-to-use LLMs in Gen-AI Model Zoo 5.1.1 have about 1.5–3 B parameters. Later Hailo releases add larger models (for example `qwen3:4b` in AI SW Suite 2026-10, AI SW Suite User Guide 2026-10, p. 6). **Assumption:** they need a newer HailoRT than 5.1.1.
 - One process at a time: the camera can only be opened by one process (`Device or resource busy`). While hailo-ollama has a model loaded, object detection cannot open the Hailo-10H (`HAILO_OUT_OF_PHYSICAL_DEVICES`, see [conversational-ai, chapter 5](conversational-ai/README.md#5-implementation-effort-limits-and-conclusion)).
-- Thermal behavior under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. We did not read the chip temperature of the Hailo-10H.
+- Thermal behavior under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. The chip temperature of the Hailo-10H can be read with `get_chip_temperature()` (HailoRT User Guide 5.1.0, p. 319). Without a running model it was 46.2 °C and 45.9 °C on the two internal sensors (HailoRT 5.1.1, 05.12.2026). We did not measure it under load:
+
+```bash
+cd ~ && python3 -c "from hailo_platform import Device; d=Device(); t=d.control.get_chip_temperature(); print('TS0:', t.ts0_temperature, 'TS1:', t.ts1_temperature)"
+```
 
 ## 5. Troubleshooting
 
@@ -476,6 +485,12 @@ Accessed between 09.10. and 15.10.2026 unless stated otherwise.
 - picamera2-examples (GitHub, BSD-2-Clause). https://github.com/raspberrypi/picamera2-examples
 
 **Hailo**
+- Hailo user guides, Hailo Developer Zone (sign-in required): https://hailo.ai/developer-zone/documentation/
+  - Dataflow Compiler User Guide, release 5.1.0
+  - HailoRT User Guide, release 5.1.0
+  - TAPPAS User Guide, release 5.1.0
+  - Model Zoo User Guide, release v5.1.0
+  - AI SW Suite User Guide, release 2026-10 (version table of all suites, section 5.1)
 - hailo-apps. https://github.com/hailo-ai/hailo-apps
 - Hailo Model Zoo. https://github.com/hailo-ai/hailo_model_zoo
 - Hailo Model Zoo GenAI. https://github.com/hailo-ai/hailo_model_zoo_genai
