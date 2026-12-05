@@ -35,7 +35,7 @@ Prerequisite: the general setup from the [root README](../README.md#2-setup) is 
 
 | Path | Status |
 |---|---|
-| Officially supported models (chapter 1) | All five catalog models run via the REST API (30.11.2026); `deepseek_r1_distill_qwen:1.5b` also runs in Open WebUI |
+| Officially supported models (chapter 1) | All five catalog models run via the REST API (30.11.2026); `deepseek_r1_distill_qwen:1.5b` (September 2026) and `llama3.2:3b` (04.12.2026) also run in Open WebUI |
 | Unsupported model (chapter 2) | Not pursued: the standard DFC flow fails for DistilGPT2 as a TFLite export, and the only known compile path needs the 5.3.0 stack |
 | Measurements (chapter 3) | All five models with the same three prompts, one run each (30.11.2026) |
 
@@ -61,7 +61,7 @@ We follow the Raspberry Pi tutorial, because it is the documented path for the A
 | Model | Parameters | Status on our setup |
 |---|---|---|
 | `deepseek_r1_distill_qwen:1.5b` | 1.5 B | Runs (REST API and Open WebUI) |
-| `llama3.2:3b` | 3 B | Runs (REST API, [3.2](#32-results)) |
+| `llama3.2:3b` | 3 B | Runs (REST API, [3.2](#32-results), and Open WebUI, 04.12.2026) |
 | `qwen2.5-coder:1.5b` | 1.5 B | Runs (REST API, [3.2](#32-results)) |
 | `qwen2.5-instruct:1.5b` | 1.5 B | Runs (REST API, [3.2](#32-results)) |
 | `qwen2:1.5b` | 1.5 B | Runs (REST API, [3.2](#32-results)) |
@@ -187,7 +187,7 @@ Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](bui
 | `qwen2:1.5b` | 25.3 s (105 tokens) | 7.9 / 8.0 | 56 to 75 % | about 1535 MiB | "Le chat est sur la table." | Grammatical, content wrong ("Kosten-Verschleierung") |
 
 - The first request includes loading the model and generating the reply, so the load time alone is not known. The pull before it took 2 to 100 s per model.
-- RAM use on the Pi stays at about 1520 to 1620 MiB for all models, including the 3 B model. **Assumption:** the model weights are held in the 8 GB memory of the AI HAT+ 2, not in the RAM of the Pi.
+- RAM use on the Pi stays at about 1520 to 1620 MiB for all models, including the 3 B model. **Assumption:** the model weights are held in the 8 GB memory of the AI HAT+ 2, not in the RAM of the Pi. This fits the Hailo documentation: the Hailo-10H has direct access to its own DRAM, which lets it run larger models (DFC User Guide 5.1.0, section 1.4.2). We did not measure the memory use on the module.
 - CPU load differs between model families: about 1 % for `deepseek_r1_distill_qwen` and `llama3.2`, 35 to 100 % for the three Qwen 2 models. We did not investigate the cause.
 - Raw data: `llm_results_20261130_1934.csv`, written by the script on the Pi.
 
@@ -352,7 +352,7 @@ Usable for lightweight, fully offline chat, for example classroom demos of edge 
 - Raspberry Pi Ltd.: AI software, LLM section. https://www.raspberrypi.com/documentation/computers/ai.html#LLMs
 - Docker Engine on Debian. https://docs.docker.com/engine/install/debian/
 - Hailo Model Zoo GenAI. https://github.com/hailo-ai/hailo_model_zoo_genai
-- Hailo Dataflow Compiler User Guide, release 5.1.0, pp. 70 and 74 (supported TFLite and ONNX layers). Hailo Developer Zone, sign-in required: https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw
+- Hailo Dataflow Compiler User Guide, release 5.1.0, section 1.4.2 (Hailo-10 with own DRAM), pp. 70 and 74 (supported TFLite and ONNX layers). Hailo Developer Zone, sign-in required: https://hailo.ai/developer-zone/documentation/?product=accelerators&device=hailo_10h&category=sw
 - Hailo AI SW Suite User Guide, release 2026-10, pp. 6, 13, 17 (Open WebUI command, tool calling in later releases). Hailo Developer Zone, sign-in required
 - hailo-apps. https://github.com/hailo-ai/hailo-apps · installation guide: https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md
 - Hailo Blog: Bringing Generative AI to the Edge: LLM on Hailo-10H. https://hailo.ai/blog/bringing-generative-ai-to-the-edge-llm-on-hailo-10h/
