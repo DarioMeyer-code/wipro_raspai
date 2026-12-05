@@ -169,7 +169,7 @@ apt policy hailo-h10-all h10-hailort-pcie-driver | cat
 
 Consequences:
 
-- Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x (we use DFC 5.1.0). Hailo releases DFC and HailoRT as pairs with the same version number; Suite 2025-10 pairs DFC 5.1.0 with HailoRT 5.1.0 (Hailo AI SW Suite User Guide 2026-10, chapter 5.1, table 2, Developer Zone). HEFs from newer compilers usually do not run on an older HailoRT:
+- Additional `.hef` models must be compiled with a Dataflow Compiler version that matches HailoRT 5.1.x (we use DFC 5.1.0). Hailo releases DFC and HailoRT as pairs with the same version number; Suite 2025-10 pairs DFC 5.1.0 with HailoRT 5.1.0 (Hailo AI SW Suite User Guide 2025-10, section 4.1, table 2, p. 15, Developer Zone). HEFs from newer compilers usually do not run on an older HailoRT:
   - HailoRT returns `HAILO_HEF_NOT_SUPPORTED` with the note "Make sure the DFC version is compatible" (HailoRT User Guide 5.1.0, p. 166, Developer Zone).
   - For GenAI models, the DFC version "must match the HailoRT runtime version" (DFC User Guide 5.1.0, p. 155, Developer Zone).
   - A Hailo-10H example from the forum: HailoRT 5.1.0 reports `HAILO_HEF_FILE_CORRUPTED` for a Model Zoo 5.1.1 HEF; the answer is to use the 5.1.0 HEF ([Hailo Community](https://community.hailo.ai/t/hailo-10h-failed-to-configure-network-groups-7-and-hef-file-corrupted-91-errors-when-testing-tiny-yolov4-hef/18171)).
@@ -491,7 +491,8 @@ Accessed between 09.10. and 15.10.2026 unless stated otherwise.
   - HailoRT User Guide, release 5.1.0
   - TAPPAS User Guide, release 5.1.0
   - Model Zoo User Guide, release v5.1.0
-  - AI SW Suite User Guide, release 2026-10 (version table of all suites, section 5.1)
+  - AI SW Suite User Guide, release 2025-10 (the suite with DFC 5.1.0; version table in section 4.1, p. 15)
+  - AI SW Suite User Guide, release 2026-10 (changes in later releases, cited where the guide says "later releases")
 - hailo-apps. https://github.com/hailo-ai/hailo-apps
 - Hailo Model Zoo. https://github.com/hailo-ai/hailo_model_zoo
 - Hailo Model Zoo GenAI. https://github.com/hailo-ai/hailo_model_zoo_genai

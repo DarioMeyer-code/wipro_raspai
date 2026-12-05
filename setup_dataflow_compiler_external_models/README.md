@@ -60,13 +60,13 @@ Custom model (ONNX/TFLite)
 
 ### Why not the Hailo AI Software Suite?
 
-The Hailo AI Software Suite bundles DFC, HailoRT, Model Zoo, Model Zoo GenAI and TAPPAS in matching versions. Suite 2025-10 contains DFC 5.1.0 for the Hailo-10H (Suite User Guide 2026-10, chapter 5.1, table 2). We do not use it, for three reasons:
+The Hailo AI Software Suite bundles DFC, HailoRT, Model Zoo, Model Zoo GenAI and TAPPAS in matching versions. Suite 2025-10 contains DFC 5.1.0 for the Hailo-10H (Suite User Guide 2025-10, section 4.1, table 2, p. 15). We do not use it, for three reasons:
 
-- The Docker and the self-extracting installer variants require an Ubuntu 22.04/24.04 host (Suite User Guide, chapters 4.1.1 and 4.2.1). Our host runs Garuda Linux.
+- The Docker and the self-extracting installer variants require an Ubuntu host: 20.04/22.04 in Suite User Guide 2025-10 (sections 3.1.1 and 3.2.1), 22.04/24.04 in release 2026-10. Our host runs Garuda Linux.
 - The Docker variant requires the Hailo PCIe driver to be installed on the host as a `.deb` package (chapter 4.1.2).
 - For compiling we only need the DFC. HailoRT and TAPPAS run on the Raspberry Pi, not in the build container.
 
-Instead we follow the manual installation path (Suite User Guide, chapter 4.3) and install only the DFC wheel (`.whl`) into an Ubuntu 24.04 image, as described in the DFC User Guide.
+Instead we follow the manual installation path (Suite User Guide 2025-10, section 3.3) and install only the DFC wheel (`.whl`) into an Ubuntu 24.04 image, as described in the DFC User Guide.
 
 ### Why does the wheel have to be downloaded manually?
 
@@ -108,7 +108,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 | Raspberry Pi with Hailo-10H | – |
 | HailoRT | 5.1.1 |
 
-> **Match the versions:** The DFC version must match the HailoRT version on the Pi (Hailo-10H → DFC 5.x, Hailo-8/8L → DFC 3.x). DFC 5.1.0 and HailoRT 5.1.1 belong to the same 5.1 line. The exact compatibility is listed in the AI SW Suite User Guide, section 5.1, table 2 (see [chapter 2](#2-decisions-and-rationale)). Check the HailoRT version on the Pi with:
+> **Match the versions:** The DFC version must match the HailoRT version on the Pi (Hailo-10H → DFC 5.x, Hailo-8/8L → DFC 3.x). DFC 5.1.0 and HailoRT 5.1.1 belong to the same 5.1 line. The exact compatibility is listed in the AI SW Suite User Guide 2025-10, section 4.1, table 2 (see [chapter 2](#2-decisions-and-rationale)). Check the HailoRT version on the Pi with:
 > ```bash
 > hailortcli --version
 > ```
@@ -142,7 +142,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 - *Installation*: Ubuntu + venv + `pip install` of the wheel (this is what our Dockerfile reproduces)
 - Chapters on *Parsing*, *Model Optimization* and *Compilation*: for the next steps
 
-**Hailo AI SW Suite User Guide** (Developer Zone → *Documentation* → *AI Software Suite*; we used release 2026-10): chapter 4 for the installation variants and chapter 5.1, table 2 *Release versions compatibility for Accelerators* for the DFC and HailoRT versions that belong together.
+**Hailo AI SW Suite User Guide** (Developer Zone → *Documentation* → *AI Software Suite*; release 2025-10, the suite that contains DFC 5.1.0): chapter 3 for the installation variants and section 4.1, table 2 *Release versions compatibility for Accelerators* (p. 15) for the DFC and HailoRT versions that belong together. Release 2026-10 has the same table in section 5.1 and documents later changes.
 
 > The download links for the PDF guides in the Developer Zone are signed and expire. That is why only the path through the Developer Zone is given here, not direct links.
 >

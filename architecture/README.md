@@ -236,7 +236,7 @@ All services are reached by the Tailscale host name `wiproraspai`.
 
 ## 8. Version pairing
 
-Driver, firmware and HailoRT must have the same version, and a `.hef` must come from a DFC version that matches HailoRT. Hailo releases them in aligned suites; Suite 2025-10 pairs DFC 5.1.0 with HailoRT 5.1.0 (Hailo AI SW Suite User Guide 2026-10, section 5.1, table 2). For Gen-AI models the DFC version must match the HailoRT version used for inference (DFC User Guide 5.1.0, section 6.3).
+Driver, firmware and HailoRT must have the same version, and a `.hef` must come from a DFC version that matches HailoRT. Hailo releases them in aligned suites; Suite 2025-10 pairs DFC 5.1.0 with HailoRT 5.1.0 (Hailo AI SW Suite User Guide 2025-10, section 4.1, table 2). For Gen-AI models the DFC version must match the HailoRT version used for inference (DFC User Guide 5.1.0, section 6.3).
 
 | Component | Machine | Version in this project |
 |---|---|---|
@@ -256,6 +256,6 @@ The Hailo user guides are in the [Hailo Developer Zone](https://hailo.ai/develop
 
 - Hailo: Dataflow Compiler User Guide, release 5.1.0. Section 1.4.2 (Hailo-10 family, DRAM access), section 6.3 (version of DFC and HailoRT for Gen-AI models).
 - Hailo: HailoRT User Guide, release 5.1.0. Chapter 9 (PCIe driver, DKMS), section 16.4 (Speech2Text API).
-- Hailo: AI SW Suite User Guide, release 2026-10. Section 1.1 (suite components), section 5.1 (release versions compatibility).
+- Hailo: AI SW Suite User Guide, release 2025-10. Section 1.1 (suite components), section 4.1 (release versions compatibility).
 - Hailo: TAPPAS User Guide, release 5.1.0. Section 1.2 (compatibility with HailoRT 5.1.0 for the Hailo-10H).
 - Capability READMEs and the root README of this repository, as linked in each section.
