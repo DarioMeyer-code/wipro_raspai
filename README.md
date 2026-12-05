@@ -38,6 +38,7 @@ This README covers everything general: platform, setup, remote access, monitorin
 
 | Part | Use case | Status | Folder |
 |---|---|---|---|
+| Architecture overview | How the machines, the software stack, the model sources and the data flow of each capability fit together | Diagrams and tables, state 04.12.2026 | [architecture/](architecture/README.md) |
 | Initial setup | Raspberry Pi 5 with AI HAT+ 2 ready for all capabilities: OS, Hailo software, remote access, monitoring | Running and verified (`hailortcli fw-control identify`, 04.12.2026) | [Chapter 2](#2-setup), scripts in [setup/](setup/) |
 | Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection), QuartzNet (speech-to-text) and DistilGPT2 (conversational AI) | [setup_dataflow_compiler_external_models/](setup_dataflow_compiler_external_models/README.md) |
 | Conversational AI | Offline text chat with a local LLM via REST API or browser UI | All five catalog models run via the REST API and are measured; Open WebUI needs one setting change; external model DistilGPT2 fails at parsing (DFC 5.1.0) | [conversational-ai/](conversational-ai/README.md) |
@@ -198,8 +199,8 @@ lspci | grep -i hailo          # Hailo Technologies Ltd. Hailo-10H AI Processor 
 dkms status                    # hailo1x_pci/5.1.1, <kernel>, aarch64: installed
 lsmod | grep -i hailo          # hailo1x_pci
 ls -l /dev/hailo*              # /dev/hailo0
-dmesg | grep -i hailo          # driver messages, e.g. firmware load errors
-hailortcli scan                # HailoRT finds the device
+dmesg | grep -i hailo          # ... Firmware loaded in 3684 ms, ... Added board 1e60-45c4, /dev/hailo0
+hailortcli scan                # [-] Device: 0001:01:00.0
 ```
 
 Same checks as in the HailoRT User Guide 5.1.0, section 3.6 (pp. 26–27); expected `lspci` output: p. 20.
@@ -267,7 +268,7 @@ We run the Netdata Agent standalone without Netdata Cloud ([Single agents withou
 | CPU (total and per core), memory, disk and network I/O, per-application usage | Collected out of the box | Available |
 | SoC temperature | `sensors` collector, chart `sensors.temperature_cpu_thermal-virtual-0_temp1_input` (kernel sensor `cpu-thermal`, the same as `/sys/class/thermal/thermal_zone0`) | Available. The chart `…rp1_adc…` in the same group is the RP1 I/O chip, not the SoC |
 | Fan speed of the Active Cooler | `sensors.fan_pwmfan-isa-0000_fan1_input` | Available |
-| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | Not measured directly. Each capability measures the speed in the application instead: time per frame and frames per second for object detection, tokens per second for Conversational AI, real-time factor for speech-to-text (chapter 3 of each capability README). We did not use `hailortcli monitor`. It needs the application started with `HAILO_MONITOR=1` (HailoRT User Guide 5.1.0, p. 105), and according to Hailo it supports the Hailo-10H only from HailoRT 5.3.0 on (AI SW Suite User Guide 2026-10, p. 9). **Assumption:** it does not work for the Hailo-10H on our HailoRT 5.1.1; we did not test it. |
+| Accelerator load (Hailo-10H) | Netdata has no Hailo collector | Not measured directly. Each capability measures the speed in the application instead: time per frame and frames per second for object detection, tokens per second for Conversational AI, real-time factor for speech-to-text (chapter 3 of each capability README). We did not use `hailortcli monitor`. It needs the application started with `HAILO_MONITOR=1` (HailoRT User Guide 5.1.0, p. 105), and according to Hailo it supports the Hailo-10H only from HailoRT 5.3.0 on (AI SW Suite User Guide 2026-10, p. 9). In our test on HailoRT 5.1.1 it showed no data: while `benchmark_video.py` ran with `HAILO_MONITOR=1`, `hailortcli monitor` printed only empty tables and "Monitor did not retrieve any files" (05.12.2026). **Assumption:** either the missing Hailo-10H support before 5.3.0 is the reason, or our program (Picamera2 `Hailo` class) does not use the model scheduler whose data the monitor shows (HailoRT User Guide 5.1.0, p. 105); we did not separate the two. |
 
 The measurements read these values per test phase from the Netdata API instead of the web UI, for example the SoC temperature of the last 60 seconds:
 
@@ -353,7 +354,7 @@ One row per tested model. Figures stay in the capability README.
 - Only pre-compiled `.hef` models run on the Hailo-10H. Compiling your own model requires the Hailo Dataflow Compiler on a separate x86 host, and the compiler version must match HailoRT 5.1.x.
 - Ready-to-use LLMs in Gen-AI Model Zoo 5.1.1 have about 1.5–3 B parameters. Later Hailo releases add larger models (for example `qwen3:4b` in AI SW Suite 2026-10, AI SW Suite User Guide 2026-10, p. 6). **Assumption:** they need a newer HailoRT than 5.1.1.
 - One process at a time: the camera can only be opened by one process (`Device or resource busy`). While hailo-ollama has a model loaded, object detection cannot open the Hailo-10H (`HAILO_OUT_OF_PHYSICAL_DEVICES`, see [conversational-ai, chapter 5](conversational-ai/README.md#5-implementation-effort-limits-and-conclusion)).
-- Thermal behavior under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. The chip temperature of the Hailo-10H can be read with `get_chip_temperature()` (HailoRT User Guide 5.1.0, p. 319). Without a running model it was 46.2 °C and 45.9 °C on the two internal sensors (HailoRT 5.1.1, 05.12.2026). We did not measure it under load:
+- Thermal behavior under long load was not tested. Our measurements used short loads (video files of 315 to 900 frames, recordings of 8 to 72 s, single LLM requests). In all of them `vcgencmd get_throttled` returned `0x0` and the SoC temperature stayed below 60 °C (details in chapter 3 of each capability README). These values come from the Raspberry Pi SoC, not from the Hailo-10H. The chip temperature of the Hailo-10H can be read with `get_chip_temperature()` (HailoRT User Guide 5.1.0, p. 319). Without a running model it was 46.2 °C and 45.9 °C on the two internal sensors; during the object detection benchmark on test video B (`benchmark_video.py`) 50.9 °C and 50.4 °C, with the SoC of the Pi at 51.0 °C (HailoRT 5.1.1, 05.12.2026). Reading the temperature works while another process uses the Hailo-10H. We did not measure it under long load:
 
 ```bash
 cd ~ && python3 -c "from hailo_platform import Device; d=Device(); t=d.control.get_chip_temperature(); print('TS0:', t.ts0_temperature, 'TS1:', t.ts1_temperature)"

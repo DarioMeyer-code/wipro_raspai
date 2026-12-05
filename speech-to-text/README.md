@@ -69,12 +69,13 @@ We start with `simple_whisper_chat`, because it is the smallest official Whisper
 
 ### 1.2 Supported models
 
-Pre-compiled speech-to-text models for the Hailo-10H. The figures in the first two rows are Hailo's ([MODELS.rst, tags v5.1.0 to v5.4.0](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/MODELS.rst)).
+Pre-compiled speech-to-text models for the Hailo-10H. The figures in the first three rows are Hailo's ([MODELS.rst, tags v5.1.0 to v5.4.0 and `main`, accessed 04.12.2026](https://github.com/hailo-ai/hailo_model_zoo_genai/blob/main/docs/MODELS.rst)). Whisper-Medium is also listed as a new model of AI SW Suite 2026-10 (AI SW Suite User Guide 2026-10, p. 6).
 
 | Model | Source | Parameters | Runs on HailoRT 5.1.1 | Status on our setup |
 |---|---|---|---|---|
 | Whisper-Base | Gen-AI Model Zoo v5.1.0 / v5.1.1 (`Speech2Text` API) | 74 M | Yes | Runs with `simple_whisper_chat` (1.3) |
 | Whisper-Tiny, Whisper-Small, Whisper-Base (new build) | Gen-AI Model Zoo v5.2.0 and newer | 39 M / 244 M / 74 M | No, marked "> 5.2.0" | Not usable, we stay on 5.1.1 |
+| Whisper-Medium | Gen-AI Model Zoo `main` | 769 M | No, marked "> 5.4.0"; needs at least 4 GB of memory on the module (the AI HAT+ 2 has 8 GB, so memory is not the limit) | Not usable, we stay on 5.1.1 |
 | Whisper base, tiny, tiny.en (encoder and decoder as separate HEFs) | hailo-apps, group `whisper_h8` (`InferModel` API) | 74 M / 39 M / 39 M | Not documented by Hailo; runs on our setup (04.12.2026) | Base runs in file mode (`--audio`), installed and started as in the [app README](https://github.com/hailo-ai/hailo-apps/tree/main/hailo_apps/python/standalone_apps/speech_recognition), hailo-apps 26.10.0, 04.12.2026. `test_en.wav`: "Hello my name is Forpio, I'm living here in Rottenburg,."; `test_de.wav`: "Hello, I'm Heise Fabio and live in Rotenburg." The app has no language option, so German speech came out as English text. Tiny and tiny.en not run. `parse-hef` (30.11.2026): base encoder 9 and decoder 12 contexts, tiny encoder 10 and decoder 15 contexts, all four "Compatible for: HAILO15H, HAILO10H"; tiny.en not checked ([resources_config.yaml](https://github.com/hailo-ai/hailo-apps/blob/main/hailo_apps/config/resources_config.yaml)) |
 
 Details of the Whisper-Base HEF that hailo-apps downloads for HailoRT 5.1.1 (`hailortcli parse-hef`, `ls -lh`, 15.11.2026):

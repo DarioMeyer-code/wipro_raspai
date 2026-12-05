@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ad-hoc tests for the <|de|> loop of Whisper-Base on the Hailo-10H. Not part of the repository.
+"""Ad-hoc tests for the <|de|> loop of Whisper-Base on the Hailo-10H (capability README, 3.2).
 
 Test 1  Baseline: every German test file once, segment by segment. Stores the raw segment text and all
         segment attributes, and counts tokens per segment if the openai-whisper tokenizer is installed
