@@ -123,7 +123,7 @@ External models are compiled to `.hef` on an x86 PC with the Hailo Dataflow Comp
 | [Netdata Agent deployment](https://learn.netdata.cloud/docs/netdata-agent) | Standalone Netdata Agent with and without Netdata Cloud |
 | [hailo-apps](https://github.com/hailo-ai/hailo-apps) | Official Hailo applications (detection, pose, Whisper, …) |
 | [Hailo Model Zoo](https://github.com/hailo-ai/hailo_model_zoo) / [Hailo Model Zoo GenAI](https://github.com/hailo-ai/hailo_model_zoo_genai) | Pre-compiled vision models / LLM, VLM and Whisper models |
-| [Hailo Developer Zone: documentation](https://hailo.ai/developer-zone/documentation/) (sign-in required, select the version) | User guides of the Dataflow Compiler 5.1.0, HailoRT 5.1.0, TAPPAS 5.1.0, Model Zoo v5.1.0 and AI SW Suite. The other READMEs cite them by section and page |
+| [Hailo Developer Zone: documentation](https://hailo.ai/developer-zone/documentation/) (sign-in required, select the version) | User guides of the Dataflow Compiler 5.1.0, HailoRT 5.1.0, TAPPAS 5.1.0, Model Zoo v5.1.0 and AI SW Suite. The other READMEs cite them by section and page. The page opens on the latest releases. This guide uses DFC 5.1.0, HailoRT 5.1.0, TAPPAS 5.1.0, Model Zoo v5.1.0 and AI SW Suite 2025-10; open them from the archive of each document. Page numbers refer to these versions |
 
 The full source list is in [References](#references).
 
