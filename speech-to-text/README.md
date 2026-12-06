@@ -370,11 +370,11 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 **Cause:** the model uses 1D convolutions on a 3D input `[batch, 64 mel bands, time]`. The DFC assumes `[batch, width, channels]` for a 3D input by default (DFC User Guide 5.1.0, p. 176), so the parser reads the time axis (1000) as the channel axis, and the depthwise convolution with 64 groups does not fit (1000 ÷ 64 = 15). The same message is reported in the Hailo Community for the 1D convolution of distil-whisper ([thread](https://community.hailo.ai/t/using-rpi5-hailo8-ai-hat-26-tops-for-local-voice-transcription/16092)).
 
-**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef_fromExternalModel/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime. Alternative, not tested: the parser option `--input-format` (`net_input_format` in the Python API) describes the axes explicitly for exactly this case, `[B, C, N]` (DFC User Guide 5.1.0, changelog, p. 11; preview).
+**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef_fromExternalModel/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime. Alternative (tested for parsing only, 06.12.2026): the parser option `--input-format` (`net_input_format` in the Python API) describes the axes explicitly for exactly this case, `[B, C, N]` (DFC User Guide 5.1.0, changelog, p. 11; preview). `hailo parser onnx quartznet_de_10s.onnx --hw-arch hailo10h --input-format BCW --har-path quartznet_de_fmt.har` parses the unchanged 1D model, including all 171 convolutions (94 standard, 77 depthwise) and the final `LogSoftmax`. We did not compare its outputs with the original or optimize and compile it, so the following steps still use `to_conv2d.py`.
 
-**Verification:** `same best character per time step: 100.0 %`, and `hailo parser` ends with `Saved HAR to: .../quartznet_de.har`.
+**Verification:** `same best character per time step: 100.0 %`, and `hailo parser` ends with `Saved HAR to: .../quartznet_de.har`. With `--input-format BCW`, `hailo parser` ends with `Saved HAR to: .../quartznet_de_fmt.har`.
 
-**Tested with:** DFC 5.1.0, QuartzNet 15x5 German (OpenVoiceOS ONNX export), 22.11.2026.
+**Tested with:** DFC 5.1.0, QuartzNet 15x5 German (OpenVoiceOS ONNX export), 22.11.2026; `--input-format`: 06.12.2026.
 
 ### T-STT-02 Compiler finds no partition into contexts and crashes
 

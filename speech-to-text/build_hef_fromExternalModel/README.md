@@ -14,7 +14,7 @@ This folder holds chapter 2 of the [speech-to-text README](../README.md). It doc
 
 | File | Purpose |
 |---|---|
-| [`to_conv2d.py`](to_conv2d.py) | Rewrites the 1D QuartzNet ONNX into an equivalent 2D model the parser accepts and checks it against the original (step 4) |
+| [`to_conv2d.py`](to_conv2d.py) | Rewrites the 1D QuartzNet ONNX into an equivalent 2D model the parser accepts and checks it against the original (step 4); for parsing alone, the parser option `--input-format` does the same (step 4) |
 | [`quartznet_cpu.py`](quartznet_cpu.py) | Preprocessing (64 mel bands as in NeMo, NumPy only), [CTC](https://www.cs.toronto.edu/~graves/icml_2006.pdf) decoding and a CPU test of the ONNX models with a WAV file (step 7) |
 | [`split_parts.py`](split_parts.py) | Cuts the 10 s 2D model into parts, writes the calibration data for each part and checks the parts against the whole model (steps 8, 11 and 12) |
 | [`make_mini_tests.py`](make_mini_tests.py) | Small test models (single layers with the shapes of QuartzNet) to find the layer that crashes the compiler (step 13) |
@@ -109,6 +109,8 @@ hailo parser onnx quartznet_de_10s_2d.onnx --hw-arch hailo10h --har-path quartzn
 ```
 
 The script compares both models on the same random input (`max abs difference to original: 1.91e-05`, `same best character per time step: 100.0 %`), so the conversion does not change the result. The parser then accepts all 171 convolutions, including the depthwise kernels of width 33 to 87 (`Saved HAR to: /work/quartznet_de/quartznet_de.har`).
+
+Official alternative: the parser option `--input-format BCW` parses the unchanged 1D model without `to_conv2d.py` ([T-STT-01](../README.md#t-stt-01-parser-rejects-the-1d-convolutions), tested 06.12.2026). We compared both HAR files layer by layer: all 171 convolutions have the same type, kernel size and output shape. The only difference is that the option keeps the final `LogSoftmax` (5 extra layers). **Assumption:** the compiler therefore behaves as in steps 5 to 13, so we did not repeat them with this model. For a new 1D model, try `--input-format` first; the conversion script is only needed if the option does not work.
 
 ### Step 5: Compile the whole model (failed)
 
