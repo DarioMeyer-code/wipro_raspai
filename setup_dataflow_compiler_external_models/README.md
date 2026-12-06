@@ -1,4 +1,4 @@
-# Setup: Hailo Dataflow Compiler for External Models (Hailo-10H)
+# Setup: Hailo Dataflow Compiler for external models (Hailo-10H)
 
 This guide describes how we set up the **Hailo Dataflow Compiler (DFC)** to compile **custom models that are not part of the Hailo Model Zoo** for the Hailo-10H on the Raspberry Pi. It covers every step, including the errors we ran into along the way and how we fixed them.
 
@@ -6,20 +6,45 @@ This guide describes how we set up the **Hailo Dataflow Compiler (DFC)** to comp
 
 ## Table of Contents
 
-1. [Overview: What Does What?](#1-overview-what-does-what)
-2. [Decisions and Rationale](#2-decisions-and-rationale)
-3. [Our Setup (Versions)](#3-our-setup-versions)
-4. [Official Documentation and Downloads](#4-official-documentation-and-downloads)
-5. [Step-by-Step Guide](#5-step-by-step-guide)
-6. [Final Dockerfile](#6-final-dockerfile)
-7. [Problems and Solutions](#7-problems-and-solutions)
-8. [Differences Depending on the Host System](#8-differences-depending-on-the-host-system)
-9. [Everyday Use](#9-everyday-use)
-10. [Next Steps: Compiling a Model](#10-next-steps-compiling-a-model)
+- [1. Overview: what does what?](#1-overview-what-does-what)
+- [2. Decisions and rationale](#2-decisions-and-rationale)
+  - [Why Docker?](#why-docker)
+  - [Why not the Hailo AI Software Suite?](#why-not-the-hailo-ai-software-suite)
+  - [Why does the wheel have to be downloaded manually?](#why-does-the-wheel-have-to-be-downloaded-manually)
+- [3. Our setup (versions)](#3-our-setup-versions)
+  - [Host system](#host-system)
+  - [Inside the container](#inside-the-container)
+  - [Target system](#target-system)
+  - [GPU requirements according to the DFC 5.1.0 User Guide](#gpu-requirements-according-to-the-dfc-510-user-guide)
+- [4. Official documentation and downloads](#4-official-documentation-and-downloads)
+  - [Relevant forum threads (GPU detection)](#relevant-forum-threads-gpu-detection)
+- [5. Step-by-step guide](#5-step-by-step-guide)
+  - [Step 0: Check the GPU](#step-0-check-the-gpu)
+  - [Step 1: Install Docker](#step-1-install-docker)
+  - [Step 2: Install the NVIDIA Container Toolkit](#step-2-install-the-nvidia-container-toolkit)
+  - [Step 3: Download the DFC wheel](#step-3-download-the-dfc-wheel)
+  - [Step 4: Create the project folder](#step-4-create-the-project-folder)
+  - [Step 5: Create the Dockerfile](#step-5-create-the-dockerfile)
+  - [Step 6: Build the image](#step-6-build-the-image)
+  - [Step 7: Start the container](#step-7-start-the-container)
+  - [Step 8: Verify the installation (inside the container)](#step-8-verify-the-installation-inside-the-container)
+- [6. Final Dockerfile](#6-final-dockerfile)
+- [7. Problems and solutions](#7-problems-and-solutions)
+  - [7.1 `pacman -S nvidia-container-toolkit` → "failed to download"](#71-pacman--s-nvidia-container-toolkit--failed-to-download)
+  - [7.2 Image build: `Could not find "cmake" executable!` for the `onnxsim` package](#72-image-build-could-not-find-cmake-executable-for-the-onnxsim-package)
+  - [7.3 `hailo -h` → `ModuleNotFoundError: No module named 'pkg_resources'`](#73-hailo--h--modulenotfounderror-no-module-named-pkg_resources)
+  - [7.4 `hailo -h` → `ModuleNotFoundError: No module named 'typeguard'`](#74-hailo--h--modulenotfounderror-no-module-named-typeguard)
+  - [7.5 Image build: cuDNN `unmet dependencies` / `held broken packages`](#75-image-build-cudnn-unmet-dependencies--held-broken-packages)
+  - [7.6 After a failed build, the container runs with the old image](#76-after-a-failed-build-the-container-runs-with-the-old-image)
+  - [7.7 DFC does not find the GPU: "No GPU chosen and no suitable GPU found, falling back to CPU."](#77-dfc-does-not-find-the-gpu-no-gpu-chosen-and-no-suitable-gpu-found-falling-back-to-cpu)
+  - [7.8 Early misunderstandings (for context)](#78-early-misunderstandings-for-context)
+- [8. Differences depending on the host system](#8-differences-depending-on-the-host-system)
+- [9. Everyday use](#9-everyday-use)
+- [10. Next steps: compiling a model](#10-next-steps-compiling-a-model)
 
 ---
 
-## 1. Overview: What Does What?
+## 1. Overview: what does what?
 
 | Component | Purpose | Where does it run? |
 |---|---|---|
@@ -46,7 +71,7 @@ Custom model (ONNX/TFLite)
 
 ---
 
-## 2. Decisions and Rationale
+## 2. Decisions and rationale
 
 ### Why Docker?
 
@@ -76,9 +101,9 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 
 ---
 
-## 3. Our Setup (Versions)
+## 3. Our setup (versions)
 
-### Host System
+### Host system
 
 | Component | Value |
 |---|---|
@@ -90,7 +115,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 | Docker | from the Arch repos (`pacman`) |
 | NVIDIA Container Toolkit | from the Arch repos (`pacman`) |
 
-### Inside the Container
+### Inside the container
 
 | Component | Version |
 |---|---|
@@ -101,7 +126,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 | cuDNN | 9.10.2.21 |
 | Hailo DFC | 5.1.0 (`py312` wheel) |
 
-### Target System
+### Target system
 
 | Component | Version |
 |---|---|
@@ -113,7 +138,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 > hailortcli --version
 > ```
 
-### GPU Requirements According to the DFC 5.1.0 User Guide
+### GPU requirements according to the DFC 5.1.0 User Guide
 
 - NVIDIA Pascal/Turing/Ampere architecture (e.g. Titan X Pascal, GTX 1080 Ti, RTX 2080 Ti, RTX A4000) → **GTX 1070 (Pascal) is supported**
 - GPU driver 555+ → **580.142 ✔**
@@ -124,7 +149,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 
 ---
 
-## 4. Official Documentation and Downloads
+## 4. Official documentation and downloads
 
 | Resource | Link |
 |---|---|
@@ -148,7 +173,7 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 >
 > **Make sure to use the guide for the installed version.** We initially looked at the guide for DFC 5.4.0 by mistake, while 5.1.0 is installed. Requirements can differ between versions.
 
-### Relevant Forum Threads (GPU Detection)
+### Relevant forum threads (GPU detection)
 
 - https://community.hailo.ai/t/info-no-gpu-chosen-and-no-suitable-gpu-found-falling-back-to-cpu/16809
 - https://community.hailo.ai/t/no-gpu-found-dataflow-compiler-v3-32-0/16989
@@ -156,9 +181,9 @@ The DFC is **not available on PyPI**. It is only distributed through the Hailo D
 
 ---
 
-## 5. Step-by-Step Guide
+## 5. Step-by-step guide
 
-The commands are for **Garuda/Arch**. For Ubuntu as the host, see [Chapter 8](#8-differences-depending-on-the-host-system). Everything **inside the container** is identical on any host.
+The commands are for **Garuda/Arch**. For Ubuntu as the host, see [chapter 8](#8-differences-depending-on-the-host-system). Everything **inside the container** is identical on any host.
 
 ### Step 0: Check the GPU
 
@@ -202,7 +227,7 @@ docker run --rm --gpus all ubuntu nvidia-smi
 
 Expected: The same table as `nvidia-smi` on the host.
 
-### Step 3: Download the DFC Wheel
+### Step 3: Download the DFC wheel
 
 1. Log in at https://hailo.ai/developer-zone/software-downloads/.
 2. Select the product **Hailo-10H**.
@@ -211,7 +236,7 @@ Expected: The same table as `nvidia-smi` on the host.
    - Architecture **x86_64** (x64 and x86_64 are the same thing)
    - Note the Python version in the file name (in our case **py3.12**). It determines the Ubuntu version of the base image (Ubuntu 24.04 ships Python 3.12).
 
-### Step 4: Create the Project Folder
+### Step 4: Create the project folder
 
 ```bash
 mkdir -p ~/hailo/work && cd ~/hailo
@@ -232,7 +257,7 @@ Structure:
 
 Copy the [`Dockerfile`](Dockerfile) from this folder of the repository to `~/hailo/Dockerfile`. Chapter 6 shows its content and explains each part.
 
-### Step 6: Build the Image
+### Step 6: Build the image
 
 ```bash
 cd ~/hailo
@@ -252,7 +277,7 @@ docker build -t hailo-dfc:5.1.0 .
 5. Install missing Python packages (`setuptools<81`, `typeguard<3`)
 6. Set the environment variable `CUDA_VISIBLE_DEVICES=0` (GPU fix)
 
-### Step 7: Start the Container
+### Step 7: Start the container
 
 ```bash
 docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0
@@ -269,7 +294,7 @@ docker run -it --rm --gpus all -v ~/hailo/work:/work hailo-dfc:5.1.0
 
 On startup, the NVIDIA banner shows `CUDA Version 12.5.1`. That confirms the correct image is running.
 
-### Step 8: Verify the Installation (inside the container)
+### Step 8: Verify the installation (inside the container)
 
 ```bash
 nvcc --version
@@ -356,7 +381,7 @@ CMD ["bash"]
 
 ---
 
-## 7. Problems and Solutions
+## 7. Problems and solutions
 
 ### 7.1 `pacman -S nvidia-container-toolkit` → "failed to download"
 
@@ -510,7 +535,7 @@ CUDA_VISIBLE_DEVICES=0 python -c "import hailo_model_optimization, tensorflow as
 
 > With multiple GPUs, set the appropriate index (as shown by `nvidia-smi`). Alternatively, set the variable at startup instead of in the image: `docker run -e CUDA_VISIBLE_DEVICES=0 …`
 
-### 7.8 Early Misunderstandings (for context)
+### 7.8 Early misunderstandings (for context)
 
 - **"x64 vs. x86":** The wheel `…linux_x86_64.whl` works on any 64-bit Intel/AMD PC. x64, x86_64 and AMD64 all refer to the same thing. It would not work on ARM (Raspberry Pi, Apple Silicon).
 - **Hailo-8 vs. Hailo-10H:** HailoRT 5.x means Hailo-10H, which requires DFC 5.x. Packages for Hailo-8 (DFC 3.x, HailoRT 4.x) do not fit.
@@ -518,7 +543,7 @@ CUDA_VISIBLE_DEVICES=0 python -c "import hailo_model_optimization, tensorflow as
 
 ---
 
-## 8. Differences Depending on the Host System
+## 8. Differences depending on the host system
 
 **Everything inside the container is identical**, regardless of the host. The Dockerfile, the build and all commands in Chapter 5 from Step 3 onward work the same way. Only the host setup (Docker + NVIDIA Container Toolkit) differs.
 
@@ -555,7 +580,7 @@ sudo systemctl restart docker
 
 ---
 
-## 9. Everyday Use
+## 9. Everyday use
 
 ```bash
 # Start the container
@@ -585,7 +610,7 @@ docker system prune              # clean up unused layers/containers
 
 ---
 
-## 10. Next Steps: Compiling a Model
+## 10. Next steps: compiling a model
 
 The environment is ready. For a custom model, the workflow looks like this (details in the DFC User Guide):
 
