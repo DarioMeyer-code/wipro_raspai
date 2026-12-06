@@ -125,4 +125,4 @@ Options: `--models <file names>` (default: all detection, classification and Nan
 
 `bus.jpg` is an example image installed with hailo-apps in `/usr/local/hailo/resources/images/`; any other image works too. Images with boxes are saved to `results/nanodet/`. With `--compare-cpu`, the lines `PHASE_CPU_START/END` and `PHASE_HAILO_START/END` give Unix times to read CPU load and temperature for each phase in Netdata.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–22.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Python 3.13.5, Picamera2 0.3.37, OpenCV 4.10.0, NumPy 2.2.4, FastAPI 0.143.0 and 0.165.0, uvicorn 0.54.0, 13.10.–22.11.2026. `benchmark_video.py` and `nanodet_check.py` retested with kernel 6.18.65+rpt-rpi-2712, 06.12.2026.

@@ -426,4 +426,4 @@ See Step 3: the DFC lists NanoDet as compatible with its YOLOv8 NMS, but we did 
 
 Everything else in this document (end-node selection, the NMS decision, log interpretation, the 4-context observation) comes from our own run and the tool output shown above.
 
-**Tested with:** host: Dataflow Compiler 5.1.0 in Docker (Ubuntu 24.04, CUDA 12.5.1, cuDNN 9.10, GTX 1070). Raspberry Pi: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1. Dates: 23.–29.10.2026.
+**Tested with:** host: Dataflow Compiler 5.1.0 in Docker (Ubuntu 24.04, CUDA 12.5.1, cuDNN 9.10, GTX 1070). Raspberry Pi: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1. Dates: 23.–29.10.2026. `nanodet_check.py` retested with kernel 6.18.65+rpt-rpi-2712 on 06.12.2026 (bus.jpg: median 14.94 ms, same detections).

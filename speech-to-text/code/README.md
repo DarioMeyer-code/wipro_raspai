@@ -85,4 +85,4 @@ Options: `--language --reference --hef-path --serve --host --port --mic`. The de
 
 Output in `~/Documents/Capabilities/Speech_to_Text/`: `recordings/` (recorded and uploaded WAV files), `logs/transcripts.csv` (timestamp, source, file, language, audio_s, input_rate, input_channels, transcribe_s, rtf, wer, reference, text), `logs/` also receives `hailort.log` (`HAILORT_LOGGER_PATH`).
 
-**Tested with:** command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, FastAPI 0.165.0, uvicorn 0.54.0, Jabra SPEAK 510 (`plughw:CARD=USB,DEV=0`), 04.12.2026.
+**Tested with:** command line mode retested with kernel 6.18.65+rpt-rpi-2712, 06.12.2026. Command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, FastAPI 0.165.0, uvicorn 0.54.0, Jabra SPEAK 510 (`plughw:CARD=USB,DEV=0`), 04.12.2026.

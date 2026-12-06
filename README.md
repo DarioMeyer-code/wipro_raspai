@@ -77,7 +77,7 @@ Layer overview, from bottom (OS) to top (applications):
  Model format      HEF (Hailo Executable Format), compiled per chip (…_h10.hef)
  Runtime           HailoRT 5.1.1 (+ TAPPAS Core 5.1.0, Python bindings)
  Driver/firmware   hailo1x_pci kernel module (DKMS) · firmware 5.1.1
- OS                Raspberry Pi OS (Debian 13 trixie), kernel 6.18.50+rpt-rpi-2712
+ OS                Raspberry Pi OS (Debian 13 trixie), kernel 6.18.65+rpt-rpi-2712
 ```
 
 Versions per layer:
@@ -85,7 +85,7 @@ Versions per layer:
 | Layer | Component | Version | Last verified |
 |---|---|---|---|
 | OS | Raspberry Pi OS | based on Debian 13 (trixie) | 11.10.2026 |
-| OS | Kernel | `6.18.50+rpt-rpi-2712` | 11.10.2026 |
+| OS | Kernel | `6.18.65+rpt-rpi-2712` (until 06.12.2026: `6.18.50+rpt-rpi-2712`) | 06.12.2026 |
 | Driver / firmware / runtime | `hailo-h10-all` (HailoRT, PCIe driver `hailo1x_pci`, firmware) | 5.1.1 | 12.10.2026 |
 | Runtime | `hailo-tappas-core` | 5.1.0 | 12.10.2026 |
 | Models | `hailo-models` (pre-compiled vision HEFs) | 1.0.0-2 | 12.10.2026 |
@@ -141,6 +141,21 @@ Flash Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) with Ras
 
 > **Caution with `sudo apt full-upgrade`.** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel (HailoRT User Guide 5.1.0, chapter 9, p. 109), which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
 
+**Updating only the kernel (tested 06.12.2026).** We updated from 6.18.50 to 6.18.65 to get the fix for the kernel vulnerability CVE-2026-98432 (fixed from 6.18.56 on). We installed only the kernel and header packages, not the other upgradable packages; `hailo-h10-all` stayed at 5.1.1:
+
+```bash
+sudo apt update
+apt policy linux-image-rpi-2712 linux-headers-rpi-2712 hailo-h10-all | cat   # kernel and headers: same candidate version
+apt-get -s install linux-image-rpi-2712 linux-headers-rpi-2712 | grep -E '^(Inst|Remv)'   # only linux-* packages, no Remv
+sudo cp /boot/firmware/kernel_2712.img /boot/firmware/kernel_2712_6.18.50.img   # fallback copy of the old kernel
+sudo cp /boot/firmware/initramfs_2712 /boot/firmware/initramfs_2712_6.18.50
+sudo apt install linux-image-rpi-2712 linux-headers-rpi-2712
+dkms status   # before rebooting: hailo1x_pci/5.1.1, 6.18.65+rpt-rpi-2712, aarch64: installed
+sudo reboot
+```
+
+If `dkms status` does not list the new kernel, do not reboot. Fallback (not tested): add `kernel=kernel_2712_6.18.50.img` and `initramfs initramfs_2712_6.18.50 followkernel` to `/boot/firmware/config.txt`; the old modules stay in `/lib/modules/` as long as you do not run `apt autoremove`. The apt repository no longer offers 6.18.50, so going back through apt is not possible. After the reboot we checked the driver as in [2.4](#24-verification) and ran one test per capability with the same results as before.
+
 Optional: pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
 
 ### 2.3 Hailo software installation
@@ -176,7 +191,7 @@ Consequences:
 - `hailo-apps` supports HailoRT 5.1.1 for the Hailo-10H (supported: 5.1.1, 5.2.0 and 5.3.0 with the matching TAPPAS Core).
 - External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef_fromExternalModel](conversational-ai/build_hef_fromExternalModel/README.md#why-we-stop-here)).
 
-**Tested with:** Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, `hailo-h10-all` 5.1.1, `apt policy` checked 29.10.2026.
+**Tested with:** Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, `hailo-h10-all` 5.1.1, `apt policy` checked 29.10.2026. Kernel update to 6.18.65+rpt-rpi-2712 on 06.12.2026, `hailo-h10-all` still 5.1.1.
 
 ### 2.4 Verification
 
@@ -207,7 +222,7 @@ Same checks as in the HailoRT User Guide 5.1.0, section 3.6 (pp. 26–27); expec
 
 Harmless message: `Cannot create log file hailort.log` means the current directory is not writable. Run the command from your home directory, or set `HAILORT_LOGGER_PATH` (HailoRT User Guide 5.1.0, section 6.3, p. 95; `NONE` disables the log file). If the warning also appears in your home directory, an older `hailort.log` owned by root is the likely cause (created by a command run with `sudo`; on our Pi from 17.09.2026). Remove it with `sudo rm ~/hailort.log`.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 11.10.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 11.10.2026. Retested with kernel 6.18.65+rpt-rpi-2712, 06.12.2026.
 
 ### 2.5 Remote access
 
@@ -426,7 +441,9 @@ ls -l /dev/hailo*             # /dev/hailo0
 hailortcli fw-control identify  # Device Architecture: HAILO10H, Firmware 5.1.1
 ```
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 04.12.2026.
+Note (06.12.2026): the repository no longer offers 6.18.50. To get a kernel with headers today, install the current packages with `sudo apt install linux-image-rpi-2712 linux-headers-rpi-2712` (see [2.2](#22-operating-system)).
+
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, 04.12.2026. Kernel update to 6.18.65+rpt-rpi-2712 with DKMS rebuild of `hailo1x_pci` 5.1.1: 06.12.2026.
 
 ---
 

@@ -248,7 +248,7 @@ Driver, firmware and HailoRT must have the same version, and a `.hef` must come 
 
 Why we stay on 5.1.1: [root README, 2.3](../README.md#23-hailo-software-installation).
 
-**State of this overview:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, DFC 5.1.0, 04.12.2026.
+**State of this overview:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, DFC 5.1.0, 04.12.2026. Kernel updated to 6.18.65+rpt-rpi-2712 on 06.12.2026 ([root README, 2.2](../README.md#22-operating-system)).
 
 ## 9. References
 

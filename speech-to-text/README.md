@@ -225,7 +225,7 @@ Reference: [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps
 
 Found later in the measurements: in German, the output sometimes contains the control token `<|de|>` instead of words, and parts of the recording are missing ([T-STT-03](#t-stt-03-german-output-contains-de-instead-of-words)). The test sentence of step 5 is not affected.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1 (`hailo-h10-all` 5.1.1), hailo-apps 26.10.0 (commit `c61f843`), Whisper-Base from Gen-AI Model Zoo v5.1.0, 15.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1 (`hailo-h10-all` 5.1.1), hailo-apps 26.10.0 (commit `c61f843`), Whisper-Base from Gen-AI Model Zoo v5.1.0, 15.11.2026. Retested with kernel 6.18.65+rpt-rpi-2712 on 06.12.2026 (`stt_file.py`, `test_de.wav`: same text, RTF 0.07, WER 25 %).
 
 ---
 

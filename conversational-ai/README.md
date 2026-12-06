@@ -137,7 +137,7 @@ Reference: [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/
 
 Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-title-generation-crashes).
 
-**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712.
+**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712, and on 06.12.2026 with kernel 6.18.65+rpt-rpi-2712 (`deepseek_r1_distill_qwen:1.5b`, 249 tokens in 37.6 s; Open WebUI not retested).
 
 ---
 

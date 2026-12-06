@@ -321,7 +321,7 @@ Cup and cell phone are among the 80 COCO classes of all models, so the differenc
 
 We assume that small objects held in the hand, like the cup and the phone, are the first ones the smaller models miss. In addition, the NMS included in the YOLO HEFs drops boxes below its score threshold (**assumption:** 0.2; we did not read the value from the HEF) before our code sees them. Lowering the threshold in our code therefore cannot bring them back. HailoRT can change the HEF threshold at runtime (`set_nms_score_threshold`, HailoRT User Guide 5.1.0, p. 322); we did not use it.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, scripts in [`code/`](code/README.md), hailo-apps 26.10.0, 13.10.–29.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, scripts in [`code/`](code/README.md), hailo-apps 26.10.0, 13.10.–29.11.2026. Benchmark (video B) retested with kernel 6.18.65+rpt-rpi-2712 on 06.12.2026: same values.
 
 ---
 
