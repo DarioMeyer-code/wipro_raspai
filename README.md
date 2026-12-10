@@ -137,7 +137,27 @@ Follow the [AI HAT+ documentation](https://www.raspberrypi.com/documentation/acc
 
 ### 2.2 Operating system
 
-Flash Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) with Raspberry Pi Imager, then update once as described in the official docs.
+Install Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) on the microSD card with Raspberry Pi Imager. The official documentation describes each step:
+
+1. [Install Imager](https://www.raspberrypi.com/documentation/computers/imager.html#install-imager) on the client computer.
+2. [Write an image](https://www.raspberrypi.com/documentation/computers/imager.html#write-an-image): select Raspberry Pi 5, Raspberry Pi OS (64-bit) and the microSD card.
+3. [Customize the operating system](https://www.raspberrypi.com/documentation/computers/imager.html#os-customisation) and set:
+   - host name `wiproraspai` and user `wiprouser`. The commands and URLs in this guide use these two names; no script depends on them. If you choose other names, replace them in the commands
+   - Wi-Fi, time zone and keyboard layout of your location
+   - SSH enabled, with password authentication (key-based login follows in [2.5](#25-remote-access))
+   - Raspberry Pi Connect off. This guide uses Tailscale for remote access; the reason is in [2.5](#25-remote-access)
+4. Start the Pi as described in [Headless setup](https://www.raspberrypi.com/documentation/computers/getting-started.html#headless-setup) and connect from the client in the same network with `ssh wiprouser@wiproraspai.local`. Tailscale follows in [2.5](#25-remote-access).
+
+Then update the system once, before installing the Hailo software, as described in [AI software → Update Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/ai.html#update):
+
+```bash
+sudo apt update
+sudo apt full-upgrade -y
+sudo rpi-eeprom-update -a
+sudo reboot
+```
+
+On a new installation no Hailo driver is installed yet, so the full upgrade cannot break it. The caution below and the section "Updating only the kernel" apply to a Pi that already runs the Hailo software.
 
 > **Caution with `sudo apt full-upgrade`.** Hailo itself stays on 5.1.1, but a full upgrade also installs new kernels. The Hailo PCIe driver is an external DKMS module that must be rebuilt for every new kernel (HailoRT User Guide 5.1.0, chapter 9, p. 109), which only works if matching kernel headers exist and the 5.1.1 driver still compiles against that kernel. If either fails, `/dev/hailo0` is missing and no capability runs. Missing headers are exactly what broke our first installation ([T-S-01](#t-s-01-hailo-driver-installation-fails-because-of-missing-kernel-headers)).
 
@@ -163,6 +183,7 @@ Optional: pin kernel and Hailo packages with `sudo apt-mark hold <package>`.
 Follow [AI software → Dependencies](https://www.raspberrypi.com/documentation/computers/ai.html#dependencies). Deviation for the AI HAT+ 2: install **`hailo-h10-all`**, not `hailo-all`; the latter is meant for Hailo-8/8L.
 
 ```bash
+sudo apt install dkms              # builds the Hailo PCIe driver for each kernel
 sudo apt install hailo-h10-all     # full steps: see the official page linked above
 sudo reboot
 ```
@@ -243,13 +264,18 @@ Install Tailscale on the Pi ([Linux](https://tailscale.com/docs/install/linux)) 
 
 - **Host name:** with MagicDNS the Pi is reachable as `wiproraspai`. This name is used instead of an IP address throughout this guide.
 
+We do not use [Raspberry Pi Connect](https://www.raspberrypi.com/documentation/services/connect.html). Its documentation describes access through screen sharing and a remote shell only. The web services on the Pi (Netdata on port 19999, hailo-ollama on port 8000, Open WebUI on port 8080, the speech-to-text web UI on port 8020) need a network connection to these ports, which Tailscale provides.
+
 #### SSH
 
-Enable SSH as described in the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html) ("Access a remote terminal with SSH"). Connect with the Tailscale name instead of the local IP address:
+SSH is already enabled if you followed [2.2](#22-operating-system). Otherwise enable it as described in the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html) ("Access a remote terminal with SSH").
+
+Run the following commands **on your local computer (the client), not on the Pi**. The SSH key belongs to the computer you log in from, so repeat this once on every client. Connect with the Tailscale name instead of the local IP address:
 
 ```bash
-ssh wiprouser@wiproraspai
-ssh-copy-id wiprouser@wiproraspai      # once per client, enables key-based login
+ssh-keygen -t ed25519                  # only if the client has no SSH key yet
+ssh-copy-id wiprouser@wiproraspai      # copies the client's public key to the Pi (asks for the password once)
+ssh wiprouser@wiproraspai              # logs in without a password from now on
 ```
 
 #### VS Code Remote-SSH
@@ -260,7 +286,7 @@ Use this to easely read and edit code within VS Code. If you prefere the Shell f
 
 #### VNC with TigerVNC (optional)
 
-Skip this if you work in the terminal only. Install TigerVNC Viewer on the client; the Pi uses the preinstalled WayVNC server. Follow the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html) ("Screen share with VNC") and enter `wiproraspai` as the server.
+Skip this if you work in the terminal only. Install TigerVNC Viewer on the client from the [TigerVNC releases](https://github.com/TigerVNC/tigervnc/releases) (linked from [tigervnc.org](https://tigervnc.org/)); the Pi uses the preinstalled WayVNC server. Follow the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html) ("Screen share with VNC") and enter `wiproraspai` as the server.
 
 > VNC is not suitable for live camera video: preview windows from rpicam-apps and the Picamera2 examples stutter heavily, and TigerVNC froze repeatedly. Use the browser stream from [object-detection](object-detection/README.md) instead.
 
@@ -268,7 +294,7 @@ Skip this if you work in the terminal only. Install TigerVNC Viewer on the clien
 
 ### 2.6 Monitoring dashboard (Netdata)
 
-We run the Netdata Agent standalone without Netdata Cloud ([Single agents without Cloud](https://learn.netdata.cloud/docs/netdata-agent#single-agents-without-cloud)). Install it as described in [Install Netdata on Linux](https://learn.netdata.cloud/docs/netdata-agent/installation/linux), **without a claim token**.
+We run the Netdata Agent standalone without Netdata Cloud ([Single agents without Cloud](https://learn.netdata.cloud/docs/netdata-agent#single-agents-without-cloud)). Install it **on the Pi** as described in [Install Netdata on Linux](https://learn.netdata.cloud/docs/netdata-agent/installation/linux), **without a claim token**. The dashboard is then opened from the client in the browser (see the table below).
 
 | Topic | Details |
 |---|---|
@@ -297,21 +323,39 @@ List all available chart IDs with `curl -s http://wiproraspai:19999/api/v1/chart
 
 ### 2.7 Persistent system log (deviation from the default)
 
-Raspberry Pi OS keeps the systemd journal in RAM only (`/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf` → `Storage=volatile`), so all messages are lost after a crash. Because the Pi hung twice during camera tests, we store the journal on the SD card, limited to 200 MB:
+Raspberry Pi OS keeps the systemd journal in RAM only (`/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf` → `Storage=volatile`), so all messages are lost after a crash. Because the Pi hung twice during camera tests, we store the journal on the SD card, limited to 200 MB.
+
+First get the config file [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro-persistent.conf) onto the Pi. Use one of the two options:
+
+- **Option A (default): copy the file from your local computer.** Run this on the client, in the root folder of the repository cloned there:
+  ```bash
+  # on the client
+  scp setup/journald/50-wipro-persistent.conf wiprouser@wiproraspai:~
+  ```
+- **Option B: clone the repository on the Pi.** As long as the repository is private, `git clone` asks for a GitHub login.
+  ```bash
+  # on the Pi
+  git clone https://github.com/DarioMeyer-code/wipro_raspai.git ~/wipro_raspai
+  ```
+
+Then install the file on the Pi and write the journal to the SD card right away:
 
 ```bash
+# on the Pi
 sudo mkdir -p /etc/systemd/journald.conf.d
-sudo cp setup/journald/50-wipro-persistent.conf /etc/systemd/journald.conf.d/
+sudo mv ~/50-wipro-persistent.conf /etc/systemd/journald.conf.d/
+# with option B instead: sudo cp ~/wipro_raspai/setup/journald/50-wipro-persistent.conf /etc/systemd/journald.conf.d/
 sudo systemctl restart systemd-journald
+sudo journalctl --flush        # moves the entries from RAM to /var/log/journal/ now, not only after the next reboot
 ```
 
 Config file: [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro-persistent.conf). The higher number overrides the Raspberry Pi file, which stays untouched.
 
-- Verify: `logger "WIPRO test"`, then `journalctl -n 5`. The entry should appear in `/var/log/journal/<id>/`.
+- Verify: `logger "WIPRO test"`, then `journalctl -n 5`. The entry should appear, and `ls /var/log/journal/` should list a folder `<id>`. A second folder `<id>.netdata` belongs to Netdata (2.6) and is not related to this setting.
 - Read the kernel log of the previous boot after a crash: `journalctl -b -1 -k`.
 - Undo: `sudo rm /etc/systemd/journald.conf.d/50-wipro-persistent.conf && sudo systemctl restart systemd-journald`.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, 12.10.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, 12.10.2026. Retested on a new installation with kernel 6.18.65+rpt-rpi-2712 and option A, 11.12.2026: the folder `<id>` appeared only after `journalctl --flush`.
 
 ---
 
