@@ -10,7 +10,7 @@ This folder holds chapter 2 of the [speech-to-text README](../README.md). It doc
 - On the CPU, the model and our preprocessing recognize German, and the parts in a row give exactly the same result as the whole model.
 - Our goal was the complete model on the Hailo, so we stop here ([why we stop here](#why-we-stop-here)). Running blocks 13 to 15 on the CPU of the Pi would be a possible way around, which we do not pursue.
 
-> **Prerequisite:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
+> **Prerequisite:** the DFC Docker environment from [setup/dfc](../../setup/dfc/README.md) (`hailo-dfc:5.1.0`).
 
 | File | Purpose |
 |---|---|
@@ -143,7 +143,7 @@ time hailo compiler part_b3_random_opt.har
 
 The part compiled in 1 h 35 min (`real 94m40s`) into 8 contexts (3.4 MiB). Compute was used to about 30 % per context, while the control resources of single clusters reached 100 %. So the wide kernels fit; **assumption:** the number of layers limits a context, not the amount of computation.
 
-On the Pi (HailoRT 5.1.1), tested the same way as NanoDet ([object detection, step 7](../../object-detection/build_hef_fromExternalModel/README.md#step-7-test-on-the-raspberry-pi)):
+On the Pi (HailoRT 5.1.1), tested the same way as NanoDet ([object detection, step 7](../../object-detection/build_hef/README.md#step-7-test-on-the-raspberry-pi)):
 
 ```
 $ hailortcli parse-hef ~/speechToTextExternalModels/part_b3_random.hef

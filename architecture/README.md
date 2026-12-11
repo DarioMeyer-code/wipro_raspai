@@ -52,7 +52,7 @@ flowchart LR
 | Machine | Role | Details |
 |---|---|---|
 | Raspberry Pi 5 with AI HAT+ 2 | Runs every capability; the Hailo-10H runs the neural networks, the CPU of the Pi does everything else | [Root README, 1.1](../README.md#11-hardware-components) |
-| x86 PC with GPU | Compiles ONNX and TFLite models to `.hef` in a Docker container | [DFC setup](../setup_dataflow_compiler_external_models/README.md) |
+| x86 PC with GPU | Compiles ONNX and TFLite models to `.hef` in a Docker container | [DFC setup](../setup/dfc/README.md) |
 | Client computer | SSH terminal, browser for the web interfaces and Netdata | [Root README, 2.5](../README.md#25-remote-access) |
 
 The Hailo-10H has direct access to its own DRAM, which lets it run larger models such as LLMs (DFC User Guide 5.1.0, section 1.4.2). The weights of a loaded model therefore do not have to fit in the RAM of the Pi.
@@ -134,7 +134,7 @@ flowchart LR
 | `hailo-models` (Raspberry Pi apt package) | Vision HEFs `*_h10.hef` | Detection, pose, segmentation, classification | [object-detection, 1.2](../object-detection/README.md#12-supported-models) |
 | Hailo Model Zoo v5.1.0 | Vision HEFs | YOLOv11 and others via hailo-apps | [object-detection, 1.2](../object-detection/README.md#12-supported-models) |
 | Hailo Gen-AI Model Zoo | LLM and Whisper HEFs with tokenizer and settings | hailo-ollama catalog, `Whisper-Base.hef` | [conversational-ai, 1.2](../conversational-ai/README.md#12-supported-models), [speech-to-text, 1.2](../speech-to-text/README.md#12-supported-models) |
-| Own compilation | `nanodet.hef` | External model for object detection | [object-detection, chapter 2](../object-detection/build_hef_fromExternalModel/README.md) |
+| Own compilation | `nanodet.hef` | External model for object detection | [object-detection, chapter 2](../object-detection/build_hef/README.md) |
 
 ## 4. Data flow per capability
 
@@ -207,9 +207,9 @@ flowchart LR
 
 | Model | Capability | Furthest step reached | Details |
 |---|---|---|---|
-| NanoDet-Plus-m-1.5x | Object detection | `.hef` runs on the Pi | [object-detection, chapter 2](../object-detection/build_hef_fromExternalModel/README.md) |
-| QuartzNet 15x5 German | Speech-to-text | Compiler, 138 of 171 convolutions | [speech-to-text, chapter 2](../speech-to-text/build_hef_fromExternalModel/README.md) |
-| DistilGPT2 | Conversational AI | Parser (fails) | [conversational-ai, chapter 2](../conversational-ai/build_hef_fromExternalModel/README.md) |
+| NanoDet-Plus-m-1.5x | Object detection | `.hef` runs on the Pi | [object-detection, chapter 2](../object-detection/build_hef/README.md) |
+| QuartzNet 15x5 German | Speech-to-text | Compiler, 138 of 171 convolutions | [speech-to-text, chapter 2](../speech-to-text/build_hef/README.md) |
+| DistilGPT2 | Conversational AI | Parser (fails) | [conversational-ai, chapter 2](../conversational-ai/build_hef/README.md) |
 
 ## 6. Network and ports
 

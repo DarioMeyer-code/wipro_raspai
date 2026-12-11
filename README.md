@@ -40,7 +40,7 @@ This README covers everything general: platform, setup, remote access, monitorin
 |---|---|---|---|
 | Architecture overview | How the machines, the software stack, the model sources and the data flow of each capability fit together | Diagrams and tables, state 04.12.2026 | [architecture/](architecture/README.md) |
 | Initial setup | Raspberry Pi 5 with AI HAT+ 2 ready for all capabilities: OS, Hailo software, remote access, monitoring | Running and verified (`hailortcli fw-control identify`, 04.12.2026) | [Chapter 2](#2-setup), scripts in [setup/](setup/) |
-| Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection), QuartzNet (speech-to-text) and DistilGPT2 (conversational AI) | [setup_dataflow_compiler_external_models/](setup_dataflow_compiler_external_models/README.md) |
+| Setup for DFC | Docker environment on an x86 PC with GPU to compile external models to `.hef` with the Dataflow Compiler 5.1.0 | Image `hailo-dfc:5.1.0` built and used for NanoDet (object detection), QuartzNet (speech-to-text) and DistilGPT2 (conversational AI) | [setup/dfc/](setup/dfc/README.md) |
 | Conversational AI | Offline text chat with a local LLM via REST API or browser UI | All five catalog models run via the REST API and are measured; Open WebUI needs one setting change; external model DistilGPT2 fails at parsing (DFC 5.1.0) | [conversational-ai/](conversational-ai/README.md) |
 | Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German, command line and web UI); external model QuartzNet does not compile completely (138 of 171 convolutions), not pursued further | [speech-to-text/](speech-to-text/README.md) |
 | Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done; external model NanoDet-Plus-m-1.5x compiled and running | [object-detection/](object-detection/README.md) |
@@ -100,7 +100,7 @@ Versions per layer:
 
 ### 1.3 Development host for model compilation
 
-External models are compiled to `.hef` on an x86 PC with the Hailo Dataflow Compiler (DFC), not on the Pi. Full details and the Dockerfile are in [setup_dataflow_compiler_external_models](setup_dataflow_compiler_external_models/README.md#3-our-setup-versions).
+External models are compiled to `.hef` on an x86 PC with the Hailo Dataflow Compiler (DFC), not on the Pi. Full details and the Dockerfile are in [setup/dfc](setup/dfc/README.md#3-our-setup-versions).
 
 | Component | Version / model |
 |---|---|
@@ -212,7 +212,7 @@ Consequences:
   - For GenAI models, the DFC version "must match the HailoRT runtime version" (DFC User Guide 5.1.0, p. 155, Developer Zone).
   - A Hailo-10H example from the forum: HailoRT 5.1.0 reports `HAILO_HEF_FILE_CORRUPTED` for a Model Zoo 5.1.1 HEF; the answer is to use the 5.1.0 HEF ([Hailo Community](https://community.hailo.ai/t/hailo-10h-failed-to-configure-network-groups-7-and-hef-file-corrupted-91-errors-when-testing-tiny-yolov4-hef/18171)).
 - `hailo-apps` supports HailoRT 5.1.1 for the Hailo-10H (supported: 5.1.1, 5.2.0 and 5.3.0 with the matching TAPPAS Core).
-- External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef_fromExternalModel](conversational-ai/build_hef_fromExternalModel/README.md#why-we-stop-here)).
+- External LLMs are not pursued, because the only known compile path requires 5.3.0 (see [conversational-ai/build_hef](conversational-ai/build_hef/README.md#why-we-stop-here)).
 
 **Tested with:** Raspberry Pi OS trixie, kernel 6.18.50+rpt-rpi-2712, `hailo-h10-all` 5.1.1, `apt policy` checked 29.10.2026. Kernel update to 6.18.65+rpt-rpi-2712 on 06.12.2026, `hailo-h10-all` still 5.1.1.
 
@@ -301,7 +301,7 @@ We run the Netdata Agent standalone without Netdata Cloud ([Single agents withou
 | Topic | Details |
 |---|---|
 | Access | `http://wiproraspai:19999` over Tailscale. When asked to sign in, continue anonymously |
-| Custom dashboard | Import [`setup/netData_DashboardCustom.json`](setup/netData_DashboardCustom.json) through the dashboard import in the Netdata web UI. It shows temperature, RAM and CPU on one page and uses only metrics Netdata collects by default |
+| Custom dashboard | Import [`setup/netdata_dashboard.json`](setup/netdata_dashboard.json) through the dashboard import in the Netdata web UI. It shows temperature, RAM and CPU on one page and uses only metrics Netdata collects by default |
 | Production extension | The same agent can later be connected to Netdata Cloud without reinstalling ([Connect Agent to Cloud](https://learn.netdata.cloud/docs/netdata-cloud/connect-agent)). This adds access without VPN, multiple devices and alerts. The free plan allows 5 nodes |
 
 #### Metrics for the capability measurements
@@ -380,10 +380,10 @@ Every capability README uses this structure:
 | 1.1 Research | What Raspberry Pi and Hailo offer for this capability |
 | 1.2 Supported models | Table of the available pre-compiled models (`.hef`) |
 | 1.3 Setup example with one model | Link to the official tutorial; only deviations from the official documentation are described here |
-| **2 Integration of unsupported models** | Lives in its own subfolder `build_hef_fromExternalModel/` of the capability (with chapters 2.1–2.4 in its README). The capability README only links to it |
+| **2 Integration of unsupported models** | Lives in its own subfolder `build_hef/` of the capability (with chapters 2.1–2.4 in its README). The capability README only links to it |
 | 2.1 Research | Candidate models and whether they can be compiled for the Hailo-10H |
 | 2.2 Our chosen model | Which model and why (one sentence) |
-| 2.3 Compile to `.hef` | Steps with the Dataflow Compiler; DFC setup see [setup_dataflow_compiler_external_models](setup_dataflow_compiler_external_models/README.md) |
+| 2.3 Compile to `.hef` | Steps with the Dataflow Compiler; DFC setup see [setup/dfc](setup/dfc/README.md) |
 | 2.4 Integration of the compiled `.hef` | Running the own model on the Raspberry Pi |
 | **3 Measurements** | |
 | 3.1 Method and test setup | What is measured, how, with which script |
@@ -402,11 +402,11 @@ One row per tested model. Figures stay in the capability README.
 |---|---|---|---|---|
 | deepseek_r1_distill_qwen:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Runs out of the box | [conversational-ai](conversational-ai/README.md) |
 | llama3.2:3b, qwen2.5-coder:1.5b, qwen2.5-instruct:1.5b, qwen2:1.5b | Conversational AI | Hailo Gen-AI Model Zoo 5.1.1 | Run via the REST API (30.11.2026) | [conversational-ai](conversational-ai/README.md) |
-| DistilGPT2 | Conversational AI | Compiled by us (DFC 5.1.0) | Fails at parsing ([T-CA-03](conversational-ai/README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)) | [conversational-ai, chapter 2](conversational-ai/build_hef_fromExternalModel/README.md) |
+| DistilGPT2 | Conversational AI | Compiled by us (DFC 5.1.0) | Fails at parsing ([T-CA-03](conversational-ai/README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)) | [conversational-ai, chapter 2](conversational-ai/build_hef/README.md) |
 | yolov8m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov11m_h10 | Object detection | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov5m_wo_spp, yolov11n, yolov11m, yolov11x | Object detection | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs; yolov11x reaches about 15 fps in our browser stream and about 29 fps in hailo-apps | [object-detection](object-detection/README.md) |
-| NanoDet-Plus-m-1.5x | Object detection | Compiled by us (DFC 5.1.0) | Runs | [object-detection, chapter 2](object-detection/build_hef_fromExternalModel/README.md) |
+| NanoDet-Plus-m-1.5x | Object detection | Compiled by us (DFC 5.1.0) | Runs | [object-detection, chapter 2](object-detection/build_hef/README.md) |
 | yolov8s_pose_h10 | Pose estimation | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | yolov8m_pose_h10 | Pose estimation | `hailo-models` (apt) | Runs, except in the rpicam demo ([T-OD-03](object-detection/README.md#t-od-03-pose-demo-draws-no-skeletons)) | [object-detection](object-detection/README.md) |
 | yolov8m_pose | Pose estimation | Hailo Model Zoo v5.1.0 (via hailo-apps) | Runs | [object-detection](object-detection/README.md) |
@@ -414,7 +414,7 @@ One row per tested model. Figures stay in the capability README.
 | resnet_v1_50_h10 | Image classification | `hailo-models` (apt) | Runs | [object-detection](object-detection/README.md) |
 | Whisper-Base | Speech-to-text | Hailo Gen-AI Model Zoo v5.1.0 | Runs (English and German); German output sometimes contains `<\|de\|>` ([T-STT-03](speech-to-text/README.md#t-stt-03-german-output-contains-de-instead-of-words)) | [speech-to-text](speech-to-text/README.md) |
 | Whisper base (separate encoder and decoder HEFs) | Speech-to-text | hailo-apps 26.10.0, `speech_recognition` | Runs, English output only | [speech-to-text, 1.2](speech-to-text/README.md#12-supported-models) |
-| QuartzNet 15x5 German | Speech-to-text | Compiled by us (DFC 5.1.0) | Does not compile completely (138 of 171 convolutions) | [speech-to-text, chapter 2](speech-to-text/build_hef_fromExternalModel/README.md) |
+| QuartzNet 15x5 German | Speech-to-text | Compiled by us (DFC 5.1.0) | Does not compile completely (138 of 171 convolutions) | [speech-to-text, chapter 2](speech-to-text/build_hef/README.md) |
 
 ### 4.2 Known limitations
 
@@ -519,7 +519,7 @@ Note (06.12.2026): the repository no longer offers 6.18.50. To get a kernel with
 | File | Purpose |
 |---|---|
 | [`setup/check_platform.sh`](setup/check_platform.sh) | Read-only overview of kernel, Hailo, camera, audio, temperature and disk |
-| [`setup/netData_DashboardCustom.json`](setup/netData_DashboardCustom.json) | Netdata custom dashboard: temperature, RAM, CPU (section 2.6) |
+| [`setup/netdata_dashboard.json`](setup/netdata_dashboard.json) | Netdata custom dashboard: temperature, RAM, CPU (section 2.6) |
 | [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro-persistent.conf) | Persistent system journal (section 2.7) |
 | [`conversational-ai/proxy/hailo_ollama_proxy.py`](conversational-ai/proxy/hailo_ollama_proxy.py) | Reverse proxy between Open WebUI and hailo-ollama |
 | [`object-detection/code/`](object-detection/code/README.md) | Browser stream, test video recording, benchmark |

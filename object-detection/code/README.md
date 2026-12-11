@@ -1,6 +1,6 @@
 # Object detection: own scripts
 
-Scripts for the own extension of the object-detection capability ([README, chapter 1](../README.md#own-extension-browser-stream-and-benchmark)) and for the external model NanoDet ([chapter 2](../build_hef_fromExternalModel/README.md)). They run on the Raspberry Pi 5 with the AI HAT+ 2 and Camera Module 3.
+Scripts for the own extension of the object-detection capability ([README, chapter 1](../README.md#own-extension-browser-stream-and-benchmark)) and for the external model NanoDet ([chapter 2](../build_hef/README.md)). They run on the Raspberry Pi 5 with the AI HAT+ 2 and Camera Module 3.
 
 The code was written with AI assistance (Claude) and checked by the team: the COCO class list is identical to the official `coco.txt`, the ImageNet labels were verified with the banana test, and all scripts were run on the target platform.
 
@@ -25,7 +25,7 @@ The code was written with AI assistance (Claude) and checked by the team: the CO
 | `nanodet_check.py` | Tool: checks the compiled NanoDet HEF on images; with `--compare-cpu` also runs the original ONNX model on the CPU ([README 3.2](../README.md#32-results), "External model NanoDet: CPU vs. Hailo") |
 | `postprocessing.py` | Library used by the three tools: COCO class names and the post-processing on the CPU for NanoDet, pose and instance segmentation |
 | `pose_utils.py` | Pose post-processing from [picamera2-examples](https://github.com/raspberrypi/picamera2-examples) (`examples/hailo/pose_utils.py`, BSD-2-Clause), copied unchanged |
-| `models/nanodet.hef` | NanoDet-Plus-m-1.5x, compiled by us with the Dataflow Compiler 5.1.0 for the Hailo-10H ([chapter 2](../build_hef_fromExternalModel/README.md)) |
+| `models/nanodet.hef` | NanoDet-Plus-m-1.5x, compiled by us with the Dataflow Compiler 5.1.0 for the Hailo-10H ([chapter 2](../build_hef/README.md)) |
 | `requirements.txt` | Python packages for the venv (FastAPI, uvicorn); everything else comes from the system |
 | `labels/imagenet_classes.txt` | ImageNet class names for ResNet ([PyTorch Hub](https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt)) |
 
@@ -96,7 +96,7 @@ Post-processing per model type:
 | Classification | `resnet_v1_50_h10` | top-3 of 1000 ImageNet classes |
 | Pose | `yolov8s_pose_h10`, `yolov8m_pose_h10` | `postproc_yolov8_pose` from picamera2-examples `pose_utils.py`, imported unchanged |
 | Instance segmentation | `yolov5n_seg_h10` | own implementation following hailo-apps `instance_segmentation` (MIT), NMS with OpenCV |
-| External | NanoDet (`models/*.hef`) | own decoding and NMS, see [chapter 2](../build_hef_fromExternalModel/README.md) |
+| External | NanoDet (`models/*.hef`) | own decoding and NMS, see [chapter 2](../build_hef/README.md) |
 
 The segmentation code of hailo-apps needs `scipy` and a compiled `cython_nms` module, which the venv does not have. A shorter version based on OpenCV was simpler than installing both.
 

@@ -37,7 +37,7 @@ Prerequisites: the general setup from the [root README](../README.md#2-setup) is
 |---|---|
 | [`code/`](code/README.md) | Our scripts: `stt_file.py` (language selection, timing, word error rate, web UI), `benchmark_stt.py` (measurements in chapter 3) and three scripts for the analysis of the German failures in 3.2 (`stt_loop_tests.py`, `stt_chunk_test.py`, `stt_cpu_reference.py`) |
 | [`results/`](results/) | Result files of the analysis in 3.2 (follow-up test, chunking test, CPU reference) |
-| [`simplyExplained.md`](simplyExplained.md) | Simple explanation of the `<|de|>` failures in German (3.2): cause, tests, next steps |
+| [`simply_explained.md`](simply_explained.md) | Simple explanation of the `<|de|>` failures in German (3.2): cause, tests, next steps |
 
 ### Hardware: microphone
 
@@ -231,14 +231,14 @@ Found later in the measurements: in German, the output sometimes contains the co
 
 ## 2. Integration of unsupported models
 
-Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](build_hef_fromExternalModel/README.md).
+Chapter 2 lives in its own folder: [`build_hef/README.md`](build_hef/README.md).
 
 | Section | Short result |
 |---|---|
-| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
-| [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-rejects-the-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognizes German |
-| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached; we stop, because the goal was the complete model on the Hailo ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)). Running blocks 13 to 15 on the CPU is documented as a possible way around |
+| [2.1 Research](build_hef/README.md#21-research) | Two ways apply: the Dataflow Compiler directly (any model, no recipe) or Hailo's Whisper recipe hailo-whisper (Whisper tiny/base only) |
+| [2.2 Our chosen model](build_hef/README.md#22-our-chosen-model) | QuartzNet 15x5 German (NVIDIA NeMo, ONNX export, 18.9 M parameters, convolutions only) |
+| [2.3 Compile to `.hef`](build_hef/README.md#23-compile-to-hef) | Parses after converting 1D to 2D convolutions ([T-STT-01](#t-stt-01-parser-rejects-the-1d-convolutions)). The whole model is too large: the compiler crashes ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)). Cut into parts, 138 of 171 convolutions compile; the three blocks with kernel 75 crash the compiler even one by one. On the CPU the model recognizes German |
+| [2.4 Integration of the compiled `.hef`](build_hef/README.md#24-integration-of-the-compiled-hef) | Not reached; we stop, because the goal was the complete model on the Hailo ([why we stop here](build_hef/README.md#why-we-stop-here)). Running blocks 13 to 15 on the CPU is documented as a possible way around |
 
 ---
 
@@ -289,7 +289,7 @@ What the transcripts show (CSV column `text`):
 - In 3 of 8 German files the output contains the language token `<|de|>` instead of words (clips 4705_13109_000001 and 4705_13109_000002, long file 60.6 s). In clip 4705_13109_000001 the token follows "Technik" 25 times. It happened in all three runs at the same place; the English files do not show it.
 - Proper names and old words are misrecognized (Münchhausen → "Minchhausen", Raoul → "row").
 
-**Follow-up test of the `<|de|>` failures (01.12.2026).** A simple explanation without technical detail is in [`simplyExplained.md`](simplyExplained.md). We transcribed the 8 German files again with [`code/stt_loop_tests.py`](code/stt_loop_tests.py). It uses the same API calls and test files as `benchmark_stt.py` and stores the start time, end time and text of every segment (129 segments in total, [`results/loop_tests_20261201_1924.json`](results/loop_tests_20261201_1924.json)). Three variants:
+**Follow-up test of the `<|de|>` failures (01.12.2026).** A simple explanation without technical detail is in [`simply_explained.md`](simply_explained.md). We transcribed the 8 German files again with [`code/stt_loop_tests.py`](code/stt_loop_tests.py). It uses the same API calls and test files as `benchmark_stt.py` and stores the start time, end time and text of every segment (129 segments in total, [`results/loop_tests_20261201_1924.json`](results/loop_tests_20261201_1924.json)). Three variants:
 
 1. the files as they are;
 2. the 3 failed files with 0.5, 1, 2, 3 and 5 s of silence in front, which moves the speech relative to the windows;
@@ -360,7 +360,7 @@ Entries are numbered `T-STT-xx` ([root README, chapter 5](../README.md#5-trouble
 
 ### T-STT-01 Parser rejects the 1D convolutions
 
-**Symptom:** parsing QuartzNet with a fixed input `[1, 64, 1000]` stops at the first convolution ([2.3, step 3](build_hef_fromExternalModel/README.md#step-3-fix-the-input-length-and-parse-failed)):
+**Symptom:** parsing QuartzNet with a fixed input `[1, 64, 1000]` stops at the first convolution ([2.3, step 3](build_hef/README.md#step-3-fix-the-input-length-and-parse-failed)):
 
 ```
 UnsupportedModelError: Invalid kernel shape for base dw layer base_dw1 (translated from /encoder/encoder.0/mconv.0/conv/Conv).
@@ -370,7 +370,7 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 **Cause:** the model uses 1D convolutions on a 3D input `[batch, 64 mel bands, time]`. The DFC assumes `[batch, width, channels]` for a 3D input by default (DFC User Guide 5.1.0, p. 176), so the parser reads the time axis (1000) as the channel axis, and the depthwise convolution with 64 groups does not fit (1000 ÷ 64 = 15). The same message is reported in the Hailo Community for the 1D convolution of distil-whisper ([thread](https://community.hailo.ai/t/using-rpi5-hailo8-ai-hat-26-tops-for-local-voice-transcription/16092)).
 
-**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef_fromExternalModel/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime. Alternative (tested for parsing only, 06.12.2026): the parser option `--input-format` (`net_input_format` in the Python API) describes the axes explicitly for exactly this case, `[B, C, N]` (DFC User Guide 5.1.0, changelog, p. 11; preview). `hailo parser onnx quartznet_de_10s.onnx --hw-arch hailo10h --input-format BCW --har-path quartznet_de_fmt.har` parses the unchanged 1D model, including all 171 convolutions (94 standard, 77 depthwise) and the final `LogSoftmax`. We did not compare its outputs with the original or optimize and compile it, so the following steps still use `to_conv2d.py`.
+**Fix:** convert the model to 2D with [`to_conv2d.py`](build_hef/to_conv2d.py): input `[1, 64, 1, 1000]`, every Conv1d with kernel *k* becomes a Conv2d with kernel 1 × *k*. The script checks the converted model against the original with ONNX Runtime. Alternative (tested for parsing only, 06.12.2026): the parser option `--input-format` (`net_input_format` in the Python API) describes the axes explicitly for exactly this case, `[B, C, N]` (DFC User Guide 5.1.0, changelog, p. 11; preview). `hailo parser onnx quartznet_de_10s.onnx --hw-arch hailo10h --input-format BCW --har-path quartznet_de_fmt.har` parses the unchanged 1D model, including all 171 convolutions (94 standard, 77 depthwise) and the final `LogSoftmax`. We did not compare its outputs with the original or optimize and compile it, so the following steps still use `to_conv2d.py`.
 
 **Verification:** `same best character per time step: 100.0 %`, and `hailo parser` ends with `Saved HAR to: .../quartznet_de.har`. With `--input-format BCW`, `hailo parser` ends with `Saved HAR to: .../quartznet_de_fmt.har`.
 
@@ -378,7 +378,7 @@ Kernel features: 64 Input features: 1000 Groups: 15
 
 ### T-STT-02 Compiler finds no partition into contexts and crashes
 
-**Symptom:** `hailo compiler` crashes with an internal assertion. For large pieces it first fails the single-context attempt and searches for a partition into contexts for hours: the whole QuartzNet ([2.3, step 5](build_hef_fromExternalModel/README.md#step-5-compile-the-whole-model-failed)) and the parts with blocks 13 to 15 ([steps 10 and 11](build_hef_fromExternalModel/README.md#step-10-compile-the-parts-always-on-machine)). Single blocks 13 and 14 crash at once, during the single-context attempt ([step 12](build_hef_fromExternalModel/README.md#step-12-blocks-13-14-and-15-one-by-one-failed)).
+**Symptom:** `hailo compiler` crashes with an internal assertion. For large pieces it first fails the single-context attempt and searches for a partition into contexts for hours: the whole QuartzNet ([2.3, step 5](build_hef/README.md#step-5-compile-the-whole-model-failed)) and the parts with blocks 13 to 15 ([steps 10 and 11](build_hef/README.md#step-10-compile-the-parts-always-on-machine)). Single blocks 13 and 14 crash at once, during the single-context attempt ([step 12](build_hef/README.md#step-12-blocks-13-14-and-15-one-by-one-failed)).
 
 Whole model, first run (PC, i7-4790): after the pre-partition (21 min) the log stayed at the last line below for about 5 h, with the container still working (about 450 % CPU, 7.2 GiB RAM). We stopped it.
 
@@ -414,9 +414,9 @@ compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated
 [error] BackendAllocatorException: Compilation failed with unexpected crash
 ```
 
-**Cause:** not fully known. The crash is a failed internal check of the compiler (assertion), not a setting on our side and not a lack of memory. For large pieces the chip is too small at once (`357/80`, or `1357/480` for the memory of intermediate results), and the search for a partition ends in this crash. But the blocks with kernel 75 crash even one by one, without a partition search, so size is not the only trigger. Pieces of three blocks with kernels 33 to 63 and the output stage with kernel 87 compiled. A mini test shows that a single layer with kernel 75, and one sub-block with it, compile ([step 13](build_hef_fromExternalModel/README.md#step-13-mini-test-with-single-layers)), so the kernel width alone is not the trigger. **Assumption:** the combination of five sub-blocks with the residual connection triggers the error, or the real weights and optimization level 2 used for the parts; we did not test this further. We found no report of this assertion in the Hailo Community (searched 24.11.2026).
+**Cause:** not fully known. The crash is a failed internal check of the compiler (assertion), not a setting on our side and not a lack of memory. For large pieces the chip is too small at once (`357/80`, or `1357/480` for the memory of intermediate results), and the search for a partition ends in this crash. But the blocks with kernel 75 crash even one by one, without a partition search, so size is not the only trigger. Pieces of three blocks with kernels 33 to 63 and the output stage with kernel 87 compiled. A mini test shows that a single layer with kernel 75, and one sub-block with it, compile ([step 13](build_hef/README.md#step-13-mini-test-with-single-layers)), so the kernel width alone is not the trigger. **Assumption:** the combination of five sub-blocks with the residual connection triggers the error, or the real weights and optimization level 2 used for the parts; we did not test this further. We found no report of this assertion in the Hailo Community (searched 24.11.2026).
 
-**Fix:** none with DFC 5.1.0. Cutting the model into smaller parts helps for blocks 1 to 12 and the output stage ([steps 8 to 12](build_hef_fromExternalModel/README.md#step-8-cut-the-model-into-parts-and-create-calibration-data)), not for blocks 13 to 15. Possible way around, not pursued: run these blocks on the CPU ([why we stop here](build_hef_fromExternalModel/README.md#why-we-stop-here)).
+**Fix:** none with DFC 5.1.0. Cutting the model into smaller parts helps for blocks 1 to 12 and the output stage ([steps 8 to 12](build_hef/README.md#step-8-cut-the-model-into-parts-and-create-calibration-data)), not for blocks 13 to 15. Possible way around, not pursued: run these blocks on the CPU ([why we stop here](build_hef/README.md#why-we-stop-here)).
 
 **Tested with:** DFC 5.1.0 in `hailo-dfc:5.1.0`; i7-4790, 31 GB RAM, 22.11.2026; i5-9500T, 6 cores, 11.7 GiB RAM, 23. to 26.11.2026.
 
@@ -459,7 +459,7 @@ We rate the effort of each part on three levels. The rating is our own expert es
 - On HailoRT 5.1.1 only Whisper-Base is available from the Gen-AI Model Zoo. Whisper-Tiny and Whisper-Small need HailoRT 5.2.0 or newer.
 - `speech_recognition` (group `whisper_h8`, separate encoder and decoder HEFs, `InferModel` API): runs with Whisper base on our setup, but has no language option. Our German recording came out as English text (1.2), so for German it is no alternative to the `Speech2Text` path.
 - The model processes audio in 10 s windows (MODELS.rst). Longer recordings work (tested up to 72 s), but words can be missing at window borders: a segment holds at most 31 text tokens, and the API sometimes skips up to one window. Both match the rules of the OpenAI reference implementation ([`decoding.py`](https://github.com/openai/whisper/blob/main/whisper/decoding.py), [`transcribe.py`](https://github.com/openai/whisper/blob/main/whisper/transcribe.py)); see 3.2.
-- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones. In 3 of 8 German files the output contains `<|de|>`, followed by a gap of up to one window. Whether a file fails depends on where its speech lies relative to the windows (3.2, simple explanation in [`simplyExplained.md`](simplyExplained.md)). The original Whisper-Base on the CPU of the Pi shows no repetitions on the same audio, also with the 10 s input of the HEF, and less than half the word errors (German 23.2 % instead of 54.0 %); the cause lies in the quantization or in the decoding loop of HailoRT (3.2). The literature links repetitions to unclear audio and to quantization ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882); [Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)).
+- German is much weaker than English: 62 % WER on read German audiobook clips against 7 % on English ones. In 3 of 8 German files the output contains `<|de|>`, followed by a gap of up to one window. Whether a file fails depends on where its speech lies relative to the windows (3.2, simple explanation in [`simply_explained.md`](simply_explained.md)). The original Whisper-Base on the CPU of the Pi shows no repetitions on the same audio, also with the 10 s input of the HEF, and less than half the word errors (German 23.2 % instead of 54.0 %); the cause lies in the quantization or in the decoding loop of HailoRT (3.2). The literature links repetitions to unclear audio and to quantization ([Glazer et al., 2025](https://arxiv.org/abs/2508.15882); [Ginjala et al., 2026](https://arxiv.org/abs/2609.28739)).
 - `Speech2Text` in HailoRT 5.1.1 has no decoding parameters (beam search, temperature, repetition penalty), which the reference implementation uses against repetitions ([Radford et al., 2022](https://arxiv.org/abs/2212.04356), section 4.5). A failed segment can only be detected in the text afterwards and transcribed again, for example with 0.5 s of silence in front. This removed the failure in all 3 failed files; 3 files are too few to rely on it. Cutting the audio at speech pauses into pieces up to 10 s before the API lowered the WER slightly (German 54.0 % → 48.5 %, English 12.4 % → 11.6 %), but caused new repetitions in other files; shorter pieces made the repetitions more frequent (3.2).
 - Whisper writes German in standard spelling (ß), not in Swiss spelling (ss). The WER in 3.2 counts "ß" as "ss".
 - External model QuartzNet: DFC 5.1.0 cannot compile it completely. Cut into parts, 138 of 171 convolutions compile (1.5 to 5 h per part); the blocks with depthwise kernel 75 crash the compiler ([T-STT-02](#t-stt-02-compiler-finds-no-partition-into-contexts-and-crashes)).

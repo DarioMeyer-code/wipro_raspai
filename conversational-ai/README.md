@@ -27,7 +27,7 @@ Prerequisite: the general setup from the [root README](../README.md#2-setup) is 
 
 | Folder / file | Purpose |
 |---|---|
-| [`build_hef_fromExternalModel/`](build_hef_fromExternalModel/README.md) | Chapter 2: external LLMs, DFC experiment with DistilGPT2 and why it is not pursued |
+| [`build_hef/`](build_hef/README.md) | Chapter 2: external LLMs, DFC experiment with DistilGPT2 and why it is not pursued |
 | [`code/benchmark_llm.py`](code/benchmark_llm.py) | Measurement script: the same three prompts for every catalog model, with time, tokens, temperature and Netdata values ([3.1](#31-method-and-test-setup)) |
 | [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) | Optional reverse proxy that makes Open WebUI work with hailo-ollama (alternative to disabling Builtin Tools, see [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error)) |
 
@@ -143,14 +143,14 @@ Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_g
 
 ## 2. Integration of unsupported models
 
-Chapter 2 lives in its own folder: [`build_hef_fromExternalModel/README.md`](build_hef_fromExternalModel/README.md).
+Chapter 2 lives in its own folder: [`build_hef/README.md`](build_hef/README.md).
 
 | Section | Short result |
 |---|---|
-| [2.1 Research](build_hef_fromExternalModel/README.md#21-research) | LLMs need attention, a KV-cache and two network groups; the DFC reads ONNX, TFLite or TensorFlow 2 models in float32. Three candidate paths: the standard DFC flow, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), or the official GenAI flow with LoRA, which only adapts Gen-AI Model Zoo models |
-| [2.2 Our chosen model](build_hef_fromExternalModel/README.md#22-our-chosen-model) | DistilGPT2 (`64.tflite`), because it ships with a fixed input length |
-| [2.3 Compile to `.hef`](build_hef_fromExternalModel/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention from the TFLite file, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2) |
-| [2.4 Integration of the compiled `.hef`](build_hef_fromExternalModel/README.md#24-integration-of-the-compiled-hef) | Not reached. The community pipeline needs DFC/HailoRT 5.3.0, we stay on 5.1.1 ([root README 2.3](../README.md#23-hailo-software-installation)) |
+| [2.1 Research](build_hef/README.md#21-research) | LLMs need attention, a KV-cache and two network groups; the DFC reads ONNX, TFLite or TensorFlow 2 models in float32. Three candidate paths: the standard DFC flow, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), or the official GenAI flow with LoRA, which only adapts Gen-AI Model Zoo models |
+| [2.2 Our chosen model](build_hef/README.md#22-our-chosen-model) | DistilGPT2 (`64.tflite`), because it ships with a fixed input length |
+| [2.3 Compile to `.hef`](build_hef/README.md#23-compile-to-hef) | Fails at parsing: the parser cannot map attention from the TFLite file, see [T-CA-03](#t-ca-03-dfc-parser-crashes-on-distilgpt2) |
+| [2.4 Integration of the compiled `.hef`](build_hef/README.md#24-integration-of-the-compiled-hef) | Not reached. The community pipeline needs DFC/HailoRT 5.3.0, we stay on 5.1.1 ([root README 2.3](../README.md#23-hailo-software-installation)) |
 
 ---
 
@@ -283,7 +283,7 @@ KeyError: 'model'
 
 ### T-CA-03 DFC parser crashes on DistilGPT2
 
-**Symptom:** `hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.har` aborts ([2.3, step 5](build_hef_fromExternalModel/README.md#23-compile-to-hef)):
+**Symptom:** `hailo parser tf distilgpt2_64.tflite --hw-arch hailo10h --har-path distilgpt2.har` aborts ([2.3, step 5](build_hef/README.md#23-compile-to-hef)):
 
 ```
 .../tflite_translator.py, line 164: create_layer_from_vertex(LayerType.dense, vertex)
@@ -292,7 +292,7 @@ KeyError: 'model'
 ValueError: axes don't match array
 ```
 
-**Cause:** the parser maps every TFLite `FULLY_CONNECTED` operator to a Hailo `dense` layer and reads its weights as a constant from the file. In a transformer, attention multiplies two **computed** tensors (Q·Kᵀ and attention·V), so for these operators no constant exists. Counted with [`check_fc.py`](build_hef_fromExternalModel/check_fc.py):
+**Cause:** the parser maps every TFLite `FULLY_CONNECTED` operator to a Hailo `dense` layer and reads its weights as a constant from the file. In a transformer, attention multiplies two **computed** tensors (Q·Kᵀ and attention·V), so for these operators no constant exists. Counted with [`check_fc.py`](build_hef/check_fc.py):
 
 ```
 FULLY_CONNECTED with constant weights:  25
@@ -305,7 +305,7 @@ Examples computed: [(61, '.../h_._0/attn/MatMul_b0/slice_b/reshape', [64, 64]), 
 - **144 computed:** attention unrolled per head, 6 layers × 12 heads × 2 (Q·Kᵀ and attention·V). The second input has no values in the file; it is computed at runtime.
 - The first computed one is operator 61 (layer 0, head 0); the constant ones before it pass. The crash is therefore at the first attention multiplication. **Assumption** (strongly indicated): the log does not print the layer name.
 
-**Fix:** none with the standard DFC flow and a TFLite file. Cutting the graph (as after the last convolutions for NanoDet) does not help, because attention is in every layer. Even a successful parse would leave a model without KV-cache input that hailo-ollama cannot serve. The only known alternative is the LLM flow of [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), which needs the 5.3.0 stack ([2.4](build_hef_fromExternalModel/README.md#why-we-stop-here)).
+**Fix:** none with the standard DFC flow and a TFLite file. Cutting the graph (as after the last convolutions for NanoDet) does not help, because attention is in every layer. Even a successful parse would leave a model without KV-cache input that hailo-ollama cannot serve. The only known alternative is the LLM flow of [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), which needs the 5.3.0 stack ([2.4](build_hef/README.md#why-we-stop-here)).
 
 Limits of this finding: tested with DFC 5.1.0 and a TFLite export only. The DFC User Guide 5.1.0 maps TFLite `FULLY_CONNECTED` only to a dense layer with constant weights (p. 70). For ONNX it lists MatMul between two computed tensors and multi-head attention (p. 74). We did not try an ONNX export.
 

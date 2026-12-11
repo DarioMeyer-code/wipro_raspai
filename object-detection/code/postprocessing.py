@@ -2,7 +2,7 @@
 Post-processing on the CPU for the model types whose HEF returns raw outputs, used by
 stream_detection.py, benchmark_video.py and nanodet_check.py.
 
-NanoDet (compiled by us, see ../build_hef_fromExternalModel/README.md)
+NanoDet (compiled by us, see ../build_hef/README.md)
   The HEF has no NMS. It returns three outputs (52x52, 26x26, 13x13; strides 8, 16, 32) with 112
   channels each: 80 class logits and 4 x 8 box bins. Normalization is inside the HEF, so the input
   is the raw UINT8 image in BGR order, letterboxed to 416x416 as in the calibration (make_calib.py).

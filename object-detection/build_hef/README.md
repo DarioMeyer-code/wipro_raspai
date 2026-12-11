@@ -4,7 +4,7 @@ This guide documents how we converted an object-detection model that is not part
 
 Example model: NanoDet-Plus-m-1.5x (416×416) from the OpenCV Model Zoo on Hugging Face.
 
-> **Prerequisite:** A working Hailo Dataflow Compiler (DFC) environment. We use our own Docker image `hailo-dfc:5.1.0` (Ubuntu 24.04, CUDA 12.5.1, cuDNN 9.10, DFC 5.1.0) with GPU support. See the [DFC setup README](../../setup_dataflow_compiler_external_models/README.md) for how it was built.
+> **Prerequisite:** A working Hailo Dataflow Compiler (DFC) environment. We use our own Docker image `hailo-dfc:5.1.0` (Ubuntu 24.04, CUDA 12.5.1, cuDNN 9.10, DFC 5.1.0) with GPU support. See the [DFC setup README](../../setup/dfc/README.md) for how it was built.
 
 ---
 
@@ -253,7 +253,7 @@ This took a few minutes on our GTX 1070.
 | `Bias Correction skipped`, `Adaround skipped`, … | Other algorithms that this level does not use. |
 | `Add Normalization Layer skipped` | Refers to an internal step. The normalization from our model script is in the model (checked below). |
 
-**Bad sign (did not happen for us):** `Reducing optimization level to 0 … there's no available GPU`. In that case the GPU fix (`CUDA_VISIBLE_DEVICES=0`, see the [DFC setup README](../../setup_dataflow_compiler_external_models/README.md)) is not active. Check it with `echo $CUDA_VISIBLE_DEVICES`. Without a GPU the DFC defaults to level 0 (DFC User Guide 5.1.0, p. 94).
+**Bad sign (did not happen for us):** `Reducing optimization level to 0 … there's no available GPU`. In that case the GPU fix (`CUDA_VISIBLE_DEVICES=0`, see the [DFC setup README](../../setup/dfc/README.md)) is not active. Check it with `echo $CUDA_VISIBLE_DEVICES`. Without a GPU the DFC defaults to level 0 (DFC User Guide 5.1.0, p. 94).
 
 #### Verify the normalization is in the model
 

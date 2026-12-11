@@ -4,10 +4,10 @@ This folder holds chapter 2 of the [Conversational AI README](../README.md). It 
 
 **Result: not pursued.**
 
-- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef_fromExternalModel/README.md)) fails for DistilGPT2 exported as TFLite: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)). An ONNX export was not tried.
+- The standard Dataflow Compiler (DFC) flow that worked for object detection ([NanoDet](../../object-detection/build_hef/README.md)) fails for DistilGPT2 exported as TFLite: the parser aborts at the attention layers ([2.3](#23-compile-to-hef), [T-CA-03](../README.md#t-ca-03-dfc-parser-crashes-on-distilgpt2)). An ONNX export was not tried.
 - The only known path for own LLMs, the community pipeline [hailo-10h-llm-compiler](https://github.com/l-nmch/hailo-10h-llm-compiler), requires DFC and HailoRT **5.3.0**. The Raspberry Pi only ships 5.1.1, and we stay on it ([root README 2.3](../../README.md#23-hailo-software-installation)). See [Why we stop here](#why-we-stop-here).
 
-> **Prerequisite for the experiment:** the DFC Docker environment from [setup_dataflow_compiler_external_models](../../setup_dataflow_compiler_external_models/README.md) (`hailo-dfc:5.1.0`).
+> **Prerequisite for the experiment:** the DFC Docker environment from [setup/dfc](../../setup/dfc/README.md) (`hailo-dfc:5.1.0`).
 
 | File | Purpose |
 |---|---|
