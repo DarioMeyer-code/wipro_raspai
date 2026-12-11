@@ -135,6 +135,8 @@ The full source list is in [References](#references).
 
 Follow the [AI HAT+ documentation](https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html): Active Cooler first, then the AI HAT+ 2 with the GPIO stacking header and the PCIe ribbon cable, then the camera ribbon cable.
 
+The Camera Module 3 is optional and only needed for [object detection](object-detection/README.md) with a live image. Connect it with the Pi switched off, as described in [Camera software → Install a Raspberry Pi camera](https://www.raspberrypi.com/documentation/computers/camera_software.html#install-a-raspberry-pi-camera). The Raspberry Pi 5 has the smaller 22-pin camera connector ([Camera hardware](https://www.raspberrypi.com/documentation/accessories/camera.html)), so use a cable that fits it.
+
 ### 2.2 Operating system
 
 Install Raspberry Pi OS (64-bit, with desktop, based on Debian 13 trixie) on the microSD card with Raspberry Pi Imager. The official documentation describes each step:
@@ -362,6 +364,12 @@ Config file: [`setup/journald/50-wipro-persistent.conf`](setup/journald/50-wipro
 ## 3. Working method per capability
 
 Every capability is worked through along the same two paths: first the models officially supported on the AI HAT+ 2, then a model that is not supported out of the box and that we compile ourselves. Official material comes first; own code only where needed and justified.
+
+With the setup from [chapter 2](#2-setup) complete, continue with the capability you are interested in. The capabilities do not depend on each other, so you can start with any of them. Run only one at a time on the Hailo-10H ([4.2](#42-known-limitations)).
+
+- [Object detection](object-detection/README.md): detects objects in the image of the Camera Module 3 or in a test video
+- [Speech-to-text](speech-to-text/README.md): transcribes speech from audio files
+- [Conversational AI](conversational-ai/README.md): answers short questions with a language model on the Pi
 
 Every capability README uses this structure:
 

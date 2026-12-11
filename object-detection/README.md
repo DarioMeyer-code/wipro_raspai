@@ -23,8 +23,6 @@ Live object detection on Camera Module 3 video, with the neural network running 
 
 **Use case:** the camera image is analyzed continuously. Each frame gets bounding boxes with class name and confidence for the 80 everyday object classes of the [COCO dataset](https://cocodataset.org/), for example person, cup, cell phone or potted plant. You watch the result in the browser over Tailscale, with no monitor attached to the Pi. The only extra hardware is the Camera Module 3.
 
-**Status (29.11.2026):** official models run on all three official paths (rpicam-apps, picamera2-examples, hailo-apps) and in our browser stream. The external model NanoDet runs on the Hailo-10H and was benchmarked on test videos A, B and C.
-
 Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and `rpicam-hello --list-cameras` lists the camera.
 
 | Folder / file | Content |
@@ -103,7 +101,7 @@ Some commands open a window. Over SSH there is no screen, so put `DISPLAY=:0` in
 
 #### rpicam-apps (documentation demos)
 
-Official tutorial: [AI software](https://www.raspberrypi.com/documentation/computers/ai.html), section "Step 2. Run real-time visual AI demos". The documentation describes `-n` (no preview window) and `-v 2` (print the results as text). `-t 10000` runs a demo for 10 seconds. Use `-t 0` to run it until `Ctrl+C`.
+Official tutorial: [AI software](https://www.raspberrypi.com/documentation/computers/ai.html), section "Step 2. Run real-time visual AI demos". `rpicam-apps` is preinstalled on Raspberry Pi OS with desktop. The install command of the documentation (`sudo apt update && sudo apt install rpicam-apps`) updates it to the latest version; run it if your setup is older. The documentation describes `-n` (no preview window) and `-v 2` (print the results as text). `-t 10000` runs a demo for 10 seconds. Use `-t 0` to run it until `Ctrl+C`.
 
 Object detection over SSH, as text:
 
