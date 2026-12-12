@@ -109,7 +109,7 @@ Open WebUI does not run on the Python 3.13 shipped with Raspberry Pi OS trixie, 
 1. **Step 3. Install Docker (for Open WebUI):** adds Docker's apt repository and lets your user run containers ([Docker's Debian guide](https://docs.docker.com/engine/install/debian/) has the details). Continue only when the last command of that step, `docker run hello-world`, prints `Hello from Docker!`.
 2. **Step 4. Install and use Open WebUI:** pulls the image and starts the container with `OLLAMA_BASE_URL=http://127.0.0.1:8000`, so Open WebUI talks directly to hailo-ollama. Then open `http://wiproraspai:8080` in the browser on the client.
 
-**Before the first chat message:** in Open WebUI, open **Admin Panel → Settings → Models**, edit each hailo-ollama model, **disable *Builtin Tools*** and save. Otherwise every chat message fails with `Open WebUI: Server Connection Error`. Details and the alternative (reverse proxy on port 8001, then `OLLAMA_BASE_URL=http://127.0.0.1:8001`): [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error).
+**Before the first chat message:** disable *Builtin Tools* for every hailo-ollama model, as described in [T-CA-01, fix A](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error). Otherwise every chat message fails with `Open WebUI: Server Connection Error`. Details and the alternative (reverse proxy on port 8001, then `OLLAMA_BASE_URL=http://127.0.0.1:8001`): [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error).
 
 #### Deviations from the official documentation
 
@@ -122,7 +122,7 @@ Reference: [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/
 
 Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-title-generation-crashes).
 
-**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712, and on 06.12.2026 with kernel 6.18.65+rpt-rpi-2712 (`deepseek_r1_distill_qwen:1.5b`, 249 tokens in 37.6 s; Open WebUI not retested).
+**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712, and on 06.12.2026 with kernel 6.18.65+rpt-rpi-2712 (`deepseek_r1_distill_qwen:1.5b`, 249 tokens in 37.6 s). Retested on a new installation on 12.12.2026 with kernel 6.18.65+rpt-rpi-2712 and Open WebUI v0.14.0: REST API as documented (285 tokens, `total_duration` 42.7 s); chat messages in Open WebUI still fail until Builtin Tools is disabled, then they complete.
 
 ---
 
@@ -219,8 +219,14 @@ There are two fixes. We recommend the first one, because it needs no extra compo
 
 **Fix A (recommended): disable Builtin Tools for the model.** The Hailo Community thread [hailo-ollama return type unsuitable for Open WebUI](https://community.hailo.ai/t/hailo-ollama-return-type-unsuitable-for-open-webui/19327) pointed us to this solution.
 
-1. Open WebUI → **Admin Panel → Settings → Models**.
-2. Edit the hailo-ollama model, **disable *Builtin Tools***, save.
+1. Click your user name in the bottom left corner and choose **Settings**.
+2. In the left menu, under **AI**, choose **Models**. The list shows every model pulled in hailo-ollama.
+3. Click the pencil icon (edit) next to the model.
+4. Open the row **Builtin Tools** (by default it lists tools such as *Time & Calculation, Ask User, Memory*) and switch off **every** toggle, until the row shows **None**.
+5. Click **Save & Update** at the bottom of the page.
+6. Repeat steps 3 to 5 for every other hailo-ollama model you pulled.
+
+Menu path as of Open WebUI v0.14.0 (`main` image, 12.12.2026). In v0.11.4 (September 2026) the same setting was under **Admin Panel → Settings → Models**.
 3. Repeat for every catalog model you want to use in Open WebUI.
 
 With Builtin Tools disabled, Open WebUI sends a request that hailo-ollama accepts, so Open WebUI talks to hailo-ollama directly on port 8000 without a proxy. Why we prefer this over the proxy:
