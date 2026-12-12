@@ -43,7 +43,7 @@ Copy the script from the repository to the Pi, then create a venv for the web UI
 scp speech-to-text/code/stt_file.py wiprouser@wiproraspai:~/Documents/Capabilities/Speech_to_Text/
 
 # on the Pi
-deactivate                     # only if another venv is active, e.g. venv_hailo_apps
+deactivate                     # only if another venv is active, e.g. the one of hailo-apps
 cd ~/Documents/Capabilities/Speech_to_Text
 python3 -m venv --system-site-packages venv
 ./venv/bin/pip install fastapi uvicorn

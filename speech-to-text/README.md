@@ -25,7 +25,7 @@ Offline transcription of spoken language into text, with the Whisper model runni
 
 **Status (04.12.2026):** the official model Whisper-Base runs with the official hailo-apps example `simple_whisper_chat`, on the sample file shipped with it and on an own English recording with the Jabra SPEAK 510. Our script [`code/stt_file.py`](code/README.md) adds language selection and a web UI; German runs with it on the command line and in the web UI. Measurements for English and German are in chapter 3. In German, Whisper-Base on the Hailo-10H sometimes writes the control token `<|de|>` instead of words; the cause lies in the implementation on the Hailo-10H (3.2). The external model QuartzNet could not be compiled completely (chapter 2). The second official app `speech_recognition` runs with Whisper base, but gives English output only (1.2).
 
-Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps) (`~/Documents/Capabilities/hailo-apps`, venv `venv_hailo_apps`).
+Prerequisites: the general setup from the [root README](../README.md#2-setup) is complete, and hailo-apps is installed as described in [object-detection, 1.3](../object-detection/README.md#hailo-apps) (cloned to `~/hailo-apps`; if you cloned it to another folder, adjust the `cd` commands below).
 
 | Path | Status |
 |---|---|
@@ -120,7 +120,7 @@ Output on our setup: `Speech2Text ok`. The Gen-AI Model Zoo table lists only "CP
 **Step 2: download Whisper-Base.**
 
 ```bash
-cd ~/Documents/Capabilities/hailo-apps && source setup_env.sh
+cd ~/hailo-apps && source setup_env.sh
 hailo-download-resources --group whisper_chat --arch hailo10h --dry-run
 hailo-download-resources --group whisper_chat --arch hailo10h
 ls -lh /usr/local/hailo/resources/models/hailo10h/Whisper-Base.hef
@@ -168,7 +168,7 @@ mkdir -p ~/Documents/Capabilities/Speech_to_Text && cd ~/Documents/Capabilities/
 arecord -D plughw:CARD=USB,DEV=0 -f S16_LE -r 16000 -c 1 -d 8 test_en.wav
 file test_en.wav        # test_en.wav: RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 16000 Hz
 pw-play test_en.wav     # listen to it; aplay plays too fast
-cd ~/Documents/Capabilities/hailo-apps && source setup_env.sh
+cd ~/hailo-apps && source setup_env.sh
 python -m hailo_apps.python.gen_ai_apps.simple_whisper_chat.simple_whisper_chat \
   --audio ~/Documents/Capabilities/Speech_to_Text/test_en.wav
 ```
