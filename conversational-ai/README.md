@@ -143,8 +143,7 @@ Chapter 2 lives in its own folder: [`build_hef/README.md`](build_hef/README.md).
 
 ### 3.1 Method and test setup
 
-- **Done:** one request via `curl` against the REST API (section 1.3), model `deepseek_r1_distill_qwen:1.5b`, translation prompt, no concurrent load. Tokens per second = generated tokens ÷ end-to-end time of the reply.
-- **All models (30.11.2026):** [`code/benchmark_llm.py`](code/benchmark_llm.py) sends the same three prompts to every catalog model through `/api/chat` without streaming: an English explanation ("Explain in three sentences what an edge AI accelerator is."), a translation ("Translate to French: The cat is on the table.") and a German question (three advantages of a local language model). Before the prompts, one warm-up request loads the model. Per request the script records the end-to-end time, `eval_count` from the hailo-ollama reply, temperature and `get_throttled` (`vcgencmd`), and the average CPU load and RAM use from the Netdata API (`http://localhost:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). One run per model and prompt.
+- **Script (30.11.2026):** [`code/benchmark_llm.py`](code/benchmark_llm.py) sends the same three prompts to every catalog model through `/api/chat` without streaming: an English explanation ("Explain in three sentences what an edge AI accelerator is."), a translation ("Translate to French: The cat is on the table.") and a German question (three advantages of a local language model). Before the prompts, one warm-up request loads the model. Per request the script records the end-to-end time, `eval_count` from the hailo-ollama reply, temperature and `get_throttled` (`vcgencmd`), and the average CPU load and RAM use from the Netdata API (`http://localhost:19999`, see [root README 2.6](../README.md#26-monitoring-dashboard-netdata)). One run per model and prompt.
 - Tokens per second = `eval_count` ÷ end-to-end time. The time includes reading the prompt, so short replies (7 tokens) give lower values.
 - Limits: one run only; hailo-ollama returns no `eval_duration`; Netdata stores one value per second, so the CPU value of a request of 1 to 2 s rests on one or two values. Reply quality was judged only from the start of each reply (first 200 characters in the CSV).
 - Results are qualitative and are not compared with other capabilities.
@@ -166,8 +165,7 @@ python3 code/benchmark_llm.py --models deepseek_r1_distill_qwen:1.5b   # one mod
 
 | Metric | Official model | External model | Conditions |
 |---|---|---|---|
-| Inference speed | ~6.5 tokens/s (169 tokens in 25.9 s) | not pursued | `deepseek_r1_distill_qwen:1.5b`, single request via `curl`, no concurrent load, translation prompt |
-| Response latency | ~25.9 s end-to-end for the reply above; not measured separately | not pursued | same test |
+| Inference speed | 2.6 to 8.0 tokens/s depending on the model, see the table below | not pursued | `benchmark_llm.py`, 30.11.2026 |
 | First request after start (model load) | 54.6 s for a 646-byte reply; the next request took 16.5 s for an 884-byte reply | not pursued | `deepseek_r1_distill_qwen:1.5b`, `/api/chat` without streaming, same prompt twice, 30.11.2026 |
 | CPU load | Differs by model, about 1 % to 100 %, see the table below | – | Netdata |
 | Memory usage (RAM of the Pi) | About 1520 to 1620 MiB for all models, see the table below | – | Netdata |
