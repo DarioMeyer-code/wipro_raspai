@@ -156,8 +156,9 @@ Notes:
 
 - Use the system Python, not a venv.
 - `Ctrl+C` does not stop `detect.py` or `pose.py` while their window is open. Close the window or run `pkill -f detect.py` or `pkill -f pose.py` in a second terminal.
+- `detect.py` and `pose.py` show a narrower field of view than `rpicam-hello`. This is the default of the examples, not a camera setting: they request a 4:3 image (1280×960 and 1024×768), while the sensor of the Camera Module 3 is 16:9 (4608×2592), so the sides are cut off. For `pose.py`, the output shows the selected mode (`Selected sensor format: 1536x864`), which uses only part of the sensor.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Picamera2 0.3.37, picamera2-examples commit `d25baef`, 15.10.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Picamera2 0.3.37, picamera2-examples commit `d25baef`, 15.10.2026. Retested on a fresh installation with kernel 6.18.65+rpt-rpi-2712 and Picamera2 0.3.39, 11.12.2026.
 
 #### hailo-apps
 
@@ -192,15 +193,17 @@ DISPLAY=:0 hailo-detect --input rpi --hef-path /usr/share/hailo-models/yolov8m_h
   --show-fps --run-duration 30
 ```
 
-Without `--hef-path`, `hailo-detect` uses its own default model `yolov5m_wo_spp`. To download a single model from the Model Zoo, for example `yolov8n` (example from `hailo-download-resources --help`):
+Without `--hef-path`, `hailo-detect` uses its own default model `yolov5m_wo_spp`. If the selected model is not on the Pi yet, `hailo-detect` downloads it on start (our log of 11.12.2026: `Model 'yolov11m' is not downloaded` … `Model downloaded successfully`). To download a model beforehand, for example `yolov8n` (example from `hailo-download-resources --help`):
 
 ```bash
 hailo-download-resources --group detection --resource-type model --resource-name yolov8n --arch hailo10h
 ```
 
+Video files: by default, hailo-apps shows each frame of a video at the time it appears in the video (every 33 ms at 30 fps) and drops frames that are ready too late. If the model is slightly slower than the video, almost every frame is late. With `yolov11x` (29.3 fps) on test video B (30 fps), the display showed 29 frames and dropped 161 in the first 6 s. Add `--disable-sync` when the input is a video file. hailo-apps then shows each frame as soon as it is ready, and the video plays at the speed of the model. With the camera as input, this does not occur (11.12.2026).
+
 Note: the installer reports the Hailo driver version as unknown. The driver works anyway, so you can ignore the message ([T-OD-04](#t-od-04-hailo-apps-reports-an-unknown-driver-version)).
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, TAPPAS Core 5.1.0, hailo-apps 26.10.0 (commit `c61f843`), Hailo Model Zoo v5.1.0, 22.10. and 22.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, TAPPAS Core 5.1.0, hailo-apps 26.10.0 (commit `c61f843`), Hailo Model Zoo v5.1.0, 22.10. and 22.11.2026. Retested on a fresh installation with kernel 6.18.65+rpt-rpi-2712 and hailo-apps state of 25.11.2026 (commit `1df9b45`), 11.12.2026.
 
 #### Own extension: browser stream and benchmark
 
