@@ -225,7 +225,7 @@ Reference: [`simple_whisper_chat` README](https://github.com/hailo-ai/hailo-apps
 
 Found later in the measurements: in German, the output sometimes contains the control token `<|de|>` instead of words, and parts of the recording are missing ([T-STT-03](#t-stt-03-german-output-contains-de-instead-of-words)). The test sentence of step 5 is not affected.
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1 (`hailo-h10-all` 5.1.1), hailo-apps 26.10.0 (commit `c61f843`), Whisper-Base from Gen-AI Model Zoo v5.1.0, 15.11.2026. Retested with kernel 6.18.65+rpt-rpi-2712 on 06.12.2026 (`stt_file.py`, `test_de.wav`: same text, RTF 0.07, WER 25 %).
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1 (`hailo-h10-all` 5.1.1), hailo-apps 26.10.0 (commit `c61f843`), Whisper-Base from Gen-AI Model Zoo v5.1.0, 15.11.2026. Retested with kernel 6.18.65+rpt-rpi-2712 on 06.12.2026 (`stt_file.py`, `test_de.wav`: same text, RTF 0.07, WER 25 %). Retested on a new installation on 12.12.2026 with kernel 6.18.65+rpt-rpi-2712 and hailo-apps commit `1df9b45` (25.11.2026): steps 1 to 3 and step 5 (with a German reference clip instead of an own recording) as documented; step 4 not retested.
 
 ---
 
@@ -432,7 +432,7 @@ compiler: ../include/network_graph/resources.hpp:298: ... Assertion `m_estimated
 - Cut the audio at speech pauses into pieces up to 10 s before passing them to the API. This lowers the word error rate slightly, but can create the failure in other files (chunking test in 3.2).
 - If accuracy matters more than speed, run the original Whisper-Base on the CPU of the Pi: no failures and less than half the word errors, but about 8 times slower (CPU reference in 3.2; setup in the header of [`code/stt_cpu_reference.py`](code/stt_cpu_reference.py)).
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, 01.12.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, 01.12.2026. Retested on a new installation on 12.12.2026 with kernel 6.18.65+rpt-rpi-2712: same results for all reference clips (own recordings not available).
 
 ---
 

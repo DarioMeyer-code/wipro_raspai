@@ -36,11 +36,12 @@ The official example `simple_whisper_chat` (hailo-apps, MIT) sets `language="en"
 
 ## Setup (once, on the Pi)
 
-Copy the script from the repository to the Pi, then create a venv for the web UI. The command line mode needs only the system packages (HailoRT, NumPy).
+The repository stays on your local computer (the client), as in [root README 2.7](../../README.md#27-persistent-system-log-deviation-from-the-default), option A. Copy this folder to `~/Documents/Capabilities/Speech_to_Text/` on the Pi; the trailing slash after `code/` copies the content of the folder, not the folder itself. Run the `rsync` command again to copy later changes. Then create a venv for the web UI. The command line mode needs only the system packages (HailoRT, NumPy).
 
 ```bash
-# from the laptop, in the repository root
-scp speech-to-text/code/stt_file.py wiprouser@wiproraspai:~/Documents/Capabilities/Speech_to_Text/
+# on the client, in the root folder of the repository
+ssh wiprouser@wiproraspai "mkdir -p ~/Documents/Capabilities/Speech_to_Text"
+rsync -av speech-to-text/code/ wiprouser@wiproraspai:~/Documents/Capabilities/Speech_to_Text/
 
 # on the Pi
 deactivate                     # only if another venv is active, e.g. the one of hailo-apps
@@ -71,7 +72,7 @@ cd ~/Documents/Capabilities/Speech_to_Text
 
 Open `http://wiproraspai:8020` (Tailscale only). Port 8000 is used by hailo-ollama and the object detection stream. Stop with `Ctrl+C`, which also releases the Hailo-10H.
 
-The page records with the microphone **on the Pi** (`arecord`), not with the microphone of the laptop: browsers allow microphone access only on HTTPS or `localhost`, and the Pi is reached over plain HTTP.
+The page records with the microphone **on the Pi** (`arecord`), not with the microphone of the client: browsers allow microphone access only on HTTPS or `localhost`, and the Pi is reached over plain HTTP.
 
 | Endpoint | Content |
 |---|---|
@@ -85,4 +86,4 @@ Options: `--language --reference --hef-path --serve --host --port --mic`. The de
 
 Output in `~/Documents/Capabilities/Speech_to_Text/`: `recordings/` (recorded and uploaded WAV files), `logs/transcripts.csv` (timestamp, source, file, language, audio_s, input_rate, input_channels, transcribe_s, rtf, wer, reference, text), `logs/` also receives `hailort.log` (`HAILORT_LOGGER_PATH`).
 
-**Tested with:** command line mode retested with kernel 6.18.65+rpt-rpi-2712, 06.12.2026. Command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, FastAPI 0.165.0, uvicorn 0.54.0, Jabra SPEAK 510 (`plughw:CARD=USB,DEV=0`), 04.12.2026.
+**Tested with:** command line mode retested with kernel 6.18.65+rpt-rpi-2712, 06.12.2026. Retested on a new installation on 12.12.2026 with kernel 6.18.65+rpt-rpi-2712, FastAPI 0.168.0 and uvicorn 0.56.0: setup with `rsync`, command line mode and web UI upload; recording not retested. Command line mode, kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, Whisper-Base from Gen-AI Model Zoo v5.1.0, system Python of Raspberry Pi OS trixie, 19.11.2026. Web UI: kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, FastAPI 0.165.0, uvicorn 0.54.0, Jabra SPEAK 510 (`plughw:CARD=USB,DEV=0`), 04.12.2026.
