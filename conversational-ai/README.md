@@ -104,25 +104,10 @@ This alone gives you a fully local chat assistant that works from the command li
 
 #### Open WebUI (browser chat UI)
 
-Open WebUI does not run on the Python 3.13 shipped with Raspberry Pi OS trixie, so it runs in Docker. Install Docker as in [step 3 of the Raspberry Pi page](https://www.raspberrypi.com/documentation/computers/ai.html#LLMs), which adds Docker's apt repository and refers to [Docker's Debian guide](https://docs.docker.com/engine/install/debian/) for details. Then allow your user to run containers:
+Open WebUI does not run on the Python 3.13 shipped with Raspberry Pi OS trixie, so it runs in Docker. Both steps are on the same [Raspberry Pi page](https://www.raspberrypi.com/documentation/computers/ai.html#LLMs), in this order:
 
-```bash
-sudo groupadd docker
-sudo usermod -aG docker $USER
-newgrp docker
-docker run hello-world
-```
-
-Start Open WebUI and point it directly at hailo-ollama on port 8000:
-
-```bash
-docker pull ghcr.io/open-webui/open-webui:main
-docker run -d -e OLLAMA_BASE_URL=http://127.0.0.1:8000 \
-  -v open-webui:/app/backend/data --name open-webui \
-  --network=host --restart always ghcr.io/open-webui/open-webui:main
-```
-
-Open `http://wiproraspai:8080` in the browser.
+1. **Step 3. Install Docker (for Open WebUI):** adds Docker's apt repository and lets your user run containers ([Docker's Debian guide](https://docs.docker.com/engine/install/debian/) has the details). Continue only when the last command of that step, `docker run hello-world`, prints `Hello from Docker!`.
+2. **Step 4. Install and use Open WebUI:** pulls the image and starts the container with `OLLAMA_BASE_URL=http://127.0.0.1:8000`, so Open WebUI talks directly to hailo-ollama. Then open `http://wiproraspai:8080` in the browser on the client.
 
 **Before the first chat message:** in Open WebUI, open **Admin Panel → Settings → Models**, edit each hailo-ollama model, **disable *Builtin Tools*** and save. Otherwise every chat message fails with `Open WebUI: Server Connection Error`. Details and the alternative (reverse proxy on port 8001, then `OLLAMA_BASE_URL=http://127.0.0.1:8001`): [T-CA-01](#t-ca-01-open-webui-chat-messages-fail-with-a-connection-error).
 
@@ -255,7 +240,7 @@ python3 proxy/hailo_ollama_proxy.py
 # Listening on 0.0.0.0:8001, forwarding to 127.0.0.1:8000, ...
 ```
 
-Then start Open WebUI with `OLLAMA_BASE_URL=http://127.0.0.1:8001` (command in section 1.3).
+Then start Open WebUI as in step 4 of the [Raspberry Pi page](https://www.raspberrypi.com/documentation/computers/ai.html#LLMs), but with `OLLAMA_BASE_URL=http://127.0.0.1:8001`. If the container already exists, remove it first with `docker rm -f open-webui`; the chat history stays in the volume `open-webui`.
 
 The proxy runs in the foreground and stops at a reboot. To keep it running, start it as a systemd service. We did not do this, because fix A needs no proxy.
 
