@@ -97,7 +97,7 @@ The example model is `yolov8m_h10`, the object detection model of the Raspberry 
 
 Follow the official instructions linked in each part. We only describe what differs on our Pi.
 
-Some commands open a window. Over SSH there is no screen, so put `DISPLAY=:0` in front of the command. The window then opens on the Pi desktop, which you see on a monitor or over VNC.
+Some commands open a window. Over SSH there is no screen, so put `DISPLAY=:0` in front of the command. The window then opens on the Pi desktop, which you see on a monitor connected to the Pi or over VNC (setup in the [root README, 2.5](../README.md#vnc-with-tigervnc-optional)).
 
 #### rpicam-apps (documentation demos)
 
@@ -112,7 +112,14 @@ rpicam-hello -t 10000 -n -v 2 \
 
 Each detected object is printed as a line like `Object: person[1] (0.97) @ 729,363 1569x929`. It shows the class, the confidence, the top-left corner and the size of the box in pixels.
 
-The segmentation demo opens a window:
+The same demo with a window on the Pi desktop, showing the boxes in the camera image:
+
+```bash
+DISPLAY=:0 rpicam-hello -t 10000 \
+  --post-process-file /usr/share/rpi-camera-assets/hailo_yolov8_inference.json
+```
+
+The segmentation demo also opens a window:
 
 ```bash
 DISPLAY=:0 rpicam-hello -t 10000 \
@@ -123,9 +130,13 @@ Deviations from the documentation:
 
 - Only three of the six documented demos have a Hailo-10H model, namely YOLOv8 detection, YOLOv8 pose and YOLOv5 segmentation. The other three start but detect nothing ([T-OD-01](#t-od-01-only-3-of-6-documented-demos-have-a-hailo-10h-model)).
 - The documented `hailo_yolov5_inference.json` does not exist ([T-OD-02](#t-od-02-hailo_yolov5_inferencejson-does-not-exist)).
-- The documented pose demo (`hailo_yolov8_pose.json`) runs but draws no skeletons. Use `pose.py` or `hailo-pose` instead ([T-OD-03](#t-od-03-pose-demo-draws-no-skeletons)).
+- The documented pose demo runs but draws no skeletons, neither in the preview nor in the window "Pose". Use `pose.py` or `hailo-pose` instead ([T-OD-03](#t-od-03-pose-demo-draws-no-skeletons)):
+  ```bash
+  DISPLAY=:0 rpicam-hello -t 10000 \
+    --post-process-file /usr/share/rpi-camera-assets/hailo_yolov8_pose.json
+  ```
 
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, `rpicam-apps-hailo-postprocess` 1.13.0-1, 12.10.–22.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, `rpicam-apps-hailo-postprocess` 1.13.0-1, 12.10.–22.11.2026. Retested on a new installation with kernel 6.18.65+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.15.0-1, 11.12.2026: same results.
 
 #### picamera2-examples (Python examples)
 
@@ -152,14 +163,22 @@ Notes:
 
 Official tutorial: [hailo-apps installation guide](https://github.com/hailo-ai/hailo-apps/blob/main/doc/user_guide/installation.md).
 
-Before installing, check that your HailoRT and TAPPAS versions are listed in `hailo_apps/config/config.yaml` of the cloned repository. Release 26.10.0 accepts HailoRT 5.1.1 and TAPPAS 5.1.0. The online documentation names different versions, but the installer uses the file.
+The installation guide also lists packages to install "on Ubuntu" (`curl`, `wget`, `python3-venv`, `gir1.2-gtk-3.0`). Raspberry Pi OS with desktop already contains them (checked with `dpkg-query`, 11.12.2026), so you can skip that step.
 
-Install once:
+`git clone --depth 1` fetches the latest state of hailo-apps, which may be newer than the one we tested. Before installing, check that the cloned version accepts your HailoRT and TAPPAS versions. The installer reads them from `hailo_apps/config/config.yaml`; the online documentation may name different versions.
 
 ```bash
 cd ~                              # or any other folder
 git clone --depth 1 https://github.com/hailo-ai/hailo-apps.git
 cd hailo-apps
+grep -A4 "^valid_combinations" hailo_apps/config/config.yaml
+```
+
+The line `hailo10h:` must contain the pair `5.1.1:5.1.0` (HailoRT 5.1.1 with TAPPAS 5.1.0). Release 26.10.0 and the state of 25.11.2026 (commit `1df9b45`) both contain it. If the pair is missing, do not install. The state we tested is release 26.10.0 (commit `c61f843`).
+
+Then install once:
+
+```bash
 ./install.sh                      # needs sudo, about 7 minutes
 ```
 
@@ -185,7 +204,7 @@ Note: the installer reports the Hailo driver version as unknown. The driver work
 
 #### Own extension: browser stream and benchmark
 
-To watch the detections live, the documentation demos and the picamera2-examples need a desktop window on the Pi, so either a monitor or VNC. Over VNC the video stutters heavily, and TigerVNC froze repeatedly. The examples also cannot measure anything. We therefore wrote our own tools from the same official building blocks, Picamera2, the `picamera2.devices.Hailo` class and the MJPEG web server from picamera2-examples (section 9.1.1 of the [Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)). The idea of serving the stream with FastAPI comes from Sam Meech-Ward's video [Every Developer Needs a Raspberry Pi](https://www.youtube.com/watch?v=Vp4glSVPT8o).
+The documentation demos and the picamera2-examples show the result only in a window on the Pi desktop and measure nothing. Our browser stream adds what we needed for the evaluation: switching model, source (camera or test video) and threshold while it runs, a comparison table per model, measurements written to a CSV file, and snapshots. It runs in any browser, without a desktop or VNC client, also from outside the local network. We wrote it from the same official building blocks, Picamera2, the `picamera2.devices.Hailo` class and the MJPEG web server from picamera2-examples (section 9.1.1 of the [Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)). The idea of serving the stream with FastAPI comes from Sam Meech-Ward's video [Every Developer Needs a Raspberry Pi](https://www.youtube.com/watch?v=Vp4glSVPT8o).
 
 ![Browser stream with model selection](images/stream_webpage.jpg)
 
@@ -283,7 +302,7 @@ Observations:
 
 #### External model NanoDet: CPU vs. Hailo
 
-`nanodet_check.py --compare-cpu` with `bus.jpg`, 100 runs each. The time is one inference call including Python and data transfer, without pre- and post-processing.
+`nanodet_check.py --compare-cpu` with `bus.jpg`, 100 runs each (command in [`code/README.md`](code/README.md#nanodet-check)). The time is one inference call including Python and data transfer, without pre- and post-processing.
 
 | | Median per call | CPU load avg / max |
 |---|---|---|
@@ -357,7 +376,7 @@ Entries are numbered `T-OD-xx` ([root README, chapter 5](../README.md#5-troubles
 **Symptom:** `DISPLAY=:0 rpicam-hello -t 30000 -v 2 --post-process-file /usr/share/rpi-camera-assets/hailo_yolov8_pose.json` runs without an error (exit code 0) but draws no skeletons, neither in the preview nor in the separate window "Pose". A copy of the JSON file with `yolov8s_pose_h10` behaves the same.
 **Cause:** the problem lies in the rpicam-apps pose demo. We did not find its exact cause, but excluded the models (both draw skeletons in `pose.py` and `hailo-pose`), modified package files (`dpkg --verify` on `rpicam-apps`, `rpicam-apps-hailo-postprocess` and `hailo-models` shows no change) and VNC (screenshots taken directly on `DISPLAY=:0`). According to the source (`post_processing_stages/hailo/hailo_yolov8_pose.cpp`, tag v1.13.0), the demo draws into the 640×640 input image in the window "Pose" and uses the TAPPAS library `libyolov8pose_post.so`. We found no forum reports on this.
 **Fix:** use `pose.py` (picamera2-examples), `hailo-pose` (hailo-apps) or the browser stream.
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, `hailo-models` 1.0.0-2, 13.10., 15.10., 22.10. and 22.11.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, `hailo-models` 1.0.0-2, 13.10., 15.10., 22.10. and 22.11.2026. Same behavior with kernel 6.18.65+rpt-rpi-2712, rpicam-apps 1.15.0-1, 11.12.2026.
 
 ### T-OD-04 hailo-apps reports an unknown driver version
 

@@ -288,11 +288,17 @@ Use this to easely read and edit code within VS Code. If you prefere the Shell f
 
 #### VNC with TigerVNC (optional)
 
-Skip this if you work in the terminal only. Install TigerVNC Viewer on the client from the [TigerVNC releases](https://github.com/TigerVNC/tigervnc/releases) (linked from [tigervnc.org](https://tigervnc.org/)); the Pi uses the preinstalled WayVNC server. Follow the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html) ("Screen share with VNC") and enter `wiproraspai` as the server.
+Skip this if you work in the terminal only. You need VNC to see the commands in the capability READMEs that open a window on the Pi desktop (`DISPLAY=:0 …`). Follow the [official documentation](https://www.raspberrypi.com/documentation/computers/remote-access.html#vnc) ("Screen share with VNC"); the Pi uses the preinstalled WayVNC server:
 
-> VNC is not suitable for live camera video: preview windows from rpicam-apps and the Picamera2 examples stutter heavily, and TigerVNC froze repeatedly. Use the browser stream from [object-detection](object-detection/README.md) instead.
+1. Enable the VNC server on the Pi: `sudo raspi-config` → Interface Options → VNC → Yes ([Enable the VNC server](https://www.raspberrypi.com/documentation/computers/remote-access.html#enable-the-vnc-server)).
+2. Install TigerVNC Viewer on the client from the [TigerVNC releases](https://github.com/TigerVNC/tigervnc/releases) (linked from [tigervnc.org](https://tigervnc.org/)).
+3. In TigerVNC, enter `wiproraspai` as the VNC server, confirm the certificate warning, and log in with the user and password set in [2.2](#22-operating-system) (here `wiprouser`).
 
-**Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1, TigerVNC Viewer 1.16.2.
+Keep the default Wayland desktop with WayVNC and do not switch to X11 in `raspi-config`: under X11 with RealVNC Server, the camera previews of rpicam-apps and Picamera2 stutter and freeze (tested 12.12.2026).
+
+> In the local network, the camera previews run smoothly over VNC. From outside the local network (Tailscale relay, mobile hotspot), VNC delivered only about one frame per second; the browser stream from [object-detection](object-detection/README.md) was also delayed, but delivered about two to three times as many frames (11.12.2026).
+
+**Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1, TigerVNC Viewer 1.16.2. Retested on a new installation with Wayland, WayVNC 0.10.2 and Tailscale 1.106.4, 11.–12.12.2026.
 
 ### 2.6 Monitoring dashboard (Netdata)
 

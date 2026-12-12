@@ -35,24 +35,51 @@ The tools create `logs/`, `results/` and `snapshots/` in this folder. Git ignore
 
 Requirements: the setup from the [root README](../../README.md#2-setup) is complete (Hailo packages, camera), and hailo-apps is installed for the test videos and the test image ([README 1.3](../README.md#hailo-apps)).
 
-Clone the repository on the Pi and work in this folder. The scripts use the system packages Picamera2, HailoRT, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo. The venv must include the system packages (`--system-site-packages`), because the libcamera Python bindings are not on PyPI ([Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 9.5):
+The repository stays on your local computer (the client), as in [root README 2.7](../../README.md#27-persistent-system-log-deviation-from-the-default), option A. Copy this folder from the client to `~/Documents/Capabilities/Object_Detection/` on the Pi and work there. The trailing slash after `code/` copies the content of the folder, not the folder itself. Run the `rsync` command again whenever you want to copy later changes to the Pi.
 
 ```bash
-git clone https://github.com/DarioMeyer-code/wipro_raspai.git
-cd wipro_raspai/object-detection/code
-python3 -m venv --system-site-packages venv
-./venv/bin/pip install -r requirements.txt
+# on the client, in the root folder of the repository
+ssh wiprouser@wiproraspai "mkdir -p ~/Documents/Capabilities/Object_Detection"
+rsync -av object-detection/code/ wiprouser@wiproraspai:~/Documents/Capabilities/Object_Detection/
 ```
 
-Undo: delete `venv/`.
+The scripts use the system packages Picamera2, HailoRT, OpenCV and NumPy. Only FastAPI and uvicorn are installed, in a venv without sudo. The venv must include the system packages (`--system-site-packages`), because the libcamera Python bindings are not on PyPI ([Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf), section 9.5). The browser stream offers every video in `testdata/` as a source, so link the test videos B and C of hailo-apps there:
+
+```bash
+# on the Pi
+cd ~/Documents/Capabilities/Object_Detection
+python3 -m venv --system-site-packages venv
+./venv/bin/pip install -r requirements.txt
+mkdir -p testdata
+ln -s /usr/local/hailo/resources/videos/example.mp4 testdata/
+ln -s /usr/local/hailo/resources/videos/tiling_visdrone_720p.mp4 testdata/
+```
+
+Undo: delete `venv/` and `testdata/`.
+
+The stream and the benchmark offer the models in `/usr/share/hailo-models/` and in `models/`. To compare the models of the Hailo Model Zoo as in [README 3.2](../README.md#32-results), download them with hailo-apps ([README 1.3](../README.md#hailo-apps)) and link them into `models/`. The stream shows them with the source `model zoo`; restart it after adding a link.
+
+```bash
+# on the Pi
+cd ~/hailo-apps && source setup_env.sh
+for m in yolov11n yolov11m yolov11x; do
+  hailo-download-resources --group detection --resource-type model --resource-name $m --arch hailo10h
+done
+deactivate
+cd ~/Documents/Capabilities/Object_Detection
+for m in yolov11n yolov11m yolov11x; do
+  ln -s /usr/local/hailo/resources/models/hailo10h/$m.hef models/
+done
+```
 
 Optional:
 
-- Original ONNX model, only for `nanodet_check.py --compare-cpu`:
+- Original ONNX model, only for `nanodet_check.py --compare-cpu`. Run the command on the Pi in `~/Documents/Capabilities/Object_Detection`; it saves the file as `models/nanodet.onnx`, the default path of `nanodet_check.py`:
   ```bash
+  # on the Pi
+  cd ~/Documents/Capabilities/Object_Detection
   wget -O models/nanodet.onnx "https://huggingface.co/opencv/object_detection_nanodet/resolve/main/object_detection_nanodet_2022nov.onnx"
   ```
-- Models from the Hailo Model Zoo in the stream and the benchmark: link them into `models/`, for example `ln -s /usr/local/hailo/resources/models/hailo10h/yolov11n.hef models/` (download with hailo-apps, see [README 1.3](../README.md#hailo-apps)).
 
 ## Browser stream
 
