@@ -149,6 +149,19 @@ Chapter 2 lives in its own folder: [`build_hef/README.md`](build_hef/README.md).
 - Limits: one run only; hailo-ollama returns no `eval_duration`; Netdata stores one value per second, so the CPU value of a request of 1 to 2 s rests on one or two values. Reply quality was judged only from the start of each reply (first 200 characters in the CSV).
 - Results are qualitative and are not compared with other capabilities.
 
+**Run the measurement.** The repository stays on your local computer (the client), as in [root README 2.7](../README.md#27-persistent-system-log-deviation-from-the-default), option A. Copy the folders `code/` and `proxy/` to the Pi, then start the script there while hailo-ollama is running. Without `--models` it measures every model from `/hailo/v1/list`, so pull them first (section 1.3). The script writes `llm_results_<date>.csv` next to itself, in `code/`.
+
+```bash
+# on the client, in the root folder of the repository
+ssh wiprouser@wiproraspai "mkdir -p ~/Documents/Capabilities/Conversational_AI"
+rsync -av conversational-ai/code conversational-ai/proxy wiprouser@wiproraspai:~/Documents/Capabilities/Conversational_AI/
+
+# on the Pi
+cd ~/Documents/Capabilities/Conversational_AI
+python3 code/benchmark_llm.py                                      # all pulled models
+python3 code/benchmark_llm.py --models deepseek_r1_distill_qwen:1.5b   # one model only
+```
+
 ### 3.2 Results
 
 | Metric | Official model | External model | Conditions |
@@ -242,6 +255,8 @@ Trade-off: Open WebUI's builtin tools (for example web search or other built-in 
 [`proxy/hailo_ollama_proxy.py`](proxy/hailo_ollama_proxy.py) uses the Python standard library only and listens on port 8001. It forwards everything unchanged, except `/api/chat` and `/api/generate`, where it reduces the JSON body to `model`, `messages`, `prompt` and `stream`. Streaming responses (NDJSON) are relayed chunk by chunk instead of buffered, and every connection is closed afterwards (`Connection: close`), because the proxy does not implement chunked transfer encoding on the outgoing side.
 
 ```bash
+# on the Pi, after copying the folder as in 3.1
+cd ~/Documents/Capabilities/Conversational_AI
 python3 proxy/hailo_ollama_proxy.py
 # Listening on 0.0.0.0:8001, forwarding to 127.0.0.1:8000, ...
 ```
