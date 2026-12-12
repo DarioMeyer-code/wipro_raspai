@@ -199,7 +199,7 @@ Without `--hef-path`, `hailo-detect` uses its own default model `yolov5m_wo_spp`
 hailo-download-resources --group detection --resource-type model --resource-name yolov8n --arch hailo10h
 ```
 
-Video files: by default, hailo-apps shows each frame of a video at the time it appears in the video (every 33 ms at 30 fps) and drops frames that are ready too late. If the model is slightly slower than the video, almost every frame is late. With `yolov11x` (29.3 fps) on test video B (30 fps), the display showed 29 frames and dropped 161 in the first 6 s. Add `--disable-sync` when the input is a video file. hailo-apps then shows each frame as soon as it is ready, and the video plays at the speed of the model. With the camera as input, this does not occur (11.12.2026).
+Video files: hailo-apps restarts a video file when it ends. In our run with `yolov11x` on test video B (12.12.2026), the first pass ran at about 29 fps without drops. After the restart, the counter in the window showed most frames as dropped (for example `rendered: 30, dropped: 242`), and the picture stalled. In an earlier run (11.12.2026), the drops started within the first 6 s. The FPS lines in the terminal stayed at about 30 fps with `drop=0`, so only the counter in the window shows the drops. With `--disable-sync`, both passes ran at about 29 fps without drops. We did not investigate the cause. If the window stalls with a video file, add `--disable-sync`.
 
 Note: the installer reports the Hailo driver version as unknown. The driver works anyway, so you can ignore the message ([T-OD-04](#t-od-04-hailo-apps-reports-an-unknown-driver-version)).
 
