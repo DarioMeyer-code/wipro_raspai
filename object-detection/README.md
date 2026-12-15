@@ -362,10 +362,10 @@ Entries are numbered `T-OD-xx` ([root README, chapter 5](../README.md#5-troubles
 - YOLOv6 (`hailo_yolov6_inference.json`) prints `Unable to use a suitable HEF file.` and `HailoRT not ready!`.
 - YOLOX and YOLOv5 person/face (`hailo_yolox_inference.json`, `hailo_yolov5_personface.json`) print `HAILO_HEF_NOT_COMPATIBLE_WITH_DEVICE(93)` and `HailoRT not ready!`.
 
-**Cause:** only the files for YOLOv8 detection, YOLOv8 pose and YOLOv5 segmentation contain a `hef_file_10` entry for the Hailo-10H. The YOLOv6 file names no model at all, the YOLOX and person/face files only a model compiled for the Hailo-8L, which does not run on the Hailo-10H. rpicam-apps loads `hef_file_10` for a Hailo-10H and otherwise falls back to `hef_file` ([`hailo_postprocessing_stage.cpp`](https://github.com/raspberrypi/rpicam-apps/blob/main/post_processing_stages/hailo/hailo_postprocessing_stage.cpp)).
+**Cause:** only the files for YOLOv8 detection, YOLOv8 pose and YOLOv5 segmentation contain a `hef_file_10` entry for the Hailo-10H. The YOLOv6 file names models for the Hailo-8 and Hailo-8L only, the YOLOX and person/face files only a model compiled for the Hailo-8L. None of them runs on the Hailo-10H. The demos and their models come in the same packages for all Hailo chips (`rpicam-apps-hailo-postprocess` and `hailo-models`, installed by both `hailo-all` and `hailo-h10-all`), so the missing Hailo-10H models are not an installation error. rpicam-apps loads `hef_file_10` for a Hailo-10H and otherwise falls back to `hef_file` ([`hailo_postprocessing_stage.cpp`](https://github.com/raspberrypi/rpicam-apps/blob/main/post_processing_stages/hailo/hailo_postprocessing_stage.cpp)).
 **Fix:** use the three demos with a Hailo-10H model, or models from hailo-apps.
 **Verification:** `grep -l hef_file_10 /usr/share/rpi-camera-assets/hailo_*.json` lists the three files, plus `hailo_classifier.json`, which the documentation does not mention.
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, `rpicam-apps-hailo-postprocess` 1.13.0-1, 12.–13.10.2026.
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, `rpicam-apps-hailo-postprocess` 1.13.0-1, 12.–13.10.2026. Configuration files and package dependencies rechecked with `rpicam-apps-hailo-postprocess` 1.15.0-1 and kernel 6.18.65+rpt-rpi-2712 on 15.12.2026.
 
 ### T-OD-02 hailo_yolov5_inference.json does not exist
 
@@ -377,9 +377,17 @@ Entries are numbered `T-OD-xx` ([root README, chapter 5](../README.md#5-troubles
 ### T-OD-03 Pose demo draws no skeletons
 
 **Symptom:** `DISPLAY=:0 rpicam-hello -t 30000 -v 2 --post-process-file /usr/share/rpi-camera-assets/hailo_yolov8_pose.json` runs without an error (exit code 0) but draws no skeletons, neither in the preview nor in the separate window "Pose". A copy of the JSON file with `yolov8s_pose_h10` behaves the same.
-**Cause:** the problem lies in the rpicam-apps pose demo. We did not find its exact cause, but excluded the models (both draw skeletons in `pose.py` and `hailo-pose`), modified package files (`dpkg --verify` on `rpicam-apps`, `rpicam-apps-hailo-postprocess` and `hailo-models` shows no change) and VNC (screenshots taken directly on `DISPLAY=:0`). According to the source (`post_processing_stages/hailo/hailo_yolov8_pose.cpp`, tag v1.13.0), the demo draws into the 640×640 input image in the window "Pose" and uses the TAPPAS library `libyolov8pose_post.so`. We found no forum reports on this.
+**Cause (assumption):** the Hailo-10H pose models output the keypoints as 16-bit values, the Hailo-8L model as 8-bit values (see Verification). The demo passes the outputs unchanged to the TAPPAS post-process `libyolov8pose_post.so` (package `hailo-tappas-core` 5.1.0). Its source reads the keypoints with `common::get_xtensor` as `uint8_t` and never uses the 16-bit variant `get_xtensor_uint16` ([`yolov8pose_postprocess.cpp`](https://github.com/hailo-ai/tappas/blob/v5.1.0/core/hailo/libs/postprocesses/pose_estimation/yolov8pose_postprocess.cpp), [`tensors.hpp`](https://github.com/hailo-ai/tappas/blob/v5.1.0/core/hailo/libs/postprocesses/common/tensors.hpp), tag v5.1.0). We assume it therefore misreads the keypoints and gets no valid skeletons. We did not inspect the decoded values at runtime. We excluded other causes: both models draw skeletons in `pose.py` and `hailo-pose`, `dpkg --verify` on `rpicam-apps`, `rpicam-apps-hailo-postprocess` and `hailo-models` shows no modified files, and screenshots taken directly on `DISPLAY=:0` rule out VNC. We found no forum reports on this.
 **Fix:** use `pose.py` (picamera2-examples), `hailo-pose` (hailo-apps) or the browser stream.
-**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, `hailo-models` 1.0.0-2, 13.10., 15.10., 22.10. and 22.11.2026. Same behavior with kernel 6.18.65+rpt-rpi-2712, rpicam-apps 1.15.0-1, 11.12.2026.
+**Verification:** `hailortcli parse-hef /usr/share/hailo-models/<model>.hef` lists the output formats. The keypoint outputs (shape `…x51`) are `UINT16` for `yolov8m_pose_h10` and `yolov8s_pose_h10`, and `UINT8` for `yolov8s_pose_h8l_pi`:
+
+```text
+yolov8m_pose_h10     Output yolov8m_pose/conv92 UINT16, NHWC(20x20x51)
+yolov8s_pose_h10     Output yolov8s_pose/conv72 UINT16, NHWC(20x20x51)
+yolov8s_pose_h8l_pi  Output yolov8s_pose/conv72 UINT8, FCR(20x20x51)
+```
+
+**Tested with:** kernel 6.18.50+rpt-rpi-2712, HailoRT 5.1.1, rpicam-apps 1.13.0-1, `hailo-models` 1.0.0-2, 13.10., 15.10., 22.10. and 22.11.2026. Same behavior with kernel 6.18.65+rpt-rpi-2712, rpicam-apps 1.15.0-1, 11.12.2026. Output formats and TAPPAS source checked on 15.12.2026 (`hailo-tappas-core` 5.1.0).
 
 ### T-OD-04 hailo-apps reports an unknown driver version
 
@@ -428,7 +436,7 @@ Suitable for live object detection on a camera image without a cloud connection,
 
 ## 6. References
 
-Accessed between 12.10. and 25.11.2026.
+Accessed between 12.10. and 15.12.2026.
 
 - Jørgensen, M. (2004). A review of studies on expert estimation of software development effort. *Journal of Systems and Software*, 70(1–2), 37–60. https://doi.org/10.1016/S0164-1212(02)00156-5
 - Raspberry Pi Ltd.: AI software. https://www.raspberrypi.com/documentation/computers/ai.html
@@ -440,6 +448,7 @@ Accessed between 12.10. and 25.11.2026.
 - Hailo Model Zoo v5.1.0. https://github.com/hailo-ai/hailo_model_zoo · Hailo-10H models: https://github.com/hailo-ai/hailo_model_zoo/tree/v5.1.0/docs/public_models/HAILO10H · object detection with mAP: https://github.com/hailo-ai/hailo_model_zoo/blob/v5.1.0/docs/public_models/HAILO10H/HAILO10H_object_detection.rst
 - Hailo: Model Zoo User Guide, release v5.1.0 (changelog, transformer models). Hailo Developer Zone, sign-in required: https://hailo.ai/developer-zone/documentation/
 - Hailo: HailoRT User Guide, release 5.1.0 (`hailortcli run2`, p. 103; `set_nms_score_threshold`, p. 322), TAPPAS User Guide, release 5.1.0 (p. 4), AI SW Suite User Guide, release 2026-10 (p. 4). Hailo Developer Zone, sign-in required
+- Hailo TAPPAS, tag v5.1.0 (LGPL-2.1), pose post-process and tensor helpers. https://github.com/hailo-ai/tappas/tree/v5.1.0
 - Hailo Community: Hailo-10H on RPi5, DFC conversion failures with transformer-based models. https://community.hailo.ai/t/hailo-10h-on-rpi5-undocumented-api-findings-dfc-conversion-failures-with-transformer-based-models-swinv2-vit-convnext/18979
 - OpenCV Zoo, NanoDet-Plus. https://huggingface.co/opencv/object_detection_nanodet · original project with mAP values: https://github.com/RangiLyu/nanodet
 - Ultralytics: YOLO11 and YOLOv8 model pages (number of parameters). https://docs.ultralytics.com/models/yolo11/ · https://docs.ultralytics.com/models/yolov8/
