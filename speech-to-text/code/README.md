@@ -70,7 +70,7 @@ cd ~/Documents/Capabilities/Speech_to_Text
 ./venv/bin/python stt_file.py --serve --port 8020
 ```
 
-Open `http://wiproraspai:8020` (Tailscale only). Port 8000 is used by hailo-ollama and the object detection stream. Stop with `Ctrl+C`, which also releases the Hailo-10H.
+Open `http://wiproraspai:8020` (Tailscale only). Port 8000 is used by hailo-ollama, port 8010 by the object detection stream. Stop with `Ctrl+C`, which also releases the Hailo-10H.
 
 The page records with the microphone **on the Pi** (`arecord`), not with the microphone of the client: browsers allow microphone access only on HTTPS or `localhost`, and the Pi is reached over plain HTTP.
 

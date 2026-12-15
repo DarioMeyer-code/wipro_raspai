@@ -20,7 +20,7 @@ Based on: Picamera2 example mjpeg_server.py and the Hailo class picamera2.device
 (https://github.com/raspberrypi/picamera2-examples); idea of an MJPEG stream with FastAPI from
 Sam Meech-Ward, "Every Developer Needs a Raspberry Pi" (https://www.youtube.com/watch?v=Vp4glSVPT8o).
 
-Start:  ./venv/bin/python stream_detection.py   ->  http://<pi-hostname>:8000 (Tailscale only)
+Start:  ./venv/bin/python stream_detection.py   ->  http://<pi-hostname>:8010 (Tailscale only)
 Stop:   Ctrl+C
 """
 import os
@@ -443,7 +443,7 @@ def main():
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--quality", type=int, default=75, help="JPEG quality (bandwidth)")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--port", type=int, default=8010)
     ap.add_argument("--host", default=None, help="default: Tailscale IP of the Pi (private)")
     args = ap.parse_args()
 

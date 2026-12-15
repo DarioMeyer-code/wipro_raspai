@@ -85,7 +85,7 @@ Optional:
 
 ```bash
 ./venv/bin/python stream_detection.py                       # stop with Ctrl+C
-./venv/bin/python stream_detection.py --model yolov8m_h10.hef --threshold 0.5 --port 8000
+./venv/bin/python stream_detection.py --model yolov8m_h10.hef --threshold 0.5 --port 8010
 ```
 
 If the terminal does not react to Ctrl+C, run `pkill -INT -f stream_detection.py` from a second SSH session.
@@ -98,7 +98,7 @@ nohup ./venv/bin/python stream_detection.py > logs/stream.log 2>&1 &
 pkill -INT -f stream_detection.py
 ```
 
-Open `http://<pi-hostname>:8000`. The server listens only on the Tailscale IP of the Pi. Port 8000 is also the default port of hailo-ollama; do not run both at the same time, or use `--port`.
+Open `http://<pi-hostname>:8010`. The server listens only on the Tailscale IP of the Pi. Use `--port` to choose another port.
 
 | Endpoint | Content |
 |---|---|

@@ -219,8 +219,8 @@ All services are reached by the Tailscale host name `wiproraspai`.
 |---|---|---|---|
 | 22 | SSH | system | All commands of this guide |
 | 8000 | hailo-ollama | `hailo-ollama` | Default port of the Gen-AI Model Zoo |
-| 8000 | Object detection browser stream | `stream_detection.py` | Same default as hailo-ollama; use `--port` if both run |
 | 8001 | `hailo_ollama_proxy.py` | manual | Only for fix B of T-CA-01 |
+| 8010 | Object detection browser stream | `stream_detection.py` | Change with `--port` |
 | 8020 | Speech-to-text web UI | `stt_file.py --serve --port 8020` | |
 | 8080 | Open WebUI | Docker | |
 | 19999 | Netdata | systemd | Dashboard and API for the measurements |
@@ -231,7 +231,6 @@ All services are reached by the Tailscale host name `wiproraspai`.
 |---|---|---|---|
 | Camera | One process at a time (`Device or resource busy`) | Stop the stream before a benchmark or another camera program | [object-detection, 5](../object-detection/README.md#5-implementation-effort-limits-and-conclusion) |
 | Hailo-10H | A loaded LLM in hailo-ollama blocks other processes (`HAILO_OUT_OF_PHYSICAL_DEVICES`) | Run one capability at a time | [conversational-ai, 5](../conversational-ai/README.md#5-implementation-effort-limits-and-conclusion) |
-| Port 8000 | hailo-ollama and the browser stream use the same default | Change the port of the stream | [object-detection code README](../object-detection/code/README.md#browser-stream) |
 | Kernel | DKMS must rebuild the Hailo driver for every new kernel | No `apt full-upgrade` without a plan | [root README, 2.2](../README.md#22-operating-system) |
 
 ## 8. Version pairing
