@@ -262,7 +262,7 @@ All procedures in this guide are carried out from a client computer over SSH. Ta
 
 #### Tailscale
 
-Install Tailscale on the Pi ([Linux](https://tailscale.com/docs/install/linux)) and on the clients ([macOS](https://tailscale.com/docs/install/mac), [Windows](https://tailscale.com/docs/install/windows)). Sign all devices in to the same tailnet. Addition from the official instructions:
+Install Tailscale on the Pi ([Linux](https://tailscale.com/docs/install/linux)) and on the clients ([macOS](https://tailscale.com/docs/install/mac), [Windows](https://tailscale.com/docs/install/windows)). Sign all devices in to the same tailnet. If a team member uses their own Tailscale account, share the Pi with them instead ([Share your machines with other users](https://tailscale.com/docs/features/sharing)). Only the Pi is shared, not the rest of your tailnet, and you need to be an owner or admin of the tailnet to share it. We gave the second team member access this way. Addition from the official instructions:
 
 - **Host name:** with MagicDNS the Pi is reachable as `wiproraspai`. This name is used instead of an IP address throughout this guide.
 
@@ -307,7 +307,7 @@ We run the Netdata Agent standalone without Netdata Cloud ([Single agents withou
 | Topic | Details |
 |---|---|
 | Access | `http://wiproraspai:19999` over Tailscale. When asked to sign in, continue anonymously |
-| Custom dashboard | Import [`setup/netdata_dashboard.json`](setup/netdata_dashboard.json) through the dashboard import in the Netdata web UI. It shows temperature, RAM and CPU on one page and uses only metrics Netdata collects by default |
+| Custom dashboard | Import [`setup/netdata_dashboard.json`](setup/netdata_dashboard.json) through the dashboard import in the Netdata web UI. It shows temperature, RAM and CPU on one page and uses only metrics Netdata collects by default. Without Netdata Cloud, the dashboard is saved in the browser of the client (IndexedDB `netdata-cache`), not on the Pi ([Netdata Community](https://community.netdata.cloud/t/custom-dashboard-without-account-login/5293)). It therefore survives a reinstallation of the Pi (seen 11.12.2026), but has to be imported again in every other browser |
 | Production extension | The same agent can later be connected to Netdata Cloud without reinstalling ([Connect Agent to Cloud](https://learn.netdata.cloud/docs/netdata-cloud/connect-agent)). This adds access without VPN, multiple devices and alerts. The free plan allows 5 nodes |
 
 #### Metrics for the capability measurements
