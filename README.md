@@ -3,6 +3,17 @@
 Technical guide of the WIPRO project *Edge AI auf Raspberry Pi 5 mit AI HAT+ 2: Evaluation, Modellintegration und Praxisleitfaden* (HSLU, autumn semester 2026).
 Project team: Dario Meyer, Fabio Roos · Supervisor and client: Silvan Wegmann.
 
+## AI assistance and license
+
+We wrote the code in this repository with AI assistance (Claude) and tested it on the setup described in the *Tested with* lines. The texts are our own work; we used AI to revise their wording.
+
+The code and documentation are licensed under the [MIT License](LICENSE). Files taken from other projects keep their original license (stated in the file header of the source files and listed here):
+
+- `speech-to-text/code/stt_file.py` and `object-detection/code/postprocessing.py`: parts from [hailo-apps](https://github.com/hailo-ai/hailo-apps), MIT License
+- `speech-to-text/build_hef/quartznet_cpu.py`: mel filterbank adapted from [librosa](https://github.com/librosa/librosa), ISC License
+- `object-detection/code/pose_utils.py`: copied from [picamera2-examples](https://github.com/raspberrypi/picamera2-examples), BSD 2-Clause License
+- `object-detection/code/models/nanodet.hef`: compiled and quantized by us from NanoDet-Plus-m-1.5x ([opencv/object_detection_nanodet](https://huggingface.co/opencv/object_detection_nanodet)). The model weights are licensed under the Apache License 2.0.
+
 > **Scope of this guide:** it explains *how to do it why we did what we did and what came out of it*.
 
 This README covers everything general: platform, setup, remote access, monitoring and cross-cutting troubleshooting. Each capability has its own folder with its own README, which follows the same structure every time.
@@ -44,8 +55,6 @@ This README covers everything general: platform, setup, remote access, monitorin
 | Conversational AI | Offline text chat with a local LLM via REST API or browser UI | All five catalog models run via the REST API and are measured; Open WebUI needs one setting change; external model DistilGPT2 fails at parsing (DFC 5.1.0) | [conversational-ai/](conversational-ai/README.md) |
 | Speech-to-Text | Offline transcription of speech from a USB microphone | Official model Whisper-Base running (English and German, command line and web UI); external model QuartzNet does not compile completely (138 of 171 convolutions), not pursued further | [speech-to-text/](speech-to-text/README.md) |
 | Object detection | Live object detection on Camera Module 3 video, viewed in the browser | Official models running, benchmark done; external model NanoDet-Plus-m-1.5x compiled and running | [object-detection/](object-detection/README.md) |
-
-The code in this repository was written with AI assistance (Claude) and tested by us on the setup described in the *Tested with* lines.
 
 ---
 
