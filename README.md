@@ -300,6 +300,10 @@ Keep the default Wayland desktop with WayVNC and do not switch to X11 in `raspi-
 
 **Tested with:** Raspberry Pi OS trixie, Tailscale 1.104.1, TigerVNC Viewer 1.16.2. Retested on a new installation with Wayland, WayVNC 0.10.2 and Tailscale 1.106.4, 11.–12.12.2026.
 
+#### Without internet
+
+After the setup, all three capabilities run on the Pi without an internet connection; only installing packages and downloading models need internet. Without internet, connect to the Pi by its address in the local network (`hostname -I` on the Pi) instead of the Tailscale name. Tested on the new installation, December 2026.
+
 ### 2.6 Monitoring dashboard (Netdata)
 
 We run the Netdata Agent standalone without Netdata Cloud ([Single agents without Cloud](https://learn.netdata.cloud/docs/netdata-agent#single-agents-without-cloud)). Install it **on the Pi** as described in [Install Netdata on Linux](https://learn.netdata.cloud/docs/netdata-agent/installation/linux), **without a claim token**. The dashboard is then opened from the client in the browser (see the table below).
