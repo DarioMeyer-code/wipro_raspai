@@ -209,7 +209,7 @@ Expected: The same table as `nvidia-smi` on the host.
 3. Download **"Hailo Dataflow Compiler – Python package (whl)"**:
    - Version matching HailoRT on the Pi (in our case **5.1.0** for HailoRT 5.1.1)
    - Architecture **x86_64** (x64 and x86_64 are the same thing)
-   - Note the Python version in the file name (in our case **py3.12**). It determines the Ubuntu version of the base image (Ubuntu 24.04 ships Python 3.12).
+   - The file is named `hailo_dataflow_compiler-5.1.0-py3-none-linux_x86_64.whl`. The name does not state a Python version. DFC 5.1.0 added support for Ubuntu 24.04 and Python 3.12 (DFC User Guide 5.1.0, changelog, p. 9), which is why the base image is Ubuntu 24.04 (it ships Python 3.12).
 
 ### Step 4: Create the project folder
 
@@ -602,4 +602,4 @@ The exact options for the Hailo-10H (for example `--hw-arch hailo10h`, start and
 - Speech-to-text: [QuartzNet 15x5 German](../../speech-to-text/build_hef/README.md) (compiles only in parts)
 - Conversational AI: [DistilGPT2](../../conversational-ai/build_hef/README.md) (parser fails)
 
-**Tested with:** host Garuda Linux (kernel `6.19.11-zen1-1-zen`, NVIDIA driver 580.142, GeForce GTX 1070), Docker image `hailo-dfc:5.1.0` built on 22.10.2026 from the [`Dockerfile`](Dockerfile) in this folder (Ubuntu 24.04, Python 3.12, CUDA 12.5.1, cuDNN 9.10.2, DFC 5.1.0), last used 26.11.2026 for QuartzNet.
+**Tested with:** host Garuda Linux (kernel `6.19.11-zen1-1-zen`, NVIDIA driver 580.142, GeForce GTX 1070), Docker image `hailo-dfc:5.1.0` built on 22.10.2026 from the [`Dockerfile`](Dockerfile) in this folder (Ubuntu 24.04, Python 3.12, CUDA 12.5.1, cuDNN 9.10.2, DFC 5.1.0), last used 26.11.2026 for QuartzNet. Image rebuilt from this Dockerfile and checked with Step 8 on 20.12.2026 (reproduction test).
