@@ -19,7 +19,7 @@
 
 ## 0. Description and overview
 
-Fully offline text chat with a language model running on the Hailo-10H. You send a text prompt and get a streamed text response, without an internet connection. You can use it through the Ollama-compatible REST API of `hailo-ollama` or through Open WebUI in the browser.
+Text chat with a language model running on the Hailo-10H. You send a text prompt and get a streamed text response. After the setup, the chat runs without an internet connection ([root README 2.5](../README.md#without-internet)); installing the packages and pulling a model need internet once. You can use it through the Ollama-compatible REST API of `hailo-ollama` or through Open WebUI in the browser.
 
 Typical uses are a classroom demo of edge inference or a privacy-sensitive assistant for short interactions. No extra hardware beyond the Pi 5 and the AI HAT+ 2 is needed, and the capability is used entirely over the network (Tailscale).
 
@@ -122,7 +122,7 @@ Reference: [Raspberry Pi: AI software, LLM section](https://www.raspberrypi.com/
 
 Unrelated log noise while debugging: `KeyError: 'model'` in `run_initial_title_generation`, a known Open WebUI bug. Fix: disable title generation or Memory, see [T-CA-02](#t-ca-02-open-webui-title-generation-crashes).
 
-**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712, and on 06.12.2026 with kernel 6.18.65+rpt-rpi-2712 (`deepseek_r1_distill_qwen:1.5b`, 249 tokens in 37.6 s). Retested on a new installation on 12.12.2026 with kernel 6.18.65+rpt-rpi-2712 and Open WebUI v0.14.0: REST API as documented (285 tokens, `total_duration` 42.7 s); chat messages in Open WebUI still fail until Builtin Tools is disabled, then they complete.
+**Tested with:** Raspberry Pi OS trixie, `hailo-h10-all` / HailoRT 5.1.1, Hailo Gen-AI Model Zoo 5.1.1, Open WebUI `main` image from September 2026 (v0.11.4), kernel 6.18.50+rpt-rpi-2712, September 2026. REST API retested 30.11.2026 with kernel 6.18.50+rpt-rpi-2712, and on 06.12.2026 with kernel 6.18.65+rpt-rpi-2712 (`deepseek_r1_distill_qwen:1.5b`, 249 tokens in 37.6 s). Retested on a new installation on 12.12.2026 with kernel 6.18.65+rpt-rpi-2712 and Open WebUI v0.14.0: REST API as documented (285 tokens, `total_duration` 42.7 s); chat messages in Open WebUI still fail until Builtin Tools is disabled, then they complete. Without internet on the new installation (December 2026): `hailo-ollama` start, `/api/chat`, restart of Open WebUI, login and chat in the browser.
 
 ---
 

@@ -98,7 +98,7 @@ nohup ./venv/bin/python stream_detection.py > logs/stream.log 2>&1 &
 pkill -INT -f stream_detection.py
 ```
 
-Open `http://<pi-hostname>:8010`. The server listens only on the Tailscale IP of the Pi. Use `--port` to choose another port.
+Open `http://<pi-hostname>:8010`. The server listens only on the Tailscale IP of the Pi. Use `--port` to choose another port. Without Tailscale, for example without internet, start it with `--host` and the address of the Pi in the local network (`hostname -I`), then open `http://<LAN IP>:8010` (tested December 2026, [root README 2.5](../../README.md#without-internet)).
 
 | Endpoint | Content |
 |---|---|
